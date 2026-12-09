@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 # The workflow's own token only reads; anything that writes uses its own credential.
 permissions:
@@ -27,173 +28,16 @@ jobs:
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
           go install connectrpc.com/connect/cmd/protoc-gen-connect-go@v1.21.0
           make generate
-          git diff --exit-code gen sdk/python/src/gitd/contract.json
-      - name: The contract only grows, against the last release
+          git diff --exit-code gen
+      # Within a major version the contract only grows.
+      - name: The contract only grows, against the last release of this major version
         run: |
           git fetch --quiet --tags --depth=1 origin
-          latest="$(git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)"
-          buf breaking --against ".git#tag=${latest}"
+          latest="$(git tag --list '1.[0-9]*.[0-9]*' --sort=-v:refname | head -1)"
+          if [ -n "$latest" ]; then buf breaking --against ".git#tag=${latest}"; fi
       - run: make build
-      # Mounting takes root; these tests skip without it.
-      - name: overlay tests, as root
-        run: sudo -E env "PATH=$PATH" go test -count=1 ./internal/strategy/ ./internal/mounthelper/ ./internal/workspace/ ./internal/csi/
 
-  # Both clients reach a gitd on the network, over TLS, with its key (e2e/remote-sdks.sh).
-  remote-sdks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-      - run: make build && pip install ./sdk/python
-      - run: cd sdk/typescript && npm ci && npm run build
-      - run: e2e/remote-sdks.sh
-
-  # The Rust client on each system: its generated code up to date, its lints and tests on
-  # the oldest Rust it supports and the current one, and its calls to a real gitd on its
-  # socket and over TLS with a key (e2e/rust-sdk.sh).
-  rust-sdk:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-2025]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      - run: rustup toolchain install 1.99 --profile minimal --component rustfmt,clippy && rustup default 1.99
-      - if: runner.os == 'Linux'
-        uses: bufbuild/buf-action@v1
-        with:
-          setup_only: true
-      - name: generated code is up to date
-        if: runner.os == 'Linux'
-        run: |
-          cd sdk/rust
-          buf generate --template buf.gen.yaml ../../proto
-          git diff --exit-code src/gen
-      - name: lints and tests
-        working-directory: sdk/rust
-        run: |
-          cargo fmt --check
-          cargo clippy --locked --all-targets -- -D warnings
-          cargo test --locked
-      - name: the oldest Rust it supports
-        if: runner.os == 'Linux'
-        working-directory: sdk/rust
-        run: rustup toolchain install 1.85 --profile minimal && cargo +1.85 test --locked
-      - run: go build -o bin/ ./cmd/gitd
-      - run: e2e/rust-sdk.sh
-
-  # The network example: two tenants on one gitd, and a sandbox on its own network that
-  # clones and pushes with a token of gitd's, nothing mounted.
-  network:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      - name: Run the example
-        run: |
-          set -o pipefail
-          examples/network/demo.sh | tee demo.log
-          grep -q "unauthenticated" demo.log
-          grep -q "no credential of the git host in the sandbox" demo.log
-          grep -qx "refused" demo.log
-          grep -q "no tokens alive" demo.log
-      - name: Clean up
-        if: always()
-        run: examples/network/demo.sh down
-
-  # macOS (1.0 · 0): the tests, and workspaces cloned by APFS, measured.
-  macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      - run: go test ./...
-      - run: go build -o bin/gitd ./cmd/gitd
-      - name: Ten workspaces cloned by APFS
-        run: |
-          set -o pipefail
-          benchmarks/macos.sh https://github.com/OCA/web 10 | tee results.md
-          grep -q "made by reflink" results.md
-          grep -q "Clean checkouts as git sees them: 10 of 10" results.md
-          cat results.md >> "$GITHUB_STEP_SUMMARY"
-
-  # Windows: the tests, the service installed and answering, and workspaces cloned by
-  # blocks on a Dev Drive, measured.
-  windows:
-    runs-on: windows-2025
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      - uses: samypr100/setup-dev-drive@v3
-        with:
-          drive-size: 20GB
-          drive-format: ReFS
-      - run: go test ./...
-      - run: go build -o bin/gitd.exe ./cmd/gitd
-      - name: The service installed, answering the group and removed
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          bin\gitd.exe service install
-          bin\gitd.exe service start
-          bin\gitd.exe service status | Tee-Object -Variable state
-          if ($state -ne "running") { throw "the service is $state" }
-          bin\gitd.exe info
-          if ($LASTEXITCODE -ne 0) { Get-Content C:\ProgramData\gitd\gitd.log; throw "gitd did not answer" }
-          bin\gitd.exe service uninstall
-      - name: Ten workspaces cloned by blocks on a Dev Drive
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          benchmarks\windows.ps1 -Repo https://github.com/OCA/web -Agents 10 -Root "$env:DEV_DRIVE\gitd" | Tee-Object -FilePath results.md
-          if (-not (Select-String -Quiet "made by reflink" results.md)) { throw "workspaces were not cloned by blocks" }
-          if (-not (Select-String -Quiet "Clean checkouts as git sees them: 10 of 10" results.md)) { throw "a workspace was not clean" }
-          $shared = Select-String -Pattern 'shared by up to (\d+) files' results.md | ForEach-Object { [int]$_.Matches[0].Groups[1].Value }
-          if (-not $shared -or $shared -lt 2) { fsutil file queryExtentsAndRefCounts (Get-ChildItem -Recurse -File "$env:DEV_DRIVE\gitd\workspaces\agent-2" | Sort-Object Length -Descending | Select-Object -First 1).FullName; throw "the workspaces' blocks are not shared" }
-          Get-Content results.md | Add-Content $env:GITHUB_STEP_SUMMARY
-
-  # The bubblewrap example (docs/guides/claude-code-and-codex.md): a command isolated as
-  # Claude Code and Codex isolate theirs writes only its workspace.
-  bubblewrap:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      # Ubuntu 24.04 keeps unprivileged user namespaces, which bubblewrap needs, behind AppArmor.
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -qq -y bubblewrap > /dev/null
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - run: make build
-      - name: Run the example
-        run: |
-          set -o pipefail
-          examples/bubblewrap/demo.sh | tee demo.log
-          grep -q "agent was here" demo.log
-          grep -q "cannot write outside the workspace" demo.log
-          grep -q "socket is not there" demo.log
-
-  # Every strategy gitd may pick, under what an agent does with git (roadmap D5): copy, the
-  # kernel's overlay (root) and reflink (an XFS disk made for it).
+  # Copy and reflink, under what a client does with git: reflink on an XFS disk made for it.
   conformance:
     runs-on: ubuntu-latest
     steps:
@@ -207,22 +51,6 @@ jobs:
           truncate -s 1G "$RUNNER_TEMP/xfs.img"
           mkfs.xfs -q -m reflink=1 "$RUNNER_TEMP/xfs.img"
           sudo mkdir -p /mnt/xfs && sudo mount -o loop "$RUNNER_TEMP/xfs.img" /mnt/xfs
-      - name: conformance, as root
-        run: sudo -E env "PATH=$PATH" GITD_CONFORMANCE_XFS=/mnt/xfs go test -count=1 -v ./internal/conformance/
-
-  # The sandboxes example, as gitd is deployed: unprivileged gitd, gitd-mount with its
-  # unit's capabilities only. The one test where gitd-mount runs without full root.
-  sandboxes:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      - name: Run the example
-        run: |
-          set -o pipefail
-          examples/sandboxes/demo.sh | tee demo.log
-          grep -q "workspaces made by overlay" demo.log
-          [ "$(grep -c "made by overlay$" demo.log)" -eq 2 ]
-          grep -q "agent-1 was here" demo.log
-      - name: Clean up
-        if: always()
-        run: examples/sandboxes/demo.sh down
+          sudo chown "$(id -u):$(id -g)" /mnt/xfs
+      - name: conformance
+        run: GITD_CONFORMANCE_XFS=/mnt/xfs go test -count=1 -v ./internal/conformance/
