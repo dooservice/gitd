@@ -1,6 +1,7 @@
 package publishing
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -14,40 +15,36 @@ import (
 	"github.com/dooservice/gitd/internal/files"
 )
 
-// Errors a change to the settings is refused with.
-var (
-	ErrFromFile = errors.New("these settings are the configuration file's: change them there")
-	ErrNotFound = errors.New("no settings have that prefix")
-)
+// ErrFromFile is settings of a prefix the configuration file has, which the API may not
+// change.
+var ErrFromFile = errors.New("these settings are the configuration file's: change them there")
 
 // settingsFile is where the settings set through the API are kept.
 const settingsFile = "settings.json"
 
-// Store is every setting and preset: the configuration file's, then those set through the
-// API.
+// Store is every setting: the configuration file's, then those set through the API; and the
+// presets they take.
 type Store struct {
 	path        string
-	presetsPath string
 	fromFile    []*gitdv1.PublishSettings
-	filePresets []*gitdv1.Preset
+	filePresets []*Preset
 	guard       sync.RWMutex
 	set         []*gitdv1.PublishSettings
-	setPresets  []*gitdv1.Preset
 }
 
-// Open reads the settings and presets kept in directory, making it if it is not there,
-// beside those of the configuration file (FromFile).
+// keptSettings is how the settings set through the API are written: each as the contract
+// writes it in JSON, under "settings".
+type keptSettings struct {
+	Settings []json.RawMessage `json:"settings"`
+}
+
+// Open reads the settings kept in directory, making it if it is not there, beside those of
+// the configuration file (FromFile).
 func Open(directory string, fromFile File) (*Store, error) {
 	if err := os.MkdirAll(directory, 0o700); err != nil {
 		return nil, fmt.Errorf("publishing settings: %w", err)
 	}
-	store := &Store{
-		path: filepath.Join(directory, settingsFile), presetsPath: filepath.Join(directory, presetsFile),
-		fromFile: fromFile.Settings, filePresets: fromFile.Presets,
-	}
-	if err := store.readPresets(); err != nil {
-		return nil, err
-	}
+	store := &Store{path: filepath.Join(directory, settingsFile), fromFile: fromFile.Settings, filePresets: fromFile.Presets}
 	data, err := os.ReadFile(store.path)
 	if errors.Is(err, os.ErrNotExist) {
 		return store, nil
@@ -55,11 +52,17 @@ func Open(directory string, fromFile File) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("publishing settings: %w", err)
 	}
-	var kept gitdv1.GetSettingsResponse
-	if err := protojson.Unmarshal(data, &kept); err != nil {
+	var kept keptSettings
+	if err := json.Unmarshal(data, &kept); err != nil {
 		return nil, fmt.Errorf("publishing settings: %s: %w", store.path, err)
 	}
-	store.set = kept.GetSettings()
+	for _, raw := range kept.Settings {
+		settings := &gitdv1.PublishSettings{}
+		if err := protojson.Unmarshal(raw, settings); err != nil {
+			return nil, fmt.Errorf("publishing settings: %s: %w", store.path, err)
+		}
+		store.set = append(store.set, settings)
+	}
 	return store, nil
 }
 
@@ -87,7 +90,7 @@ func (store *Store) Set(settings *gitdv1.PublishSettings) (*gitdv1.PublishSettin
 	if store.fileHas(kept.GetUrlPrefix()) {
 		return nil, ErrFromFile
 	}
-	if found, _ := store.namedLocked(kept.GetPreset()); kept.GetPreset() != "" && !found {
+	if found, _ := store.named(kept.GetPreset()); kept.GetPreset() != "" && !found {
 		return nil, invalid("no preset %q", kept.GetPreset())
 	}
 	changed := slices.DeleteFunc(slices.Clone(store.set), func(earlier *gitdv1.PublishSettings) bool {
@@ -104,34 +107,6 @@ func (store *Store) Set(settings *gitdv1.PublishSettings) (*gitdv1.PublishSettin
 	return cloned(kept), nil
 }
 
-// Remove forgets the settings of a prefix set through the API.
-func (store *Store) Remove(prefix string) error {
-	normal := prefix
-	if prefix != "" {
-		checked, err := normalized(&gitdv1.PublishSettings{UrlPrefix: prefix})
-		if err != nil {
-			return err
-		}
-		normal = checked.GetUrlPrefix()
-	}
-	store.guard.Lock()
-	defer store.guard.Unlock()
-	if store.fileHas(normal) {
-		return ErrFromFile
-	}
-	changed := slices.DeleteFunc(slices.Clone(store.set), func(earlier *gitdv1.PublishSettings) bool {
-		return earlier.GetUrlPrefix() == normal
-	})
-	if len(changed) == len(store.set) {
-		return ErrNotFound
-	}
-	if err := store.write(changed); err != nil {
-		return err
-	}
-	store.set = changed
-	return nil
-}
-
 func (store *Store) fileHas(prefix string) bool {
 	return slices.ContainsFunc(store.fromFile, func(settings *gitdv1.PublishSettings) bool {
 		return settings.GetUrlPrefix() == prefix
@@ -139,7 +114,15 @@ func (store *Store) fileHas(prefix string) bool {
 }
 
 func (store *Store) write(settings []*gitdv1.PublishSettings) error {
-	data, err := protojson.MarshalOptions{Multiline: true}.Marshal(&gitdv1.GetSettingsResponse{Settings: settings})
+	kept := keptSettings{Settings: make([]json.RawMessage, 0, len(settings))}
+	for _, each := range settings {
+		data, err := protojson.Marshal(each)
+		if err != nil {
+			return err
+		}
+		kept.Settings = append(kept.Settings, data)
+	}
+	data, err := json.MarshalIndent(kept, "", "  ")
 	if err != nil {
 		return err
 	}

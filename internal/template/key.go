@@ -3,7 +3,7 @@
 // of that commit, and retired once none uses it.
 //
 // A template is what a workspace is today — a checkout whose `.git` borrows from the pool
-// — and it never changes once built: a layer on top of it must never see it move. Building
+// — and it never changes once built: a workspace cloned from it must never see it move. Building
 // it is the workspace package's (Builder); keeping, sharing and retiring it is this one's.
 package template
 

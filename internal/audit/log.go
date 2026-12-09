@@ -1,6 +1,6 @@
 // Package audit keeps the audit log: every publish, done or refused, one per line of an
-// append-only file, in the JSON form of the contract's AuditEntry. The file is rotated when
-// it reaches a size; rotated files are deleted once older than an age.
+// append-only file, in JSON (Entry). The file is rotated when it reaches a size; rotated
+// files are deleted once older than an age.
 package audit
 
 import (
@@ -9,11 +9,6 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
-
-	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/types/known/timestamppb"
-
-	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
 )
 
 // Log is the audit log in a directory: the file being written, and those rotated out of it.
@@ -41,13 +36,13 @@ func New(directory string, rotateBytes int64, keep time.Duration) (*Log, error) 
 
 // Record appends an entry, stamped with the time now unless it has one, and syncs it to
 // disk before it returns.
-func (auditLog *Log) Record(entry *gitdv1.AuditEntry) error {
+func (auditLog *Log) Record(entry *Entry) error {
 	auditLog.writing.Lock()
 	defer auditLog.writing.Unlock()
-	if entry.GetTime() == nil {
-		entry.Time = timestamppb.New(auditLog.now())
+	if entry.Time.IsZero() {
+		entry.Time = auditLog.now()
 	}
-	line, err := protojson.Marshal(entry)
+	line, err := entry.line()
 	if err != nil {
 		return fmt.Errorf("audit log: %w", err)
 	}
@@ -60,7 +55,7 @@ func (auditLog *Log) Record(entry *gitdv1.AuditEntry) error {
 		return fmt.Errorf("audit log: %w", err)
 	}
 	if torn, err := endsTorn(file); err != nil || torn {
-		// What a crash left half written stays a line of its own, which a read skips.
+		// What a crash left half written stays a line of its own.
 		line = append([]byte{'\n'}, line...)
 	}
 	if _, err := file.Write(line); err != nil {

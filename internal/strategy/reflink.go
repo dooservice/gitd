@@ -10,8 +10,7 @@ import (
 
 // ReflinkMaker makes a workspace by cloning every file of the template: the clones share
 // the template's blocks until written, so the copy takes almost no disk. It takes about as
-// long as writing the files would — it saves disk, not time — so it is used only when
-// configured. Modification times are kept, which is what lets git trust the template's
+// long as writing the files would: it saves disk, not time. Modification times are kept, which is what lets git trust the template's
 // index with core.checkStat=minimal.
 type ReflinkMaker struct{}
 
@@ -20,18 +19,12 @@ func (ReflinkMaker) Name() Name { return Reflink }
 
 // Make clones the template into dest, built aside first by the caller's convention: on any
 // failure dest is removed. Directories are made in order as the template is walked, and its
-// files cloned by cloneWorkers at once, each once its directory exists.
+// files cloned beside the walk, each once its directory exists.
 func (ReflinkMaker) Make(ctx context.Context, template, dest string) error {
 	if _, err := os.Lstat(dest); err == nil {
 		return fmt.Errorf("%s already exists", dest)
 	}
-	if handled, err := cloneTree(template, dest); handled {
-		if err != nil {
-			_ = os.RemoveAll(dest)
-		}
-		return err
-	}
-	files := newCloner(ctx, cloneWorkers())
+	files := newCloner(ctx, 1)
 	err := filepath.WalkDir(template, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err

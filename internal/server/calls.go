@@ -67,9 +67,6 @@ func (server *Server) Retire(
 func (server *Server) Publish(
 	ctx context.Context, request *connect.Request[gitdv1.PublishRequest],
 ) (*connect.Response[gitdv1.PublishResponse], error) {
-	if request.Msg.GetSandbox() != "" {
-		return server.publishPushed(ctx, request.Msg)
-	}
 	published, err := server.Workspaces.Publish(ctx, request.Msg)
 	if err != nil {
 		return nil, server.refuse(err)
@@ -77,12 +74,12 @@ func (server *Server) Publish(
 	return connect.NewResponse(published), nil
 }
 
-func (server *Server) List(
-	ctx context.Context, _ *connect.Request[gitdv1.ListRequest],
-) (*connect.Response[gitdv1.ListResponse], error) {
-	listed, err := server.Workspaces.List(ctx)
+func (server *Server) Diff(
+	ctx context.Context, request *connect.Request[gitdv1.DiffRequest],
+) (*connect.Response[gitdv1.DiffResponse], error) {
+	answer, err := server.Workspaces.Diff(ctx, request.Msg)
 	if err != nil {
 		return nil, server.refuse(err)
 	}
-	return connect.NewResponse(listed), nil
+	return connect.NewResponse(answer), nil
 }

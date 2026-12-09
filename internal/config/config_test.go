@@ -42,31 +42,9 @@ func TestAMissingFileIsTheDefaults(t *testing.T) {
 	}
 }
 
-func TestACredentialNamesExactlyOneSecret(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "gitd.toml")
-	for text, valid := range map[string]bool{
-		"[[credentials]]\nprefix = \"https://github.com/acme\"\ntoken_env = \"T\"\n":                                      true,
-		"[[credentials]]\nprefix = \"\"\nssh_key = \"/k\"\n":                                                              true,
-		"[[credentials]]\nprefix = \"x\"\n":                                                                               false,
-		"[[credentials]]\nprefix = \"x\"\ntoken_env = \"T\"\nssh_key = \"/k\"\n":                                          false,
-		"[[credentials]]\nprefix = \"x\"\nssh_key = \"/k\"\ntoken_user = \"oauth2\"\n":                                    false,
-		"[[credentials]]\nprefix = \"https://github.com/acme\"\ngithub_app = { app_id = 7, private_key_file = \"/k\" }\n": true,
-		"[[credentials]]\nprefix = \"x\"\ngithub_app = { app_id = 7 }\n":                                                  false,
-		"[[credentials]]\nprefix = \"x\"\ntoken_env = \"T\"\ngithub_app = { app_id = 7, private_key_file = \"/k\" }\n":    false,
-	} {
-		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		if _, err := Load(path); (err == nil) != valid {
-			t.Errorf("Load(%q) = %v; valid %v", text, err, valid)
-		}
-	}
-}
-
 func TestAStrategyIsOneGitdKnows(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "gitd.toml")
-	for strategy, valid := range map[string]bool{"": true, "auto": true, "overlay": true, "copy": true, "reflink": true, "fuse": false} {
+	for strategy, valid := range map[string]bool{"": true, "auto": true, "overlay": false, "copy": true, "reflink": true, "fuse": false} {
 		if err := os.WriteFile(path, []byte("[workspaces]\nstrategy = \""+strategy+"\"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -92,11 +70,9 @@ func TestABranchPrefixCanStartABranchName(t *testing.T) {
 	}
 }
 
-func TestPublishSettingsAndTheSecretsKeyAreRead(t *testing.T) {
+func TestPublishSettingsAreRead(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "gitd.toml")
-	text := `secrets_key_file = "/run/credentials/gitd.service/secrets"
-
-[[publish.presets]]
+	text := `[[publish.presets]]
 name = "strict"
 protected_paths = ["deploy/**"]
 max_changed_files = 20
@@ -116,9 +92,6 @@ pull_requests = { open = "always", draft = true, labels = ["agent"], request_rev
 	settings, err := Load(path)
 	if err != nil {
 		t.Fatal(err)
-	}
-	if settings.SecretsKeyFile != "/run/credentials/gitd.service/secrets" {
-		t.Errorf("secrets_key_file = %q", settings.SecretsKeyFile)
 	}
 	if presets := settings.Publish.Presets; len(presets) != 1 || presets[0].Name != "strict" || *presets[0].MaxChangedFiles != 20 {
 		t.Errorf("presets = %+v", presets)

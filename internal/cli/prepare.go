@@ -11,7 +11,7 @@ import (
 )
 
 func prepareCommand(app *app) *cobra.Command {
-	var branch, commit, made, warm, own string
+	var branch, commit, made, own string
 	var submodules, fullHistory bool
 	command := &cobra.Command{
 		Use:   "prepare URL PATH",
@@ -24,8 +24,7 @@ func prepareCommand(app *app) *cobra.Command {
 	command.Flags().StringVar(&commit, "commit", "", "check out this commit, detached")
 	command.Flags().BoolVar(&submodules, "submodules", false, "check the submodules out too")
 	command.Flags().BoolVar(&fullHistory, "full-history", false, "bring the whole history, for git log and git blame")
-	command.Flags().StringVar(&made, "strategy", "", "how to make it: copy, overlay or reflink (default: the fastest here)")
-	command.Flags().StringVar(&warm, "warm", "", "stand on this warm layer, its dependencies installed already (see gitd seal)")
+	command.Flags().StringVar(&made, "strategy", "", "how to make it: copy or reflink (default: the fastest here)")
 	command.Flags().StringVar(&own, "new-branch", "", "start the workspace on a new branch of this name, for its work; publish takes it")
 	command.MarkFlagsMutuallyExclusive("branch", "commit")
 	credentials := addCredentialFlags(command)
@@ -36,14 +35,14 @@ func prepareCommand(app *app) *cobra.Command {
 		}
 		request := &gitdv1.PrepareRequest{
 			Url: args[0], Path: args[1], WithSubmodules: submodules, FullHistory: fullHistory, Credentials: given,
-			Warm: warm, NewBranch: own,
+			NewBranch: own,
 		}
 		switch made {
 		case "":
-		case "copy", "overlay", "reflink":
+		case "copy", "reflink":
 			request.Strategy = strategy.Name(made).Proto()
 		default:
-			return fmt.Errorf("--strategy %q is none of copy, overlay and reflink", made)
+			return fmt.Errorf("--strategy %q is neither copy nor reflink", made)
 		}
 		switch {
 		case branch != "":

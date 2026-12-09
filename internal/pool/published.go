@@ -2,7 +2,6 @@ package pool
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -65,18 +64,4 @@ func (pools *Pools) ForgetPublished(ctx context.Context, repository repo.Repo, p
 
 func publishedOf(dir string) string {
 	return filepath.Join(dir, "gitd-published")
-}
-
-// Owned is every workspace the pools under Dir own that is still on disk, once each.
-func (pools *Pools) Owned() []string {
-	var owned []string
-	for _, dir := range pools.All() {
-		for _, path := range readList(ownersOf(dir)) {
-			if _, err := os.Stat(path); err == nil && !slices.Contains(owned, path) {
-				owned = append(owned, path)
-			}
-		}
-	}
-	slices.Sort(owned)
-	return owned
 }

@@ -66,8 +66,7 @@ func (merge merger) run(ctx context.Context) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	strategy, layers := workspaces.made(ctx, merge.path)
-	return Result{Commit: commit, Branch: onto, Strategy: strategy, Layers: layers}, nil
+	return Result{Commit: commit, Branch: onto, Strategy: workspaces.made(ctx, merge.path)}, nil
 }
 
 // since is when the commit the workspace was put on was made, as git's --shallow-since

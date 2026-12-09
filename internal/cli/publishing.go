@@ -20,35 +20,15 @@ var (
 func publishingCommand(app *app) *cobra.Command {
 	command := &cobra.Command{
 		Use:   "publishing",
-		Short: "Show and set the rules publishing follows, per repository prefix",
+		Short: "Set the rules publishing follows, per repository prefix",
 		Long: "The rules publishing follows for the repositories under a prefix: a preset, paths a\n" +
 			"publish may not change or delete, how many files it may change, the branch prefix,\n" +
 			"and how pull requests are opened. Every setting whose prefix opens a repository\n" +
 			"applies, and a narrower one never loosens a broader one.",
 		Args: cobra.NoArgs,
 	}
-	command.AddCommand(showPublishingCommand(app), setPublishingCommand(app), removePublishingCommand(app), presetCommand(app))
+	command.AddCommand(setPublishingCommand(app))
 	return command
-}
-
-func showPublishingCommand(app *app) *cobra.Command {
-	return &cobra.Command{
-		Use:   "show",
-		Short: "Show every setting, gitd.toml's included",
-		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			answer, err := app.client().GetSettings(cmd.Context())
-			if err != nil {
-				return err
-			}
-			app.print(answer, func(out io.Writer) {
-				for _, settings := range answer.GetSettings() {
-					settingsLines(out, settings)
-				}
-			})
-			return nil
-		},
-	}
 }
 
 func setPublishingCommand(app *app) *cobra.Command {
@@ -88,7 +68,7 @@ func setPublishingCommand(app *app) *cobra.Command {
 		},
 	}
 	flags := command.Flags()
-	flags.StringVar(&preset, "preset", "", "a preset whose rules these take, by name: recommended, or one of `gitd publishing preset list`")
+	flags.StringVar(&preset, "preset", "", "a preset whose rules these take, by name: recommended, or one of gitd.toml")
 	flags.StringArrayVar(&protected, "protect", nil, "a path a publish may not change, as a glob, e.g. 'deploy/**' (repeatable)")
 	flags.StringArrayVar(&kept, "keep", nil, "a path a publish may not delete, as a glob (repeatable)")
 	flags.StringArrayVar(&allowed, "allow", nil, "a path these rules leave free, e.g. .gitmodules under recommended (repeatable)")
@@ -99,21 +79,6 @@ func setPublishingCommand(app *app) *cobra.Command {
 	flags.StringArrayVar(&labels, "label", nil, "a label to put on them (repeatable)")
 	flags.BoolVar(&reviewRequester, "review-requester", false, "ask whoever asked for the work to review")
 	return command
-}
-
-func removePublishingCommand(app *app) *cobra.Command {
-	return &cobra.Command{
-		Use:   "remove PREFIX",
-		Short: "Forget the rules of a prefix set through the API",
-		Args:  cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := app.client().RemoveSettings(cmd.Context(), args[0]); err != nil {
-				return err
-			}
-			fmt.Fprintf(app.stdout, "removed the publishing settings of %s\n", shownPrefix(args[0]))
-			return nil
-		},
-	}
 }
 
 // settingsLines are a prefix's settings as people read them.

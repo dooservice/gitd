@@ -1,9 +1,8 @@
 // Package cli is gitd's command line. `gitd` alone serves; every other command calls the
 // gitd that serves, on its socket.
 //
-// Credentials are best kept by gitd itself (`[[credentials]]` in gitd.toml). A command can
-// still bring one, from an environment variable or the path of a key, never on its own
-// command line where `ps` would show it.
+// A command that reaches a repository brings its credential, from an environment variable
+// or the path of a key, never on its own command line where `ps` would show it.
 package cli
 
 import (
@@ -11,8 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
-	"net/url"
 	"os"
 	"strings"
 
@@ -25,9 +22,6 @@ import (
 // app is what every command shares: where gitd answers, how to print, and where.
 type app struct {
 	socket         string
-	address        string
-	keyFile        string
-	caFile         string
 	asJSON         bool
 	stdout, stderr io.Writer
 	// interactive is whether stderr is a terminal, the only place progress is drawn;
@@ -36,45 +30,10 @@ type app struct {
 	drawn       bool
 }
 
-// client is the gitd to call: at --url (or $GITD_URL) on the network, else on the socket
-// given, then $GITD_SOCKET, then the default; with the key in --key-file, $GITD_KEY_FILE or
-// $GITD_KEY, when there is one. A gitd that cannot be reached that way fails the first call.
+// client is the gitd on the socket given, then $GITD_SOCKET, then the default. A gitd that
+// cannot be reached there fails the first call.
 func (app *app) client() *client.Client {
-	options := client.Options{Socket: app.socket, URL: app.address, CAFile: app.caFile}
-	if options.URL == "" {
-		options.URL = os.Getenv("GITD_URL")
-	}
-	if options.CAFile == "" {
-		options.CAFile = os.Getenv("GITD_CA_FILE")
-	}
-	options.Key = app.key()
-	if plaintextKey(options) {
-		fmt.Fprintf(app.stderr, "gitd: warning: the key travels unencrypted to %s; use https:// off this machine\n", options.URL)
-	}
-	built, err := client.Open(options)
-	if err != nil {
-		fmt.Fprintf(app.stderr, "gitd: %s\n", err)
-		os.Exit(1)
-	}
-	return built
-}
-
-// key is the caller's key: read from --key-file or $GITD_KEY_FILE, else $GITD_KEY. Never a
-// flag of its own, where ps would show it.
-func (app *app) key() string {
-	file := app.keyFile
-	if file == "" {
-		file = os.Getenv("GITD_KEY_FILE")
-	}
-	if file != "" {
-		data, err := os.ReadFile(file)
-		if err != nil {
-			fmt.Fprintf(app.stderr, "gitd: reading the key: %s\n", err)
-			os.Exit(1)
-		}
-		return strings.TrimSpace(string(data))
-	}
-	return strings.TrimSpace(os.Getenv("GITD_KEY"))
+	return client.New(app.socket)
 }
 
 // Execute runs the command line in args and returns the process's exit code.
@@ -105,11 +64,8 @@ func newRoot(app *app, version string) *cobra.Command {
 		Args:          cobra.NoArgs,
 	}
 	root.SetVersionTemplate("{{.Version}}\n")
-	root.PersistentFlags().StringVar(&app.socket, "socket", "", "gitd's Unix socket (default $GITD_SOCKET, then the one gitd up runs for you, then "+config.DefaultSocket+")")
+	root.PersistentFlags().StringVar(&app.socket, "socket", "", "gitd's Unix socket (default $GITD_SOCKET, then "+config.DefaultSocket+")")
 	root.PersistentFlags().BoolVar(&app.asJSON, "json", false, "print the answer as JSON")
-	root.PersistentFlags().StringVar(&app.address, "url", "", "a gitd on the network, https://host:port (default $GITD_URL), instead of the socket")
-	root.PersistentFlags().StringVar(&app.keyFile, "key-file", "", "the file of the key naming your tenant (default $GITD_KEY_FILE, then $GITD_KEY)")
-	root.PersistentFlags().StringVar(&app.caFile, "ca-file", "", "the authority of a gitd's certificate the system does not trust (default $GITD_CA_FILE)")
 
 	configPath := addServe(root, app, version)
 	root.RunE = func(cmd *cobra.Command, _ []string) error {
@@ -118,21 +74,18 @@ func newRoot(app *app, version string) *cobra.Command {
 
 	root.AddGroup(
 		&cobra.Group{ID: "workspaces", Title: "Workspaces:"},
-		&cobra.Group{ID: "repositories", Title: "Repositories, the server and agents:"},
+		&cobra.Group{ID: "repositories", Title: "Repositories and the server:"},
 	)
 	for _, command := range []*cobra.Command{
 		prepareCommand(app), updateCommand(app), checkoutCommand(app), submodulesCommand(app),
-		describeCommand(app), listCommand(app), changesCommand(app), diffCommand(app), compareCommand(app), conflictsCommand(app),
-		watchCommand(app), publishCommand(app), sealCommand(app), warmCommand(app), removeCommand(app), adoptCommand(app),
+		describeCommand(app), publishCommand(app), removeCommand(app), adoptCommand(app),
 	} {
 		command.GroupID = "workspaces"
 		root.AddCommand(command)
 	}
-	for _, command := range append([]*cobra.Command{
-		probeCommand(app), infoCommand(app), retireCommand(app), auditCommand(app), tokenCommand(app),
-		connectCommand(app), connectionsCommand(app), publishingCommand(app), mcpCommand(app, version),
-		upCommand(app), downCommand(app),
-	}, platformCommands(app)...) {
+	for _, command := range []*cobra.Command{
+		probeCommand(app), infoCommand(app), retireCommand(app), publishingCommand(app),
+	} {
 		command.GroupID = "repositories"
 		root.AddCommand(command)
 	}
@@ -163,18 +116,4 @@ func describe(err error) string {
 		return strings.TrimPrefix(reason, "REASON_") + ": " + said
 	}
 	return err.Error()
-}
-
-// plaintextKey says whether a key would travel unencrypted beyond this machine.
-func plaintextKey(options client.Options) bool {
-	parsed, err := url.Parse(options.URL)
-	if err != nil || options.Key == "" || parsed.Scheme != "http" {
-		return false
-	}
-	host := parsed.Hostname()
-	if host == "localhost" {
-		return false
-	}
-	ip := net.ParseIP(host)
-	return ip == nil || !ip.IsLoopback()
 }

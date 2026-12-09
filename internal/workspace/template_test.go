@@ -35,7 +35,7 @@ func TestATemplateIsAWorkspaceDetachedAtItsCommitSharedAndForgottenByItsPool(t *
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, nil, nil)
+	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

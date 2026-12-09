@@ -25,89 +25,32 @@ import (
 // host whose SSH is on another port has its key in a known_hosts file as
 // `[git.example.com]:2222 ssh-ed25519 …`.
 type Config struct {
-	Socket      string       `toml:"socket"`
-	State       string       `toml:"state"`
-	Roots       []string     `toml:"roots"`
-	Git         string       `toml:"git"`
-	Metrics     string       `toml:"metrics"`
-	KnownHosts  []string     `toml:"known_hosts"`
-	Hosts       repo.Hosts   `toml:"hosts"`
-	Credentials []Credential `toml:"credentials"`
-	// SecretsKeyFile names the key the secrets of connections made through the API are
-	// encrypted with, under the state directory: 32 bytes, raw, hex or base64, best a
-	// systemd credential. Without one they are kept in files only gitd's user reads.
-	SecretsKeyFile string `toml:"secrets_key_file"`
-
-	GitHub       GitHub       `toml:"github"`
+	Socket       string       `toml:"socket"`
+	State        string       `toml:"state"`
+	Roots        []string     `toml:"roots"`
+	Git          string       `toml:"git"`
+	Metrics      string       `toml:"metrics"`
+	KnownHosts   []string     `toml:"known_hosts"`
+	Hosts        repo.Hosts   `toml:"hosts"`
 	Workspaces   Workspaces   `toml:"workspaces"`
 	Publish      Publish      `toml:"publish"`
 	Audit        Audit        `toml:"audit"`
 	Limits       Limits       `toml:"limits"`
 	Housekeeping Housekeeping `toml:"housekeeping"`
-	Endpoint     Endpoint     `toml:"endpoint"`
-	// Tenants are the customers of a platform hosting many on one gitd, each isolated from
-	// the others; without any, gitd is one implicit tenant, as before 0.9.
-	Tenants []Tenant `toml:"tenants"`
-	// APIKeyFile is the key a caller on the network brings when there are no tenants; its
-	// network address answers the API only with one.
-	APIKeyFile string `toml:"api_key_file"`
 }
 
-// Credential is one credential gitd keeps for the repositories under Prefix (empty for
-// any), so that a caller need not send it: a token read from TokenFile or from the
-// environment variable TokenEnv, sent as TokenUser, the SSH key at SSHKey, or a GitHub App
-// whose installation tokens open one repository each. The configuration names where the
-// secret is, never the secret: a TokenFile or an App's key is best a systemd credential
-// (`LoadCredential=`), which lives in memory.
-type Credential struct {
-	Prefix    string     `toml:"prefix"`
-	TokenFile string     `toml:"token_file"`
-	TokenEnv  string     `toml:"token_env"`
-	TokenUser string     `toml:"token_user"`
-	SSHKey    string     `toml:"ssh_key"`
-	GitHubApp *GitHubApp `toml:"github_app"`
-}
-
-// GitHubApp is a GitHub App by its ID and the file of its private key, read each time it
-// signs, so replacing the file rotates the key.
-type GitHubApp struct {
-	AppID          int64  `toml:"app_id"`
-	PrivateKeyFile string `toml:"private_key_file"`
-}
-
-// GitHub is gitd's public GitHub App, which people sign in through: its client ID, which
-// is not a secret, and its name in addresses. A GitHub Enterprise Server needs an App of
-// its own, registered there.
-type GitHub struct {
-	LoginClientID string `toml:"login_client_id"`
-	LoginApp      string `toml:"login_app"`
-}
-
-// loginClientID and loginApp are the public App people sign in through, by its client ID,
-// which is not a secret, and its name in addresses: set when gitd is built, from the
-// GITD_LOGIN_CLIENT_ID and GITD_LOGIN_APP variables (`make build`, the release, the image).
-// A gitd built without them offers no sign-in until [github] names an App.
-var (
-	loginClientID string
-	loginApp      string
-)
-
-// Workspaces is how new workspaces are made. Strategy "" (or "auto") lets gitd pick: an
-// overlay on a shared template when one can be mounted, else every file written; "overlay"
-// and "copy" ask for one, and "reflink" clones the template to save disk, not time.
+// Workspaces is how new workspaces are made. Strategy "" (or "auto") lets gitd pick: the
+// template cloned block by block where the filesystem can, else every file written;
+// "reflink" and "copy" ask for one.
 type Workspaces struct {
 	Strategy string `toml:"strategy"`
-	// MountHelper is the socket of gitd-mount, which mounts overlays for a gitd that may
-	// not; the default is used when it exists.
-	MountHelper string `toml:"mount_helper"`
 }
 
 // Publish is the rules of publishing. BranchPrefix, when set, is what every published
 // branch must start with, e.g. "agents/": with publishing already limited to new branches
 // and never forced, it keeps agents off every branch people use. Settings are the rules of
-// the repositories under a prefix, and Presets the named sets of rules settings take, as
-// the API's PublishingService sets them; those of the file are shown by the API and never
-// changed through it.
+// the repositories under a prefix, and Presets the named sets of rules settings take; those
+// of the file are never changed through the API.
 type Publish struct {
 	BranchPrefix string           `toml:"branch_prefix"`
 	Presets      []PublishPreset  `toml:"presets"`
@@ -186,7 +129,6 @@ func Default() Config {
 		State:  DefaultState,
 		Roots:  []string{filepath.Join(DefaultState, "workspaces")},
 		Git:    "git",
-		GitHub: GitHub{LoginClientID: loginClientID, LoginApp: loginApp},
 		Audit: Audit{
 			RotateBytes: 16 << 20,
 			Keep:        365 * 24 * time.Hour,
@@ -249,47 +191,15 @@ func (settings *Config) normalize() error {
 	}
 	settings.Hosts = hosts
 	switch settings.Workspaces.Strategy {
-	case "", "auto", "overlay", "copy", "reflink":
+	case "", "auto", "copy", "reflink":
 	default:
-		return fmt.Errorf("workspaces: strategy %q is none of auto, overlay, copy and reflink", settings.Workspaces.Strategy)
+		return fmt.Errorf("workspaces: strategy %q is none of auto, copy and reflink", settings.Workspaces.Strategy)
 	}
 	if prefix := settings.Publish.BranchPrefix; !ValidBranchPrefix(prefix) {
 		return fmt.Errorf("publish: branch_prefix %q cannot start a branch name", prefix)
 	}
-	if err := settings.Endpoint.normalize(); err != nil {
-		return err
-	}
 	if settings.Audit.RotateBytes <= 0 || settings.Audit.Keep <= 0 {
 		return fmt.Errorf("audit: rotate_bytes and keep must be more than zero")
-	}
-	if err := settings.normalizeCredentials(); err != nil {
-		return err
-	}
-	return settings.normalizeTenants()
-}
-
-// normalizeCredentials checks that each credential names exactly one secret.
-func (settings *Config) normalizeCredentials() error {
-	for index, credential := range settings.Credentials {
-		set := 0
-		for _, source := range []string{credential.TokenFile, credential.TokenEnv, credential.SSHKey} {
-			if source != "" {
-				set++
-			}
-		}
-		if credential.GitHubApp != nil {
-			set++
-		}
-		if set != 1 {
-			return fmt.Errorf("credentials[%d] (%q): give exactly one of token_file, token_env, ssh_key and github_app",
-				index, credential.Prefix)
-		}
-		if credential.TokenUser != "" && (credential.SSHKey != "" || credential.GitHubApp != nil) {
-			return fmt.Errorf("credentials[%d] (%q): token_user goes with a token", index, credential.Prefix)
-		}
-		if app := credential.GitHubApp; app != nil && (app.AppID <= 0 || app.PrivateKeyFile == "") {
-			return fmt.Errorf("credentials[%d] (%q): a github_app needs its app_id and private_key_file", index, credential.Prefix)
-		}
 	}
 	return nil
 }
@@ -314,11 +224,6 @@ func (settings Config) Templates() string {
 // AuditLog is where the audit log is kept.
 func (settings Config) AuditLog() string {
 	return filepath.Join(settings.State, "audit")
-}
-
-// Connections is where the connections made through the API are kept.
-func (settings Config) Connections() string {
-	return filepath.Join(settings.State, "connections")
 }
 
 // PublishingSettings is where the publishing settings set through the API are kept.

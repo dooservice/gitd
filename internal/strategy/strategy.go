@@ -1,7 +1,6 @@
 // Package strategy makes a workspace's directory from a template without writing its
-// files: an overlay layer on top of the template, or a reflink copy of it. Each is a Maker;
-// when none can run, the workspace package makes the workspace by writing its files, as it
-// always has (Copy).
+// files: a reflink copy of it, a Maker. When it cannot run, the workspace package makes the
+// workspace by writing its files, as it always has (Copy).
 package strategy
 
 import (
@@ -17,8 +16,6 @@ type Name string
 const (
 	// Copy writes every file of the workspace: no template, always possible.
 	Copy Name = "copy"
-	// Overlay puts a layer of the workspace's own on top of the template.
-	Overlay Name = "overlay"
 	// Reflink copies the template with block cloning: files share blocks until written.
 	Reflink Name = "reflink"
 )
@@ -39,8 +36,6 @@ var ErrUnsupported = errors.New("not supported here")
 // Proto is the name as the contract carries it.
 func (name Name) Proto() gitdv1.Strategy {
 	switch name {
-	case Overlay:
-		return gitdv1.Strategy_STRATEGY_OVERLAY
 	case Reflink:
 		return gitdv1.Strategy_STRATEGY_REFLINK
 	case Copy:
@@ -52,8 +47,6 @@ func (name Name) Proto() gitdv1.Strategy {
 // FromProto is the name a request's strategy asks for; unspecified is "".
 func FromProto(strategy gitdv1.Strategy) Name {
 	switch strategy {
-	case gitdv1.Strategy_STRATEGY_OVERLAY:
-		return Overlay
 	case gitdv1.Strategy_STRATEGY_REFLINK:
 		return Reflink
 	case gitdv1.Strategy_STRATEGY_COPY:

@@ -19,10 +19,7 @@ func infoCommand(app *app) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			app.print(answer, func(out io.Writer) {
-				describeGitd(out, answer)
-				fmt.Fprint(out, copyOnWrite{answer: answer}.hint())
-			})
+			app.print(answer, func(out io.Writer) { describeGitd(out, answer) })
 			return nil
 		},
 	}

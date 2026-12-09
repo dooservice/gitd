@@ -36,7 +36,7 @@ func TestSettingsSetThroughTheAPIAreKeptAcrossRestarts(t *testing.T) {
 	}
 }
 
-func TestSettingsReplaceThoseOfTheirPrefixAndAreRemoved(t *testing.T) {
+func TestSettingsReplaceThoseOfTheirPrefix(t *testing.T) {
 	store, err := Open(t.TempDir(), File{})
 	if err != nil {
 		t.Fatal(err)
@@ -48,12 +48,6 @@ func TestSettingsReplaceThoseOfTheirPrefixAndAreRemoved(t *testing.T) {
 	}
 	if all := store.All(); len(all) != 1 || all[0].GetBranchPrefix() != "bots/" {
 		t.Errorf("all = %v", all)
-	}
-	if err := store.Remove("https://github.com/acme/"); err != nil {
-		t.Fatal(err)
-	}
-	if !errors.Is(store.Remove("https://github.com/acme"), ErrNotFound) {
-		t.Error("removed settings are still there")
 	}
 }
 
@@ -74,9 +68,6 @@ func TestTheFilesSettingsAreShownAndNeverChangedThroughTheAPI(t *testing.T) {
 	}
 	if _, err := store.Set(&gitdv1.PublishSettings{UrlPrefix: "https://github.com/acme"}); !errors.Is(err, ErrFromFile) {
 		t.Errorf("setting the file's prefix: %v", err)
-	}
-	if err := store.Remove(""); !errors.Is(err, ErrFromFile) {
-		t.Errorf("removing the file's prefix: %v", err)
 	}
 }
 

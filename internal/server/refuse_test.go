@@ -38,8 +38,8 @@ func TestInfoSaysHowWorkspacesAreMadeAndWhy(t *testing.T) {
 	server := &Server{
 		Version: "test", Runner: git.NewRunner("git"),
 		Totals:         func() (int, int64) { return 2, 2048 },
-		Strategy:       gitdv1.Strategy_STRATEGY_OVERLAY,
-		StrategyReason: "an overlay mounts here",
+		Strategy:       gitdv1.Strategy_STRATEGY_REFLINK,
+		StrategyReason: "templates are cloned here",
 		TemplateTotals: func() (int, int64) { return 3, 4096 },
 	}
 	answer, err := server.Info(context.Background(), connect.NewRequest(&gitdv1.InfoRequest{}))
@@ -47,7 +47,7 @@ func TestInfoSaysHowWorkspacesAreMadeAndWhy(t *testing.T) {
 		t.Fatal(err)
 	}
 	info := answer.Msg
-	if info.GetStrategy() != gitdv1.Strategy_STRATEGY_OVERLAY || info.GetStrategyReason() == "" || info.GetTemplates() != 3 || info.GetTemplatesBytes() != 4096 || info.GetPools() != 2 {
+	if info.GetStrategy() != gitdv1.Strategy_STRATEGY_REFLINK || info.GetStrategyReason() == "" || info.GetTemplates() != 3 || info.GetTemplatesBytes() != 4096 || info.GetPools() != 2 {
 		t.Errorf("info = %+v", info)
 	}
 }

@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -11,21 +12,20 @@ import (
 
 func publishCommand(app *app) *cobra.Command {
 	command := &cobra.Command{
-		Use:   "publish PATH [BRANCH] | publish --sandbox ID BRANCH",
+		Use:   "publish PATH [BRANCH]",
 		Short: "Push what was committed in a workspace to a new branch",
 		Long: "Push what was committed in the workspace at PATH to a new branch BRANCH, or to the\n" +
 			"branch the workspace is on when none is given, from its\n" +
-			"pool and with the credential gitd keeps, and open its pull request when the\n" +
+			"pool and with the credential the command brings, and open its pull request when the\n" +
 			"publishing settings or --pull-request say so. The workspace never sees the\n" +
 			"credential, and the push is never forced. With --update, move a branch an earlier\n" +
 			"publish made forward and update its pull request; a branch this same workspace\n" +
 			"published is moved so without it. With --submodules, open one in each\n" +
-			"submodule's repository too. With --sandbox, publish the branch BRANCH a sandbox\n" +
-			"pushed to its sandbox repository through gitd's endpoint instead.",
+			"submodule's repository too.",
 		Args: cobra.RangeArgs(1, 2),
 	}
 	credentials := addCredentialFlags(command)
-	var requestedBy, title, body, base, agent, model, session, task, sandbox string
+	var requestedBy, title, body, base, agent, model, session, task string
 	var open, draft, update, submodules bool
 	flags := command.Flags()
 	flags.StringVar(&requestedBy, "requested-by", "", "who asked for the work, as their account on the host")
@@ -38,7 +38,6 @@ func publishCommand(app *app) *cobra.Command {
 	flags.StringVar(&model, "model", "", "the model it ran on")
 	flags.StringVar(&session, "session", "", "the platform's name for the session or run")
 	flags.StringVar(&task, "task-url", "", "where the task is: an issue, a ticket (https)")
-	flags.StringVar(&sandbox, "sandbox", "", "publish from this sandbox repository of the endpoint, not a workspace")
 	flags.BoolVar(&update, "update", false, "the branch may exist from an earlier publish: move it forward, and update its pull request")
 	flags.BoolVar(&submodules, "submodules", false, "open a pull request in each submodule's repository too, to be merged first")
 	command.RunE = func(cmd *cobra.Command, args []string) error {
@@ -46,16 +45,9 @@ func publishCommand(app *app) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		request := &gitdv1.PublishRequest{Credentials: given, RequestedBy: requestedBy, Sandbox: sandbox, Update: update}
-		switch {
-		case sandbox != "" && len(args) == 1:
-			request.Branch = args[0]
-		case sandbox == "" && len(args) == 2:
-			request.Path, request.Branch = args[0], args[1]
-		case sandbox == "":
-			request.Path = args[0]
-		default:
-			return fmt.Errorf("give PATH and BRANCH, or --sandbox and BRANCH")
+		request := &gitdv1.PublishRequest{Path: args[0], Credentials: given, RequestedBy: requestedBy, Update: update}
+		if len(args) == 2 {
+			request.Branch = args[1]
 		}
 		if agent != "" || model != "" || session != "" || task != "" {
 			request.Provenance = &gitdv1.Provenance{Agent: agent, Model: model, Session: session, TaskUrl: task}
@@ -84,4 +76,29 @@ func publishCommand(app *app) *cobra.Command {
 		return nil
 	}
 	return command
+}
+
+// pullRequestLine says what pull request a publish opened, or why it could not.
+func pullRequestLine(out io.Writer, opened *gitdv1.OpenedPullRequest, failure *gitdv1.GitFailure) {
+	switch {
+	case opened.GetUpdated():
+		fmt.Fprintf(out, "  pull request #%d, updated: %s\n", opened.GetNumber(), opened.GetUrl())
+	case opened != nil:
+		fmt.Fprintf(out, "  pull request #%d: %s\n", opened.GetNumber(), opened.GetUrl())
+	case failure != nil:
+		reason := strings.TrimPrefix(failure.GetReason().String(), "REASON_")
+		fmt.Fprintf(out, "  no pull request, %s: %s\n", reason, failure.GetGitSaid())
+	}
+}
+
+// submodulePullRequestLines says, for each submodule, what pull request a publish opened in
+// its repository, or why it could not.
+func submodulePullRequestLines(out io.Writer, submodules []*gitdv1.SubmodulePullRequest) {
+	for _, submodule := range submodules {
+		var line strings.Builder
+		pullRequestLine(&line, submodule.GetPullRequest(), submodule.GetFailure())
+		if said := line.String(); said != "" {
+			fmt.Fprintf(out, "  %s:%s", submodule.GetPath(), strings.TrimPrefix(said, " "))
+		}
+	}
 }

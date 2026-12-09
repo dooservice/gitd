@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -46,7 +45,7 @@ func newDevLoopWith(t *testing.T, makePool func(testhost.Host, *testing.T, strin
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, host.Hosts, nil)
+	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, host.Hosts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,16 +109,6 @@ func TestAWorkspaceOnItsOwnBranchPublishesItTakesMainInAndPublishesAgain(t *test
 	loop.publish(t)
 	if head := loop.host.Head(t, "agents/work"); head != merged.Commit {
 		t.Errorf("the published branch is on %s; want the merge %s, moved forward without asking", head, merged.Commit)
-	}
-
-	listed, err := loop.workspaces.List(ctx)
-	if err != nil || len(listed.GetWorkspaces()) != 1 {
-		t.Fatalf("listed %v, %v; want the one workspace", listed, err)
-	}
-	only := listed.GetWorkspaces()[0]
-	if only.GetPath() != loop.path || !slices.Equal(only.GetPublished(), []string{"agents/work"}) ||
-		only.GetDescription().GetBranch() != "agents/work" {
-		t.Errorf("listed %v; want it on agents/work, with agents/work published", only)
 	}
 }
 
@@ -231,32 +220,5 @@ func TestAMergeFromAShallowPoolBringsOnlyTheHistorySinceTheWorkspaceWasMade(t *t
 	}
 	if _, err := os.Stat(filepath.Join(pool, "shallow")); err != nil {
 		t.Error("the pool was given the whole history; want only what the merge needed")
-	}
-}
-
-func TestListAnswersEveryWorkspaceInTheOrderOfItsPath(t *testing.T) {
-	loop := newDevLoop(t)
-	ctx := context.Background()
-	names := []string{"agent-3", "agent-1", "agent-2", "agent-5", "agent-4"}
-	for _, name := range names {
-		if _, err := loop.workspaces.Prepare(ctx, &gitdv1.PrepareRequest{
-			Url: loop.host.Repository.HTTPS(), Path: filepath.Join(filepath.Dir(loop.path), name), Credentials: loop.token,
-		}, nil); err != nil {
-			t.Fatal(err)
-		}
-	}
-	listed, err := loop.workspaces.List(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var got []string
-	for _, entry := range listed.GetWorkspaces() {
-		if entry.GetDescription().GetUrl() != loop.host.Repository.HTTPS() {
-			t.Errorf("%s is listed without its description", entry.GetPath())
-		}
-		got = append(got, filepath.Base(entry.GetPath()))
-	}
-	if want := []string{"agent-1", "agent-2", "agent-3", "agent-4", "agent-5"}; !slices.Equal(got, want) {
-		t.Errorf("listed %v; want %v", got, want)
 	}
 }

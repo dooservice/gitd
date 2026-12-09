@@ -33,7 +33,7 @@ func newHost(t *testing.T) host {
 	pools := filepath.Join(root, "pools")
 	served.Pool(t, pools)
 	locks, _ := lock.NewLocks(filepath.Join(root, "locks"), time.Minute)
-	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, served.Hosts, nil)
+	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, served.Hosts)
 	if err != nil {
 		t.Fatal(err)
 	}

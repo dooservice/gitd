@@ -2,8 +2,8 @@
 //
 // Every process gets an environment built here rather than gitd's own: inheriting it once
 // made a private repository look public, because the editor's `GIT_ASKPASS` answered for
-// it. Killing a call kills git's whole process group (a job object on Windows), because git
-// starts children of its own that would otherwise outlive it.
+// it. Killing a call kills git's whole process group, because git starts children of its
+// own that would otherwise outlive it.
 package git
 
 import (

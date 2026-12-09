@@ -15,8 +15,6 @@ import (
 	"slices"
 	"strings"
 
-	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
-	"github.com/dooservice/gitd/internal/git"
 	"github.com/dooservice/gitd/internal/pool"
 	"github.com/dooservice/gitd/internal/repo"
 )
@@ -29,11 +27,11 @@ const (
 	gitlinkMode    = "160000"
 )
 
-// changed is one file changed against the base commit: its path, how, and its object
-// there, when it was there.
+// changed is one file changed against the base commit: its path, whether it was deleted,
+// and its object there, when it was there.
 type changed struct {
 	path       string
-	kind       gitdv1.ChangedFile_Kind
+	deleted    bool
 	baseObject string
 }
 
@@ -79,11 +77,11 @@ func (workspaces *Workspaces) compare(
 		}
 		switch {
 		case inBase && !inWorkspace:
-			files = append(files, changed{path: path, kind: gitdv1.ChangedFile_KIND_DELETED, baseObject: entry.Object})
+			files = append(files, changed{path: path, deleted: true, baseObject: entry.Object})
 		case !inBase && inWorkspace:
-			files = append(files, changed{path: path, kind: gitdv1.ChangedFile_KIND_ADDED})
+			files = append(files, changed{path: path})
 		case inBase && inWorkspace && (object != entry.Object || mode != entry.Mode):
-			files = append(files, changed{path: path, kind: gitdv1.ChangedFile_KIND_MODIFIED, baseObject: entry.Object})
+			files = append(files, changed{path: path, baseObject: entry.Object})
 		}
 	}
 	return files, nil
@@ -179,40 +177,4 @@ func hasUnder(entries map[string]pool.TreeEntry, path string) bool {
 		}
 	}
 	return false
-}
-
-// withoutIgnored leaves out the files added that the template's .gitignore — the base
-// commit's — ignores, as git, run in the template, says.
-func (workspaces *Workspaces) withoutIgnored(ctx context.Context, lower string, files []changed) ([]changed, error) {
-	var added []string
-	for _, file := range files {
-		if file.kind == gitdv1.ChangedFile_KIND_ADDED {
-			added = append(added, file.path)
-		}
-	}
-	ignored, err := workspaces.ignoredAmong(ctx, lower, added)
-	if err != nil {
-		return nil, err
-	}
-	return slices.DeleteFunc(files, func(file changed) bool { return ignored[file.path] }), nil
-}
-
-// ignoredAmong are which of paths the repository checked out at dir ignores, as git
-// check-ignore says: a tracked file is never ignored.
-func (workspaces *Workspaces) ignoredAmong(ctx context.Context, dir string, paths []string) (map[string]bool, error) {
-	ignored := map[string]bool{}
-	if len(paths) == 0 {
-		return ignored, nil
-	}
-	out, err := workspaces.runner.Run(ctx, git.Cmd{Dir: dir, Differences: true,
-		Args: []string{"check-ignore", "-z", "--stdin"}, Input: strings.Join(paths, "\x00") + "\x00"})
-	if err != nil {
-		return nil, err
-	}
-	for name := range strings.SplitSeq(out, "\x00") {
-		if name != "" {
-			ignored[name] = true
-		}
-	}
-	return ignored, nil
 }

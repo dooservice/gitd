@@ -1,16 +1,12 @@
 package credentials
 
 import (
-	"context"
 	"encoding/base64"
-	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/dooservice/gitd/internal/config"
 	"github.com/dooservice/gitd/internal/repo"
 )
 
@@ -95,7 +91,7 @@ func TestTheConfiguredHostKeysAreTrustedBesidesTheBuiltInOnes(t *testing.T) {
 	if err := os.WriteFile(extra, []byte("git.example.com ssh-ed25519 AAAAexample\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	keys, err := NewKeys(filepath.Join(dir, "state"), []string{extra}, nil, nil)
+	keys, err := NewKeys(filepath.Join(dir, "state"), []string{extra}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +101,7 @@ func TestTheConfiguredHostKeysAreTrustedBesidesTheBuiltInOnes(t *testing.T) {
 			t.Errorf("no key for %s", host)
 		}
 	}
-	if _, err := NewKeys(filepath.Join(dir, "state"), []string{filepath.Join(dir, "missing")}, nil, nil); err == nil {
+	if _, err := NewKeys(filepath.Join(dir, "state"), []string{filepath.Join(dir, "missing")}, nil); err == nil {
 		t.Error("a missing known hosts file was not refused")
 	}
 }
@@ -114,7 +110,7 @@ func TestARepositoryIsReadOnThePortsAndAsTheUserOfItsHost(t *testing.T) {
 	keys, err := NewKeys(t.TempDir(), nil, repo.Hosts{
 		"git.example.com":   {HTTPSPort: 3000, SSHPort: 2222},
 		"forge.example.com": {SSHUser: "forgejo"},
-	}, nil)
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +129,7 @@ func TestARepositoryIsReadOnThePortsAndAsTheUserOfItsHost(t *testing.T) {
 }
 
 func TestATokenIsSentToTheAddressOnTheHostsPort(t *testing.T) {
-	keys, err := NewKeys(t.TempDir(), nil, repo.Hosts{"git.example.com": {HTTPSPort: 3000}}, nil)
+	keys, err := NewKeys(t.TempDir(), nil, repo.Hosts{"git.example.com": {HTTPSPort: 3000}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,57 +144,6 @@ func TestATokenIsSentToTheAddressOnTheHostsPort(t *testing.T) {
 	}
 }
 
-func TestACredentialGitdKeepsOpensWhatTheRequestGivesNoneFor(t *testing.T) {
-	dir := t.TempDir()
-	tokenFile := filepath.Join(dir, "github")
-	if err := os.WriteFile(tokenFile, []byte("kept-secret\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("GITD_TEST_TOKEN", "env-secret")
-	stored, err := Stored([]config.Credential{
-		{Prefix: "https://github.com/acme", TokenFile: tokenFile},
-		{Prefix: "git@gitlab.com:acme/", TokenEnv: "GITD_TEST_TOKEN", TokenUser: "oauth2"},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	keys, err := NewKeys(filepath.Join(dir, "state"), nil, nil, stored)
-	if err != nil {
-		t.Fatal(err)
-	}
-	header := func(access Access) string { return strings.Join(access.Env, "\n") }
-
-	github, _ := repo.Of("https://github.com/acme/web")
-	if access := accessOf(t, keys, github, nil); !access.Offered || !strings.Contains(header(access), base64.StdEncoding.EncodeToString([]byte("x-access-token:kept-secret"))) {
-		t.Errorf("the kept token was not used: %+v", access)
-	}
-	gitlab, _ := repo.Of("https://gitlab.com/acme/tools/web")
-	if access := accessOf(t, keys, gitlab, nil); !strings.Contains(header(access), base64.StdEncoding.EncodeToString([]byte("oauth2:env-secret"))) {
-		t.Errorf("the token from the environment was not used: %+v", access)
-	}
-	given := []Credential{{Prefix: "https://github.com/acme", Token: "request-secret"}}
-	if access := accessOf(t, keys, github, given); !strings.Contains(header(access), base64.StdEncoding.EncodeToString([]byte("x-access-token:request-secret"))) {
-		t.Errorf("the request's credential did not win over the kept one: %+v", access)
-	}
-	other, _ := repo.Of("https://github.com/other/web")
-	if access := accessOf(t, keys, other, nil); access.Offered {
-		t.Errorf("a kept credential opened a repository outside its prefix: %+v", access)
-	}
-}
-
-func TestACredentialWhoseSecretCannotBeReadStopsTheStart(t *testing.T) {
-	t.Setenv("GITD_EMPTY", "")
-	for _, setting := range []config.Credential{
-		{Prefix: "https://github.com/acme", TokenFile: "/nonexistent/token"},
-		{Prefix: "https://github.com/acme", TokenEnv: "GITD_EMPTY"},
-		{Prefix: "https://github.com/acme", SSHKey: "/nonexistent/key"},
-	} {
-		if _, err := Stored([]config.Credential{setting}); err == nil {
-			t.Errorf("accepted %+v", setting)
-		}
-	}
-}
-
 func TestATokenIsNeverSentToAHostItsPrefixDoesNotName(t *testing.T) {
 	keys := &Keys{knownHosts: "/state/known_hosts"}
 	internal := repo.Repo{Host: "169.254.169.254", Path: "latest/meta-data"}
@@ -209,115 +154,26 @@ func TestATokenIsNeverSentToAHostItsPrefixDoesNotName(t *testing.T) {
 			t.Errorf("a token with prefix %q is offered to %s", prefix, internal.Host)
 		}
 	}
-	if _, err := Stored([]config.Credential{{Prefix: "", TokenEnv: "HOME"}}); err == nil {
-		t.Error("a kept token with no prefix is accepted")
-	}
-}
-
-// changing is credentials that change while gitd runs, as connections made through the API do.
-type changing struct{ credentials []Credential }
-
-func (source *changing) Credentials() []Credential { return source.credentials }
-
-func TestACredentialKeptWhileGitdRunsIsUsedAtOnce(t *testing.T) {
-	keys, err := NewKeys(t.TempDir(), nil, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	source := &changing{}
-	keys.AlsoKeep(source)
-	repository, _ := repo.Of("https://gitlab.example.com/acme/tools")
-	if accessOf(t, keys, repository, nil).Offered {
-		t.Fatal("a credential was offered before any was kept")
-	}
-	source.credentials = []Credential{KeptToken("https://gitlab.example.com/acme/", "glpat", "")}
-	access := accessOf(t, keys, repository, nil)
-	if !access.Offered || !strings.Contains(access.Via, "kept token for https://gitlab.example.com/acme") {
-		t.Errorf("after keeping one: %+v", access)
-	}
-	source.credentials = nil
-	if accessOf(t, keys, repository, nil).Offered {
-		t.Error("a credential was offered after it was removed")
-	}
 }
 
 // accessOf is how keys reach a repository to read it, failing the test on an error.
 func accessOf(t *testing.T, keys *Keys, repository repo.Repo, given []Credential) Access {
 	t.Helper()
-	access, err := keys.Access(context.Background(), repository, given, Read)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return access
-}
-
-// fixedMinter makes the same token for every repository it reaches, and remembers what
-// each was for.
-type fixedMinter struct {
-	reaches  bool
-	purposes []Purpose
-}
-
-func (minter *fixedMinter) Token(_ context.Context, _ repo.Repo, purpose Purpose) (string, error) {
-	minter.purposes = append(minter.purposes, purpose)
-	if !minter.reaches {
-		return "", fmt.Errorf("%w: not installed", ErrUnreachable)
-	}
-	return "ghs_made", nil
-}
-
-func TestAMintedCredentialMakesATokenForEachRepositoryAndPurpose(t *testing.T) {
-	keys, err := NewKeys(t.TempDir(), nil, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	minter := &fixedMinter{reaches: true}
-	source := &changing{credentials: []Credential{KeptMinter("https://github.com/acme", minter, "GitHub App 7")}}
-	keys.AlsoKeep(source)
-	repository, _ := repo.Of("https://github.com/acme/web")
-	access, err := keys.Access(context.Background(), repository, nil, Write)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !access.Offered || !strings.Contains(access.Env[2], base64.StdEncoding.EncodeToString([]byte("x-access-token:ghs_made"))) ||
-		access.Via != "kept GitHub App 7 for write" || minter.purposes[0] != Write {
-		t.Errorf("access = %+v, purposes %v", access, minter.purposes)
-	}
-}
-
-func TestARepositoryAMintedCredentialCannotReachIsReadAsNothingWouldAndNeverWritten(t *testing.T) {
-	keys, err := NewKeys(t.TempDir(), nil, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	keys.AlsoKeep(&changing{credentials: []Credential{KeptMinter("https://github.com", &fixedMinter{}, "GitHub App 7")}})
-	repository, _ := repo.Of("https://github.com/torvalds/linux")
-	read, err := keys.Access(context.Background(), repository, nil, Read)
-	if err != nil || read.Offered {
-		t.Errorf("read = %+v, %v", read, err)
-	}
-	if _, err := keys.Access(context.Background(), repository, nil, Write); !errors.Is(err, ErrUnreachable) {
-		t.Errorf("write = %v", err)
-	}
+	return keys.Access(repository, given)
 }
 
 func TestTheAPITokenComesFromTheCredentialThatOpensTheRepository(t *testing.T) {
-	keys, err := NewKeys(t.TempDir(), nil, nil, []Credential{KeptToken("https://gitlab.com/acme", "glpat", "")})
+	keys, err := NewKeys(t.TempDir(), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys.AlsoKeep(&changing{credentials: []Credential{KeptMinter("https://github.com/acme", &fixedMinter{reaches: true}, "GitHub App 7")}})
-	ctx := context.Background()
-	github, _ := repo.Of("https://github.com/acme/web")
-	if token, err := keys.APIToken(ctx, github, nil, PullRequests); err != nil || token.Token != "ghs_made" || !token.Minted {
-		t.Errorf("GitHub = %+v, %v", token, err)
-	}
+	given := []Credential{{Prefix: "https://gitlab.com/acme", Token: "glpat"}, {Prefix: "https://github.com/other", Key: "/keys/other"}}
 	gitlab, _ := repo.Of("https://gitlab.com/acme/tools")
-	if token, err := keys.APIToken(ctx, gitlab, nil, PullRequests); err != nil || token.Token != "glpat" || token.Minted {
-		t.Errorf("GitLab = %+v, %v", token, err)
+	if token, err := keys.APIToken(gitlab, given); err != nil || token != "glpat" {
+		t.Errorf("GitLab = %q, %v", token, err)
 	}
 	other, _ := repo.Of("https://github.com/other/web")
-	if _, err := keys.APIToken(ctx, other, []Credential{{Key: "/keys/other"}}, PullRequests); err == nil {
+	if _, err := keys.APIToken(other, given); err == nil {
 		t.Error("a key gave a token")
 	}
 }

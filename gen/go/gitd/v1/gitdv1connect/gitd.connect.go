@@ -27,12 +27,8 @@ const (
 	RepositoryServiceName = "gitd.v1.RepositoryService"
 	// ServerServiceName is the fully-qualified name of the ServerService service.
 	ServerServiceName = "gitd.v1.ServerService"
-	// ConnectionServiceName is the fully-qualified name of the ConnectionService service.
-	ConnectionServiceName = "gitd.v1.ConnectionService"
 	// PublishingServiceName is the fully-qualified name of the PublishingService service.
 	PublishingServiceName = "gitd.v1.PublishingService"
-	// EndpointServiceName is the fully-qualified name of the EndpointService service.
-	EndpointServiceName = "gitd.v1.EndpointService"
 )
 
 // These constants are the fully-qualified names of the RPCs defined in this package. They're
@@ -59,90 +55,22 @@ const (
 	WorkspaceServiceDescribeProcedure = "/gitd.v1.WorkspaceService/Describe"
 	// WorkspaceServiceRemoveProcedure is the fully-qualified name of the WorkspaceService's Remove RPC.
 	WorkspaceServiceRemoveProcedure = "/gitd.v1.WorkspaceService/Remove"
-	// WorkspaceServiceListProcedure is the fully-qualified name of the WorkspaceService's List RPC.
-	WorkspaceServiceListProcedure = "/gitd.v1.WorkspaceService/List"
 	// WorkspaceServiceAdoptProcedure is the fully-qualified name of the WorkspaceService's Adopt RPC.
 	WorkspaceServiceAdoptProcedure = "/gitd.v1.WorkspaceService/Adopt"
 	// WorkspaceServicePublishProcedure is the fully-qualified name of the WorkspaceService's Publish
 	// RPC.
 	WorkspaceServicePublishProcedure = "/gitd.v1.WorkspaceService/Publish"
-	// WorkspaceServiceChangesProcedure is the fully-qualified name of the WorkspaceService's Changes
-	// RPC.
-	WorkspaceServiceChangesProcedure = "/gitd.v1.WorkspaceService/Changes"
 	// WorkspaceServiceDiffProcedure is the fully-qualified name of the WorkspaceService's Diff RPC.
 	WorkspaceServiceDiffProcedure = "/gitd.v1.WorkspaceService/Diff"
-	// WorkspaceServiceCompareProcedure is the fully-qualified name of the WorkspaceService's Compare
-	// RPC.
-	WorkspaceServiceCompareProcedure = "/gitd.v1.WorkspaceService/Compare"
-	// WorkspaceServiceConflictsProcedure is the fully-qualified name of the WorkspaceService's
-	// Conflicts RPC.
-	WorkspaceServiceConflictsProcedure = "/gitd.v1.WorkspaceService/Conflicts"
-	// WorkspaceServiceWatchProcedure is the fully-qualified name of the WorkspaceService's Watch RPC.
-	WorkspaceServiceWatchProcedure = "/gitd.v1.WorkspaceService/Watch"
-	// WorkspaceServiceSealProcedure is the fully-qualified name of the WorkspaceService's Seal RPC.
-	WorkspaceServiceSealProcedure = "/gitd.v1.WorkspaceService/Seal"
-	// WorkspaceServiceListWarmProcedure is the fully-qualified name of the WorkspaceService's ListWarm
-	// RPC.
-	WorkspaceServiceListWarmProcedure = "/gitd.v1.WorkspaceService/ListWarm"
 	// RepositoryServiceProbeProcedure is the fully-qualified name of the RepositoryService's Probe RPC.
 	RepositoryServiceProbeProcedure = "/gitd.v1.RepositoryService/Probe"
 	// ServerServiceInfoProcedure is the fully-qualified name of the ServerService's Info RPC.
 	ServerServiceInfoProcedure = "/gitd.v1.ServerService/Info"
 	// ServerServiceRetireProcedure is the fully-qualified name of the ServerService's Retire RPC.
 	ServerServiceRetireProcedure = "/gitd.v1.ServerService/Retire"
-	// ServerServiceAuditProcedure is the fully-qualified name of the ServerService's Audit RPC.
-	ServerServiceAuditProcedure = "/gitd.v1.ServerService/Audit"
-	// ConnectionServiceBeginGitHubAppProcedure is the fully-qualified name of the ConnectionService's
-	// BeginGitHubApp RPC.
-	ConnectionServiceBeginGitHubAppProcedure = "/gitd.v1.ConnectionService/BeginGitHubApp"
-	// ConnectionServiceCompleteGitHubAppProcedure is the fully-qualified name of the
-	// ConnectionService's CompleteGitHubApp RPC.
-	ConnectionServiceCompleteGitHubAppProcedure = "/gitd.v1.ConnectionService/CompleteGitHubApp"
-	// ConnectionServiceStartGitHubLoginProcedure is the fully-qualified name of the ConnectionService's
-	// StartGitHubLogin RPC.
-	ConnectionServiceStartGitHubLoginProcedure = "/gitd.v1.ConnectionService/StartGitHubLogin"
-	// ConnectionServiceFinishGitHubLoginProcedure is the fully-qualified name of the
-	// ConnectionService's FinishGitHubLogin RPC.
-	ConnectionServiceFinishGitHubLoginProcedure = "/gitd.v1.ConnectionService/FinishGitHubLogin"
-	// ConnectionServiceAddGitHubAppProcedure is the fully-qualified name of the ConnectionService's
-	// AddGitHubApp RPC.
-	ConnectionServiceAddGitHubAppProcedure = "/gitd.v1.ConnectionService/AddGitHubApp"
-	// ConnectionServiceAddTokenProcedure is the fully-qualified name of the ConnectionService's
-	// AddToken RPC.
-	ConnectionServiceAddTokenProcedure = "/gitd.v1.ConnectionService/AddToken"
-	// ConnectionServiceListConnectionsProcedure is the fully-qualified name of the ConnectionService's
-	// ListConnections RPC.
-	ConnectionServiceListConnectionsProcedure = "/gitd.v1.ConnectionService/ListConnections"
-	// ConnectionServiceRemoveConnectionProcedure is the fully-qualified name of the ConnectionService's
-	// RemoveConnection RPC.
-	ConnectionServiceRemoveConnectionProcedure = "/gitd.v1.ConnectionService/RemoveConnection"
-	// PublishingServiceGetSettingsProcedure is the fully-qualified name of the PublishingService's
-	// GetSettings RPC.
-	PublishingServiceGetSettingsProcedure = "/gitd.v1.PublishingService/GetSettings"
 	// PublishingServiceSetSettingsProcedure is the fully-qualified name of the PublishingService's
 	// SetSettings RPC.
 	PublishingServiceSetSettingsProcedure = "/gitd.v1.PublishingService/SetSettings"
-	// PublishingServiceRemoveSettingsProcedure is the fully-qualified name of the PublishingService's
-	// RemoveSettings RPC.
-	PublishingServiceRemoveSettingsProcedure = "/gitd.v1.PublishingService/RemoveSettings"
-	// PublishingServiceListPresetsProcedure is the fully-qualified name of the PublishingService's
-	// ListPresets RPC.
-	PublishingServiceListPresetsProcedure = "/gitd.v1.PublishingService/ListPresets"
-	// PublishingServiceSetPresetProcedure is the fully-qualified name of the PublishingService's
-	// SetPreset RPC.
-	PublishingServiceSetPresetProcedure = "/gitd.v1.PublishingService/SetPreset"
-	// PublishingServiceRemovePresetProcedure is the fully-qualified name of the PublishingService's
-	// RemovePreset RPC.
-	PublishingServiceRemovePresetProcedure = "/gitd.v1.PublishingService/RemovePreset"
-	// EndpointServiceIssueTokenProcedure is the fully-qualified name of the EndpointService's
-	// IssueToken RPC.
-	EndpointServiceIssueTokenProcedure = "/gitd.v1.EndpointService/IssueToken"
-	// EndpointServiceRevokeTokenProcedure is the fully-qualified name of the EndpointService's
-	// RevokeToken RPC.
-	EndpointServiceRevokeTokenProcedure = "/gitd.v1.EndpointService/RevokeToken"
-	// EndpointServiceListTokensProcedure is the fully-qualified name of the EndpointService's
-	// ListTokens RPC.
-	EndpointServiceListTokensProcedure = "/gitd.v1.EndpointService/ListTokens"
 )
 
 // WorkspaceServiceClient is a client for the gitd.v1.WorkspaceService service.
@@ -160,9 +88,6 @@ type WorkspaceServiceClient interface {
 	Describe(context.Context, *connect.Request[v1.DescribeRequest]) (*connect.Response[v1.DescribeResponse], error)
 	// Delete a workspace. Its pool stays.
 	Remove(context.Context, *connect.Request[v1.RemoveRequest]) (*connect.Response[v1.RemoveResponse], error)
-	// Every workspace gitd made, with what Describe says of each and the branches published
-	// from it.
-	List(context.Context, *connect.Request[v1.ListRequest]) (*connect.Response[v1.ListResponse], error)
 	// Take an existing clone in, linking it to a pool without fetching anything.
 	Adopt(context.Context, *connect.Request[v1.AdoptRequest]) (*connect.ServerStreamForClient[v1.AdoptResponse], error)
 	// Push what was committed in a workspace to a new branch, with a token, so a pull or merge
@@ -171,29 +96,8 @@ type WorkspaceServiceClient interface {
 	// branch of the same name in its own repository. The branch must start with the
 	// configured prefix, if there is one; every publish, done or refused, is in the audit log.
 	Publish(context.Context, *connect.Request[v1.PublishRequest]) (*connect.Response[v1.PublishResponse], error)
-	// What was changed in a workspace since gitd last put it on a commit — committed or not:
-	// each file added, modified or deleted, with its lines. On an overlay workspace it is read
-	// from the agent's own layer, and no git runs in the workspace.
-	Changes(context.Context, *connect.Request[v1.ChangesRequest]) (*connect.Response[v1.ChangesResponse], error)
 	// The unified diff of a workspace's changes, of some files or all, cut short at a size.
 	Diff(context.Context, *connect.Request[v1.DiffRequest]) (*connect.Response[v1.DiffResponse], error)
-	// How two works differ — two workspaces, two published branches, or one of each — file by
-	// file, with their lines and, when asked, their diff: what choosing between attempts at
-	// one task needs.
-	Compare(context.Context, *connect.Request[v1.CompareRequest]) (*connect.Response[v1.CompareResponse], error)
-	// Whether the committed work of several workspaces or published branches merges cleanly,
-	// pair by pair, and on which files it does not. Read with git merge-tree in the pool,
-	// running none of the repository's code.
-	Conflicts(context.Context, *connect.Request[v1.ConflictsRequest]) (*connect.Response[v1.ConflictsResponse], error)
-	// What happens to workspaces as it happens: made, changed, published, refused, removed.
-	Watch(context.Context, *connect.Request[v1.WatchRequest]) (*connect.ServerStreamForClient[v1.WatchResponse], error)
-	// Seal an overlay workspace's own layer — what installing its dependencies wrote — as a
-	// warm layer of its repository, named, for later workspaces at the same commit to stand
-	// on (PrepareRequest.warm) instead of installing again. The workspace is removed: its
-	// layer is moved, not copied.
-	Seal(context.Context, *connect.Request[v1.SealRequest]) (*connect.Response[v1.SealResponse], error)
-	// The warm layers of a repository.
-	ListWarm(context.Context, *connect.Request[v1.ListWarmRequest]) (*connect.Response[v1.ListWarmResponse], error)
 }
 
 // NewWorkspaceServiceClient constructs a client for the gitd.v1.WorkspaceService service. By
@@ -243,12 +147,6 @@ func NewWorkspaceServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(workspaceServiceMethods.ByName("Remove")),
 			connect.WithClientOptions(opts...),
 		),
-		list: connect.NewClient[v1.ListRequest, v1.ListResponse](
-			httpClient,
-			baseURL+WorkspaceServiceListProcedure,
-			connect.WithSchema(workspaceServiceMethods.ByName("List")),
-			connect.WithClientOptions(opts...),
-		),
 		adopt: connect.NewClient[v1.AdoptRequest, v1.AdoptResponse](
 			httpClient,
 			baseURL+WorkspaceServiceAdoptProcedure,
@@ -261,46 +159,10 @@ func NewWorkspaceServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(workspaceServiceMethods.ByName("Publish")),
 			connect.WithClientOptions(opts...),
 		),
-		changes: connect.NewClient[v1.ChangesRequest, v1.ChangesResponse](
-			httpClient,
-			baseURL+WorkspaceServiceChangesProcedure,
-			connect.WithSchema(workspaceServiceMethods.ByName("Changes")),
-			connect.WithClientOptions(opts...),
-		),
 		diff: connect.NewClient[v1.DiffRequest, v1.DiffResponse](
 			httpClient,
 			baseURL+WorkspaceServiceDiffProcedure,
 			connect.WithSchema(workspaceServiceMethods.ByName("Diff")),
-			connect.WithClientOptions(opts...),
-		),
-		compare: connect.NewClient[v1.CompareRequest, v1.CompareResponse](
-			httpClient,
-			baseURL+WorkspaceServiceCompareProcedure,
-			connect.WithSchema(workspaceServiceMethods.ByName("Compare")),
-			connect.WithClientOptions(opts...),
-		),
-		conflicts: connect.NewClient[v1.ConflictsRequest, v1.ConflictsResponse](
-			httpClient,
-			baseURL+WorkspaceServiceConflictsProcedure,
-			connect.WithSchema(workspaceServiceMethods.ByName("Conflicts")),
-			connect.WithClientOptions(opts...),
-		),
-		watch: connect.NewClient[v1.WatchRequest, v1.WatchResponse](
-			httpClient,
-			baseURL+WorkspaceServiceWatchProcedure,
-			connect.WithSchema(workspaceServiceMethods.ByName("Watch")),
-			connect.WithClientOptions(opts...),
-		),
-		seal: connect.NewClient[v1.SealRequest, v1.SealResponse](
-			httpClient,
-			baseURL+WorkspaceServiceSealProcedure,
-			connect.WithSchema(workspaceServiceMethods.ByName("Seal")),
-			connect.WithClientOptions(opts...),
-		),
-		listWarm: connect.NewClient[v1.ListWarmRequest, v1.ListWarmResponse](
-			httpClient,
-			baseURL+WorkspaceServiceListWarmProcedure,
-			connect.WithSchema(workspaceServiceMethods.ByName("ListWarm")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -314,16 +176,9 @@ type workspaceServiceClient struct {
 	syncSubmodules *connect.Client[v1.SyncSubmodulesRequest, v1.SyncSubmodulesResponse]
 	describe       *connect.Client[v1.DescribeRequest, v1.DescribeResponse]
 	remove         *connect.Client[v1.RemoveRequest, v1.RemoveResponse]
-	list           *connect.Client[v1.ListRequest, v1.ListResponse]
 	adopt          *connect.Client[v1.AdoptRequest, v1.AdoptResponse]
 	publish        *connect.Client[v1.PublishRequest, v1.PublishResponse]
-	changes        *connect.Client[v1.ChangesRequest, v1.ChangesResponse]
 	diff           *connect.Client[v1.DiffRequest, v1.DiffResponse]
-	compare        *connect.Client[v1.CompareRequest, v1.CompareResponse]
-	conflicts      *connect.Client[v1.ConflictsRequest, v1.ConflictsResponse]
-	watch          *connect.Client[v1.WatchRequest, v1.WatchResponse]
-	seal           *connect.Client[v1.SealRequest, v1.SealResponse]
-	listWarm       *connect.Client[v1.ListWarmRequest, v1.ListWarmResponse]
 }
 
 // Prepare calls gitd.v1.WorkspaceService.Prepare.
@@ -356,11 +211,6 @@ func (c *workspaceServiceClient) Remove(ctx context.Context, req *connect.Reques
 	return c.remove.CallUnary(ctx, req)
 }
 
-// List calls gitd.v1.WorkspaceService.List.
-func (c *workspaceServiceClient) List(ctx context.Context, req *connect.Request[v1.ListRequest]) (*connect.Response[v1.ListResponse], error) {
-	return c.list.CallUnary(ctx, req)
-}
-
 // Adopt calls gitd.v1.WorkspaceService.Adopt.
 func (c *workspaceServiceClient) Adopt(ctx context.Context, req *connect.Request[v1.AdoptRequest]) (*connect.ServerStreamForClient[v1.AdoptResponse], error) {
 	return c.adopt.CallServerStream(ctx, req)
@@ -371,39 +221,9 @@ func (c *workspaceServiceClient) Publish(ctx context.Context, req *connect.Reque
 	return c.publish.CallUnary(ctx, req)
 }
 
-// Changes calls gitd.v1.WorkspaceService.Changes.
-func (c *workspaceServiceClient) Changes(ctx context.Context, req *connect.Request[v1.ChangesRequest]) (*connect.Response[v1.ChangesResponse], error) {
-	return c.changes.CallUnary(ctx, req)
-}
-
 // Diff calls gitd.v1.WorkspaceService.Diff.
 func (c *workspaceServiceClient) Diff(ctx context.Context, req *connect.Request[v1.DiffRequest]) (*connect.Response[v1.DiffResponse], error) {
 	return c.diff.CallUnary(ctx, req)
-}
-
-// Compare calls gitd.v1.WorkspaceService.Compare.
-func (c *workspaceServiceClient) Compare(ctx context.Context, req *connect.Request[v1.CompareRequest]) (*connect.Response[v1.CompareResponse], error) {
-	return c.compare.CallUnary(ctx, req)
-}
-
-// Conflicts calls gitd.v1.WorkspaceService.Conflicts.
-func (c *workspaceServiceClient) Conflicts(ctx context.Context, req *connect.Request[v1.ConflictsRequest]) (*connect.Response[v1.ConflictsResponse], error) {
-	return c.conflicts.CallUnary(ctx, req)
-}
-
-// Watch calls gitd.v1.WorkspaceService.Watch.
-func (c *workspaceServiceClient) Watch(ctx context.Context, req *connect.Request[v1.WatchRequest]) (*connect.ServerStreamForClient[v1.WatchResponse], error) {
-	return c.watch.CallServerStream(ctx, req)
-}
-
-// Seal calls gitd.v1.WorkspaceService.Seal.
-func (c *workspaceServiceClient) Seal(ctx context.Context, req *connect.Request[v1.SealRequest]) (*connect.Response[v1.SealResponse], error) {
-	return c.seal.CallUnary(ctx, req)
-}
-
-// ListWarm calls gitd.v1.WorkspaceService.ListWarm.
-func (c *workspaceServiceClient) ListWarm(ctx context.Context, req *connect.Request[v1.ListWarmRequest]) (*connect.Response[v1.ListWarmResponse], error) {
-	return c.listWarm.CallUnary(ctx, req)
 }
 
 // WorkspaceServiceHandler is an implementation of the gitd.v1.WorkspaceService service.
@@ -421,9 +241,6 @@ type WorkspaceServiceHandler interface {
 	Describe(context.Context, *connect.Request[v1.DescribeRequest]) (*connect.Response[v1.DescribeResponse], error)
 	// Delete a workspace. Its pool stays.
 	Remove(context.Context, *connect.Request[v1.RemoveRequest]) (*connect.Response[v1.RemoveResponse], error)
-	// Every workspace gitd made, with what Describe says of each and the branches published
-	// from it.
-	List(context.Context, *connect.Request[v1.ListRequest]) (*connect.Response[v1.ListResponse], error)
 	// Take an existing clone in, linking it to a pool without fetching anything.
 	Adopt(context.Context, *connect.Request[v1.AdoptRequest], *connect.ServerStream[v1.AdoptResponse]) error
 	// Push what was committed in a workspace to a new branch, with a token, so a pull or merge
@@ -432,29 +249,8 @@ type WorkspaceServiceHandler interface {
 	// branch of the same name in its own repository. The branch must start with the
 	// configured prefix, if there is one; every publish, done or refused, is in the audit log.
 	Publish(context.Context, *connect.Request[v1.PublishRequest]) (*connect.Response[v1.PublishResponse], error)
-	// What was changed in a workspace since gitd last put it on a commit — committed or not:
-	// each file added, modified or deleted, with its lines. On an overlay workspace it is read
-	// from the agent's own layer, and no git runs in the workspace.
-	Changes(context.Context, *connect.Request[v1.ChangesRequest]) (*connect.Response[v1.ChangesResponse], error)
 	// The unified diff of a workspace's changes, of some files or all, cut short at a size.
 	Diff(context.Context, *connect.Request[v1.DiffRequest]) (*connect.Response[v1.DiffResponse], error)
-	// How two works differ — two workspaces, two published branches, or one of each — file by
-	// file, with their lines and, when asked, their diff: what choosing between attempts at
-	// one task needs.
-	Compare(context.Context, *connect.Request[v1.CompareRequest]) (*connect.Response[v1.CompareResponse], error)
-	// Whether the committed work of several workspaces or published branches merges cleanly,
-	// pair by pair, and on which files it does not. Read with git merge-tree in the pool,
-	// running none of the repository's code.
-	Conflicts(context.Context, *connect.Request[v1.ConflictsRequest]) (*connect.Response[v1.ConflictsResponse], error)
-	// What happens to workspaces as it happens: made, changed, published, refused, removed.
-	Watch(context.Context, *connect.Request[v1.WatchRequest], *connect.ServerStream[v1.WatchResponse]) error
-	// Seal an overlay workspace's own layer — what installing its dependencies wrote — as a
-	// warm layer of its repository, named, for later workspaces at the same commit to stand
-	// on (PrepareRequest.warm) instead of installing again. The workspace is removed: its
-	// layer is moved, not copied.
-	Seal(context.Context, *connect.Request[v1.SealRequest]) (*connect.Response[v1.SealResponse], error)
-	// The warm layers of a repository.
-	ListWarm(context.Context, *connect.Request[v1.ListWarmRequest]) (*connect.Response[v1.ListWarmResponse], error)
 }
 
 // NewWorkspaceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -500,12 +296,6 @@ func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.Han
 		connect.WithSchema(workspaceServiceMethods.ByName("Remove")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceListHandler := connect.NewUnaryHandler(
-		WorkspaceServiceListProcedure,
-		svc.List,
-		connect.WithSchema(workspaceServiceMethods.ByName("List")),
-		connect.WithHandlerOptions(opts...),
-	)
 	workspaceServiceAdoptHandler := connect.NewServerStreamHandler(
 		WorkspaceServiceAdoptProcedure,
 		svc.Adopt,
@@ -518,46 +308,10 @@ func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.Han
 		connect.WithSchema(workspaceServiceMethods.ByName("Publish")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceChangesHandler := connect.NewUnaryHandler(
-		WorkspaceServiceChangesProcedure,
-		svc.Changes,
-		connect.WithSchema(workspaceServiceMethods.ByName("Changes")),
-		connect.WithHandlerOptions(opts...),
-	)
 	workspaceServiceDiffHandler := connect.NewUnaryHandler(
 		WorkspaceServiceDiffProcedure,
 		svc.Diff,
 		connect.WithSchema(workspaceServiceMethods.ByName("Diff")),
-		connect.WithHandlerOptions(opts...),
-	)
-	workspaceServiceCompareHandler := connect.NewUnaryHandler(
-		WorkspaceServiceCompareProcedure,
-		svc.Compare,
-		connect.WithSchema(workspaceServiceMethods.ByName("Compare")),
-		connect.WithHandlerOptions(opts...),
-	)
-	workspaceServiceConflictsHandler := connect.NewUnaryHandler(
-		WorkspaceServiceConflictsProcedure,
-		svc.Conflicts,
-		connect.WithSchema(workspaceServiceMethods.ByName("Conflicts")),
-		connect.WithHandlerOptions(opts...),
-	)
-	workspaceServiceWatchHandler := connect.NewServerStreamHandler(
-		WorkspaceServiceWatchProcedure,
-		svc.Watch,
-		connect.WithSchema(workspaceServiceMethods.ByName("Watch")),
-		connect.WithHandlerOptions(opts...),
-	)
-	workspaceServiceSealHandler := connect.NewUnaryHandler(
-		WorkspaceServiceSealProcedure,
-		svc.Seal,
-		connect.WithSchema(workspaceServiceMethods.ByName("Seal")),
-		connect.WithHandlerOptions(opts...),
-	)
-	workspaceServiceListWarmHandler := connect.NewUnaryHandler(
-		WorkspaceServiceListWarmProcedure,
-		svc.ListWarm,
-		connect.WithSchema(workspaceServiceMethods.ByName("ListWarm")),
 		connect.WithHandlerOptions(opts...),
 	)
 	return "/gitd.v1.WorkspaceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -574,26 +328,12 @@ func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.Han
 			workspaceServiceDescribeHandler.ServeHTTP(w, r)
 		case WorkspaceServiceRemoveProcedure:
 			workspaceServiceRemoveHandler.ServeHTTP(w, r)
-		case WorkspaceServiceListProcedure:
-			workspaceServiceListHandler.ServeHTTP(w, r)
 		case WorkspaceServiceAdoptProcedure:
 			workspaceServiceAdoptHandler.ServeHTTP(w, r)
 		case WorkspaceServicePublishProcedure:
 			workspaceServicePublishHandler.ServeHTTP(w, r)
-		case WorkspaceServiceChangesProcedure:
-			workspaceServiceChangesHandler.ServeHTTP(w, r)
 		case WorkspaceServiceDiffProcedure:
 			workspaceServiceDiffHandler.ServeHTTP(w, r)
-		case WorkspaceServiceCompareProcedure:
-			workspaceServiceCompareHandler.ServeHTTP(w, r)
-		case WorkspaceServiceConflictsProcedure:
-			workspaceServiceConflictsHandler.ServeHTTP(w, r)
-		case WorkspaceServiceWatchProcedure:
-			workspaceServiceWatchHandler.ServeHTTP(w, r)
-		case WorkspaceServiceSealProcedure:
-			workspaceServiceSealHandler.ServeHTTP(w, r)
-		case WorkspaceServiceListWarmProcedure:
-			workspaceServiceListWarmHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -627,10 +367,6 @@ func (UnimplementedWorkspaceServiceHandler) Remove(context.Context, *connect.Req
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Remove is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) List(context.Context, *connect.Request[v1.ListRequest]) (*connect.Response[v1.ListResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.List is not implemented"))
-}
-
 func (UnimplementedWorkspaceServiceHandler) Adopt(context.Context, *connect.Request[v1.AdoptRequest], *connect.ServerStream[v1.AdoptResponse]) error {
 	return connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Adopt is not implemented"))
 }
@@ -639,32 +375,8 @@ func (UnimplementedWorkspaceServiceHandler) Publish(context.Context, *connect.Re
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Publish is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) Changes(context.Context, *connect.Request[v1.ChangesRequest]) (*connect.Response[v1.ChangesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Changes is not implemented"))
-}
-
 func (UnimplementedWorkspaceServiceHandler) Diff(context.Context, *connect.Request[v1.DiffRequest]) (*connect.Response[v1.DiffResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Diff is not implemented"))
-}
-
-func (UnimplementedWorkspaceServiceHandler) Compare(context.Context, *connect.Request[v1.CompareRequest]) (*connect.Response[v1.CompareResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Compare is not implemented"))
-}
-
-func (UnimplementedWorkspaceServiceHandler) Conflicts(context.Context, *connect.Request[v1.ConflictsRequest]) (*connect.Response[v1.ConflictsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Conflicts is not implemented"))
-}
-
-func (UnimplementedWorkspaceServiceHandler) Watch(context.Context, *connect.Request[v1.WatchRequest], *connect.ServerStream[v1.WatchResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Watch is not implemented"))
-}
-
-func (UnimplementedWorkspaceServiceHandler) Seal(context.Context, *connect.Request[v1.SealRequest]) (*connect.Response[v1.SealResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.Seal is not implemented"))
-}
-
-func (UnimplementedWorkspaceServiceHandler) ListWarm(context.Context, *connect.Request[v1.ListWarmRequest]) (*connect.Response[v1.ListWarmResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.WorkspaceService.ListWarm is not implemented"))
 }
 
 // RepositoryServiceClient is a client for the gitd.v1.RepositoryService service.
@@ -746,9 +458,6 @@ type ServerServiceClient interface {
 	// Remove now the pools no workspace borrows from and nothing has used for at least
 	// `unused_for_seconds`, as the maintenance round does after `retire_after`.
 	Retire(context.Context, *connect.Request[v1.RetireRequest]) (*connect.Response[v1.RetireResponse], error)
-	// The audit log: every publish, done or refused, and every change to connections and
-	// publishing settings, newest first.
-	Audit(context.Context, *connect.Request[v1.AuditRequest]) (*connect.Response[v1.AuditResponse], error)
 }
 
 // NewServerServiceClient constructs a client for the gitd.v1.ServerService service. By default, it
@@ -774,12 +483,6 @@ func NewServerServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(serverServiceMethods.ByName("Retire")),
 			connect.WithClientOptions(opts...),
 		),
-		audit: connect.NewClient[v1.AuditRequest, v1.AuditResponse](
-			httpClient,
-			baseURL+ServerServiceAuditProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("Audit")),
-			connect.WithClientOptions(opts...),
-		),
 	}
 }
 
@@ -787,7 +490,6 @@ func NewServerServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 type serverServiceClient struct {
 	info   *connect.Client[v1.InfoRequest, v1.InfoResponse]
 	retire *connect.Client[v1.RetireRequest, v1.RetireResponse]
-	audit  *connect.Client[v1.AuditRequest, v1.AuditResponse]
 }
 
 // Info calls gitd.v1.ServerService.Info.
@@ -800,11 +502,6 @@ func (c *serverServiceClient) Retire(ctx context.Context, req *connect.Request[v
 	return c.retire.CallUnary(ctx, req)
 }
 
-// Audit calls gitd.v1.ServerService.Audit.
-func (c *serverServiceClient) Audit(ctx context.Context, req *connect.Request[v1.AuditRequest]) (*connect.Response[v1.AuditResponse], error) {
-	return c.audit.CallUnary(ctx, req)
-}
-
 // ServerServiceHandler is an implementation of the gitd.v1.ServerService service.
 type ServerServiceHandler interface {
 	// Which gitd answers, and on which git, so a client can tell whether it may use it.
@@ -812,9 +509,6 @@ type ServerServiceHandler interface {
 	// Remove now the pools no workspace borrows from and nothing has used for at least
 	// `unused_for_seconds`, as the maintenance round does after `retire_after`.
 	Retire(context.Context, *connect.Request[v1.RetireRequest]) (*connect.Response[v1.RetireResponse], error)
-	// The audit log: every publish, done or refused, and every change to connections and
-	// publishing settings, newest first.
-	Audit(context.Context, *connect.Request[v1.AuditRequest]) (*connect.Response[v1.AuditResponse], error)
 }
 
 // NewServerServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -836,20 +530,12 @@ func NewServerServiceHandler(svc ServerServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(serverServiceMethods.ByName("Retire")),
 		connect.WithHandlerOptions(opts...),
 	)
-	serverServiceAuditHandler := connect.NewUnaryHandler(
-		ServerServiceAuditProcedure,
-		svc.Audit,
-		connect.WithSchema(serverServiceMethods.ByName("Audit")),
-		connect.WithHandlerOptions(opts...),
-	)
 	return "/gitd.v1.ServerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ServerServiceInfoProcedure:
 			serverServiceInfoHandler.ServeHTTP(w, r)
 		case ServerServiceRetireProcedure:
 			serverServiceRetireHandler.ServeHTTP(w, r)
-		case ServerServiceAuditProcedure:
-			serverServiceAuditHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -867,304 +553,10 @@ func (UnimplementedServerServiceHandler) Retire(context.Context, *connect.Reques
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ServerService.Retire is not implemented"))
 }
 
-func (UnimplementedServerServiceHandler) Audit(context.Context, *connect.Request[v1.AuditRequest]) (*connect.Response[v1.AuditResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ServerService.Audit is not implemented"))
-}
-
-// ConnectionServiceClient is a client for the gitd.v1.ConnectionService service.
-type ConnectionServiceClient interface {
-	// Start creating the organisation's own GitHub App from a manifest: the answer says
-	// where the person's browser posts the manifest. GitHub then sends the person to
-	// `redirect_url` with a code and the state, for CompleteGitHubApp.
-	BeginGitHubApp(context.Context, *connect.Request[v1.BeginGitHubAppRequest]) (*connect.Response[v1.BeginGitHubAppResponse], error)
-	// Finish creating the App: gitd exchanges the code for the App's ID and private key and
-	// keeps them. The person then installs the App on the repositories it may reach.
-	CompleteGitHubApp(context.Context, *connect.Request[v1.CompleteGitHubAppRequest]) (*connect.Response[v1.CompleteGitHubAppResponse], error)
-	// Start signing in to GitHub with gitd's public App (GitHub's device flow): the answer
-	// has the code the person enters at GitHub.
-	StartGitHubLogin(context.Context, *connect.Request[v1.StartGitHubLoginRequest]) (*connect.Response[v1.StartGitHubLoginResponse], error)
-	// Wait until the person has entered the code, and keep the sign-in. Pull requests then
-	// appear as that person.
-	FinishGitHubLogin(context.Context, *connect.Request[v1.FinishGitHubLoginRequest]) (*connect.Response[v1.FinishGitHubLoginResponse], error)
-	// Keep a GitHub App the platform already has, by its ID and private key.
-	AddGitHubApp(context.Context, *connect.Request[v1.AddGitHubAppRequest]) (*connect.Response[v1.AddGitHubAppResponse], error)
-	// Keep a token for the repositories under a prefix, on any host.
-	AddToken(context.Context, *connect.Request[v1.AddTokenRequest]) (*connect.Response[v1.AddTokenResponse], error)
-	// The connections gitd keeps, those of the configuration file included, never a secret.
-	ListConnections(context.Context, *connect.Request[v1.ListConnectionsRequest]) (*connect.Response[v1.ListConnectionsResponse], error)
-	// Forget a connection made through the API. One from the configuration file is refused.
-	RemoveConnection(context.Context, *connect.Request[v1.RemoveConnectionRequest]) (*connect.Response[v1.RemoveConnectionResponse], error)
-}
-
-// NewConnectionServiceClient constructs a client for the gitd.v1.ConnectionService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewConnectionServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ConnectionServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	connectionServiceMethods := v1.File_gitd_v1_gitd_proto.Services().ByName("ConnectionService").Methods()
-	return &connectionServiceClient{
-		beginGitHubApp: connect.NewClient[v1.BeginGitHubAppRequest, v1.BeginGitHubAppResponse](
-			httpClient,
-			baseURL+ConnectionServiceBeginGitHubAppProcedure,
-			connect.WithSchema(connectionServiceMethods.ByName("BeginGitHubApp")),
-			connect.WithClientOptions(opts...),
-		),
-		completeGitHubApp: connect.NewClient[v1.CompleteGitHubAppRequest, v1.CompleteGitHubAppResponse](
-			httpClient,
-			baseURL+ConnectionServiceCompleteGitHubAppProcedure,
-			connect.WithSchema(connectionServiceMethods.ByName("CompleteGitHubApp")),
-			connect.WithClientOptions(opts...),
-		),
-		startGitHubLogin: connect.NewClient[v1.StartGitHubLoginRequest, v1.StartGitHubLoginResponse](
-			httpClient,
-			baseURL+ConnectionServiceStartGitHubLoginProcedure,
-			connect.WithSchema(connectionServiceMethods.ByName("StartGitHubLogin")),
-			connect.WithClientOptions(opts...),
-		),
-		finishGitHubLogin: connect.NewClient[v1.FinishGitHubLoginRequest, v1.FinishGitHubLoginResponse](
-			httpClient,
-			baseURL+ConnectionServiceFinishGitHubLoginProcedure,
-			connect.WithSchema(connectionServiceMethods.ByName("FinishGitHubLogin")),
-			connect.WithClientOptions(opts...),
-		),
-		addGitHubApp: connect.NewClient[v1.AddGitHubAppRequest, v1.AddGitHubAppResponse](
-			httpClient,
-			baseURL+ConnectionServiceAddGitHubAppProcedure,
-			connect.WithSchema(connectionServiceMethods.ByName("AddGitHubApp")),
-			connect.WithClientOptions(opts...),
-		),
-		addToken: connect.NewClient[v1.AddTokenRequest, v1.AddTokenResponse](
-			httpClient,
-			baseURL+ConnectionServiceAddTokenProcedure,
-			connect.WithSchema(connectionServiceMethods.ByName("AddToken")),
-			connect.WithClientOptions(opts...),
-		),
-		listConnections: connect.NewClient[v1.ListConnectionsRequest, v1.ListConnectionsResponse](
-			httpClient,
-			baseURL+ConnectionServiceListConnectionsProcedure,
-			connect.WithSchema(connectionServiceMethods.ByName("ListConnections")),
-			connect.WithClientOptions(opts...),
-		),
-		removeConnection: connect.NewClient[v1.RemoveConnectionRequest, v1.RemoveConnectionResponse](
-			httpClient,
-			baseURL+ConnectionServiceRemoveConnectionProcedure,
-			connect.WithSchema(connectionServiceMethods.ByName("RemoveConnection")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// connectionServiceClient implements ConnectionServiceClient.
-type connectionServiceClient struct {
-	beginGitHubApp    *connect.Client[v1.BeginGitHubAppRequest, v1.BeginGitHubAppResponse]
-	completeGitHubApp *connect.Client[v1.CompleteGitHubAppRequest, v1.CompleteGitHubAppResponse]
-	startGitHubLogin  *connect.Client[v1.StartGitHubLoginRequest, v1.StartGitHubLoginResponse]
-	finishGitHubLogin *connect.Client[v1.FinishGitHubLoginRequest, v1.FinishGitHubLoginResponse]
-	addGitHubApp      *connect.Client[v1.AddGitHubAppRequest, v1.AddGitHubAppResponse]
-	addToken          *connect.Client[v1.AddTokenRequest, v1.AddTokenResponse]
-	listConnections   *connect.Client[v1.ListConnectionsRequest, v1.ListConnectionsResponse]
-	removeConnection  *connect.Client[v1.RemoveConnectionRequest, v1.RemoveConnectionResponse]
-}
-
-// BeginGitHubApp calls gitd.v1.ConnectionService.BeginGitHubApp.
-func (c *connectionServiceClient) BeginGitHubApp(ctx context.Context, req *connect.Request[v1.BeginGitHubAppRequest]) (*connect.Response[v1.BeginGitHubAppResponse], error) {
-	return c.beginGitHubApp.CallUnary(ctx, req)
-}
-
-// CompleteGitHubApp calls gitd.v1.ConnectionService.CompleteGitHubApp.
-func (c *connectionServiceClient) CompleteGitHubApp(ctx context.Context, req *connect.Request[v1.CompleteGitHubAppRequest]) (*connect.Response[v1.CompleteGitHubAppResponse], error) {
-	return c.completeGitHubApp.CallUnary(ctx, req)
-}
-
-// StartGitHubLogin calls gitd.v1.ConnectionService.StartGitHubLogin.
-func (c *connectionServiceClient) StartGitHubLogin(ctx context.Context, req *connect.Request[v1.StartGitHubLoginRequest]) (*connect.Response[v1.StartGitHubLoginResponse], error) {
-	return c.startGitHubLogin.CallUnary(ctx, req)
-}
-
-// FinishGitHubLogin calls gitd.v1.ConnectionService.FinishGitHubLogin.
-func (c *connectionServiceClient) FinishGitHubLogin(ctx context.Context, req *connect.Request[v1.FinishGitHubLoginRequest]) (*connect.Response[v1.FinishGitHubLoginResponse], error) {
-	return c.finishGitHubLogin.CallUnary(ctx, req)
-}
-
-// AddGitHubApp calls gitd.v1.ConnectionService.AddGitHubApp.
-func (c *connectionServiceClient) AddGitHubApp(ctx context.Context, req *connect.Request[v1.AddGitHubAppRequest]) (*connect.Response[v1.AddGitHubAppResponse], error) {
-	return c.addGitHubApp.CallUnary(ctx, req)
-}
-
-// AddToken calls gitd.v1.ConnectionService.AddToken.
-func (c *connectionServiceClient) AddToken(ctx context.Context, req *connect.Request[v1.AddTokenRequest]) (*connect.Response[v1.AddTokenResponse], error) {
-	return c.addToken.CallUnary(ctx, req)
-}
-
-// ListConnections calls gitd.v1.ConnectionService.ListConnections.
-func (c *connectionServiceClient) ListConnections(ctx context.Context, req *connect.Request[v1.ListConnectionsRequest]) (*connect.Response[v1.ListConnectionsResponse], error) {
-	return c.listConnections.CallUnary(ctx, req)
-}
-
-// RemoveConnection calls gitd.v1.ConnectionService.RemoveConnection.
-func (c *connectionServiceClient) RemoveConnection(ctx context.Context, req *connect.Request[v1.RemoveConnectionRequest]) (*connect.Response[v1.RemoveConnectionResponse], error) {
-	return c.removeConnection.CallUnary(ctx, req)
-}
-
-// ConnectionServiceHandler is an implementation of the gitd.v1.ConnectionService service.
-type ConnectionServiceHandler interface {
-	// Start creating the organisation's own GitHub App from a manifest: the answer says
-	// where the person's browser posts the manifest. GitHub then sends the person to
-	// `redirect_url` with a code and the state, for CompleteGitHubApp.
-	BeginGitHubApp(context.Context, *connect.Request[v1.BeginGitHubAppRequest]) (*connect.Response[v1.BeginGitHubAppResponse], error)
-	// Finish creating the App: gitd exchanges the code for the App's ID and private key and
-	// keeps them. The person then installs the App on the repositories it may reach.
-	CompleteGitHubApp(context.Context, *connect.Request[v1.CompleteGitHubAppRequest]) (*connect.Response[v1.CompleteGitHubAppResponse], error)
-	// Start signing in to GitHub with gitd's public App (GitHub's device flow): the answer
-	// has the code the person enters at GitHub.
-	StartGitHubLogin(context.Context, *connect.Request[v1.StartGitHubLoginRequest]) (*connect.Response[v1.StartGitHubLoginResponse], error)
-	// Wait until the person has entered the code, and keep the sign-in. Pull requests then
-	// appear as that person.
-	FinishGitHubLogin(context.Context, *connect.Request[v1.FinishGitHubLoginRequest]) (*connect.Response[v1.FinishGitHubLoginResponse], error)
-	// Keep a GitHub App the platform already has, by its ID and private key.
-	AddGitHubApp(context.Context, *connect.Request[v1.AddGitHubAppRequest]) (*connect.Response[v1.AddGitHubAppResponse], error)
-	// Keep a token for the repositories under a prefix, on any host.
-	AddToken(context.Context, *connect.Request[v1.AddTokenRequest]) (*connect.Response[v1.AddTokenResponse], error)
-	// The connections gitd keeps, those of the configuration file included, never a secret.
-	ListConnections(context.Context, *connect.Request[v1.ListConnectionsRequest]) (*connect.Response[v1.ListConnectionsResponse], error)
-	// Forget a connection made through the API. One from the configuration file is refused.
-	RemoveConnection(context.Context, *connect.Request[v1.RemoveConnectionRequest]) (*connect.Response[v1.RemoveConnectionResponse], error)
-}
-
-// NewConnectionServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewConnectionServiceHandler(svc ConnectionServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	connectionServiceMethods := v1.File_gitd_v1_gitd_proto.Services().ByName("ConnectionService").Methods()
-	connectionServiceBeginGitHubAppHandler := connect.NewUnaryHandler(
-		ConnectionServiceBeginGitHubAppProcedure,
-		svc.BeginGitHubApp,
-		connect.WithSchema(connectionServiceMethods.ByName("BeginGitHubApp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	connectionServiceCompleteGitHubAppHandler := connect.NewUnaryHandler(
-		ConnectionServiceCompleteGitHubAppProcedure,
-		svc.CompleteGitHubApp,
-		connect.WithSchema(connectionServiceMethods.ByName("CompleteGitHubApp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	connectionServiceStartGitHubLoginHandler := connect.NewUnaryHandler(
-		ConnectionServiceStartGitHubLoginProcedure,
-		svc.StartGitHubLogin,
-		connect.WithSchema(connectionServiceMethods.ByName("StartGitHubLogin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	connectionServiceFinishGitHubLoginHandler := connect.NewUnaryHandler(
-		ConnectionServiceFinishGitHubLoginProcedure,
-		svc.FinishGitHubLogin,
-		connect.WithSchema(connectionServiceMethods.ByName("FinishGitHubLogin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	connectionServiceAddGitHubAppHandler := connect.NewUnaryHandler(
-		ConnectionServiceAddGitHubAppProcedure,
-		svc.AddGitHubApp,
-		connect.WithSchema(connectionServiceMethods.ByName("AddGitHubApp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	connectionServiceAddTokenHandler := connect.NewUnaryHandler(
-		ConnectionServiceAddTokenProcedure,
-		svc.AddToken,
-		connect.WithSchema(connectionServiceMethods.ByName("AddToken")),
-		connect.WithHandlerOptions(opts...),
-	)
-	connectionServiceListConnectionsHandler := connect.NewUnaryHandler(
-		ConnectionServiceListConnectionsProcedure,
-		svc.ListConnections,
-		connect.WithSchema(connectionServiceMethods.ByName("ListConnections")),
-		connect.WithHandlerOptions(opts...),
-	)
-	connectionServiceRemoveConnectionHandler := connect.NewUnaryHandler(
-		ConnectionServiceRemoveConnectionProcedure,
-		svc.RemoveConnection,
-		connect.WithSchema(connectionServiceMethods.ByName("RemoveConnection")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/gitd.v1.ConnectionService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ConnectionServiceBeginGitHubAppProcedure:
-			connectionServiceBeginGitHubAppHandler.ServeHTTP(w, r)
-		case ConnectionServiceCompleteGitHubAppProcedure:
-			connectionServiceCompleteGitHubAppHandler.ServeHTTP(w, r)
-		case ConnectionServiceStartGitHubLoginProcedure:
-			connectionServiceStartGitHubLoginHandler.ServeHTTP(w, r)
-		case ConnectionServiceFinishGitHubLoginProcedure:
-			connectionServiceFinishGitHubLoginHandler.ServeHTTP(w, r)
-		case ConnectionServiceAddGitHubAppProcedure:
-			connectionServiceAddGitHubAppHandler.ServeHTTP(w, r)
-		case ConnectionServiceAddTokenProcedure:
-			connectionServiceAddTokenHandler.ServeHTTP(w, r)
-		case ConnectionServiceListConnectionsProcedure:
-			connectionServiceListConnectionsHandler.ServeHTTP(w, r)
-		case ConnectionServiceRemoveConnectionProcedure:
-			connectionServiceRemoveConnectionHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
-}
-
-// UnimplementedConnectionServiceHandler returns CodeUnimplemented from all methods.
-type UnimplementedConnectionServiceHandler struct{}
-
-func (UnimplementedConnectionServiceHandler) BeginGitHubApp(context.Context, *connect.Request[v1.BeginGitHubAppRequest]) (*connect.Response[v1.BeginGitHubAppResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ConnectionService.BeginGitHubApp is not implemented"))
-}
-
-func (UnimplementedConnectionServiceHandler) CompleteGitHubApp(context.Context, *connect.Request[v1.CompleteGitHubAppRequest]) (*connect.Response[v1.CompleteGitHubAppResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ConnectionService.CompleteGitHubApp is not implemented"))
-}
-
-func (UnimplementedConnectionServiceHandler) StartGitHubLogin(context.Context, *connect.Request[v1.StartGitHubLoginRequest]) (*connect.Response[v1.StartGitHubLoginResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ConnectionService.StartGitHubLogin is not implemented"))
-}
-
-func (UnimplementedConnectionServiceHandler) FinishGitHubLogin(context.Context, *connect.Request[v1.FinishGitHubLoginRequest]) (*connect.Response[v1.FinishGitHubLoginResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ConnectionService.FinishGitHubLogin is not implemented"))
-}
-
-func (UnimplementedConnectionServiceHandler) AddGitHubApp(context.Context, *connect.Request[v1.AddGitHubAppRequest]) (*connect.Response[v1.AddGitHubAppResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ConnectionService.AddGitHubApp is not implemented"))
-}
-
-func (UnimplementedConnectionServiceHandler) AddToken(context.Context, *connect.Request[v1.AddTokenRequest]) (*connect.Response[v1.AddTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ConnectionService.AddToken is not implemented"))
-}
-
-func (UnimplementedConnectionServiceHandler) ListConnections(context.Context, *connect.Request[v1.ListConnectionsRequest]) (*connect.Response[v1.ListConnectionsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ConnectionService.ListConnections is not implemented"))
-}
-
-func (UnimplementedConnectionServiceHandler) RemoveConnection(context.Context, *connect.Request[v1.RemoveConnectionRequest]) (*connect.Response[v1.RemoveConnectionResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.ConnectionService.RemoveConnection is not implemented"))
-}
-
 // PublishingServiceClient is a client for the gitd.v1.PublishingService service.
 type PublishingServiceClient interface {
-	// Every setting, those of the configuration file included.
-	GetSettings(context.Context, *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.GetSettingsResponse], error)
 	// Keep the settings of a prefix, replacing those it had.
 	SetSettings(context.Context, *connect.Request[v1.SetSettingsRequest]) (*connect.Response[v1.SetSettingsResponse], error)
-	// Forget the settings of a prefix. Those of the configuration file are refused.
-	RemoveSettings(context.Context, *connect.Request[v1.RemoveSettingsRequest]) (*connect.Response[v1.RemoveSettingsResponse], error)
-	// Every preset: gitd's own (`recommended`), the configuration file's and those set
-	// through the API, as they apply.
-	ListPresets(context.Context, *connect.Request[v1.ListPresetsRequest]) (*connect.Response[v1.ListPresetsResponse], error)
-	// Keep a preset, replacing one of the same name; one named `recommended` replaces gitd's.
-	SetPreset(context.Context, *connect.Request[v1.SetPresetRequest]) (*connect.Response[v1.SetPresetResponse], error)
-	// Forget a preset set through the API: refused while settings use it, unless gitd has its
-	// own of that name, which then applies again.
-	RemovePreset(context.Context, *connect.Request[v1.RemovePresetRequest]) (*connect.Response[v1.RemovePresetResponse], error)
 }
 
 // NewPublishingServiceClient constructs a client for the gitd.v1.PublishingService service. By
@@ -1178,40 +570,10 @@ func NewPublishingServiceClient(httpClient connect.HTTPClient, baseURL string, o
 	baseURL = strings.TrimRight(baseURL, "/")
 	publishingServiceMethods := v1.File_gitd_v1_gitd_proto.Services().ByName("PublishingService").Methods()
 	return &publishingServiceClient{
-		getSettings: connect.NewClient[v1.GetSettingsRequest, v1.GetSettingsResponse](
-			httpClient,
-			baseURL+PublishingServiceGetSettingsProcedure,
-			connect.WithSchema(publishingServiceMethods.ByName("GetSettings")),
-			connect.WithClientOptions(opts...),
-		),
 		setSettings: connect.NewClient[v1.SetSettingsRequest, v1.SetSettingsResponse](
 			httpClient,
 			baseURL+PublishingServiceSetSettingsProcedure,
 			connect.WithSchema(publishingServiceMethods.ByName("SetSettings")),
-			connect.WithClientOptions(opts...),
-		),
-		removeSettings: connect.NewClient[v1.RemoveSettingsRequest, v1.RemoveSettingsResponse](
-			httpClient,
-			baseURL+PublishingServiceRemoveSettingsProcedure,
-			connect.WithSchema(publishingServiceMethods.ByName("RemoveSettings")),
-			connect.WithClientOptions(opts...),
-		),
-		listPresets: connect.NewClient[v1.ListPresetsRequest, v1.ListPresetsResponse](
-			httpClient,
-			baseURL+PublishingServiceListPresetsProcedure,
-			connect.WithSchema(publishingServiceMethods.ByName("ListPresets")),
-			connect.WithClientOptions(opts...),
-		),
-		setPreset: connect.NewClient[v1.SetPresetRequest, v1.SetPresetResponse](
-			httpClient,
-			baseURL+PublishingServiceSetPresetProcedure,
-			connect.WithSchema(publishingServiceMethods.ByName("SetPreset")),
-			connect.WithClientOptions(opts...),
-		),
-		removePreset: connect.NewClient[v1.RemovePresetRequest, v1.RemovePresetResponse](
-			httpClient,
-			baseURL+PublishingServiceRemovePresetProcedure,
-			connect.WithSchema(publishingServiceMethods.ByName("RemovePreset")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -1219,17 +581,7 @@ func NewPublishingServiceClient(httpClient connect.HTTPClient, baseURL string, o
 
 // publishingServiceClient implements PublishingServiceClient.
 type publishingServiceClient struct {
-	getSettings    *connect.Client[v1.GetSettingsRequest, v1.GetSettingsResponse]
-	setSettings    *connect.Client[v1.SetSettingsRequest, v1.SetSettingsResponse]
-	removeSettings *connect.Client[v1.RemoveSettingsRequest, v1.RemoveSettingsResponse]
-	listPresets    *connect.Client[v1.ListPresetsRequest, v1.ListPresetsResponse]
-	setPreset      *connect.Client[v1.SetPresetRequest, v1.SetPresetResponse]
-	removePreset   *connect.Client[v1.RemovePresetRequest, v1.RemovePresetResponse]
-}
-
-// GetSettings calls gitd.v1.PublishingService.GetSettings.
-func (c *publishingServiceClient) GetSettings(ctx context.Context, req *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.GetSettingsResponse], error) {
-	return c.getSettings.CallUnary(ctx, req)
+	setSettings *connect.Client[v1.SetSettingsRequest, v1.SetSettingsResponse]
 }
 
 // SetSettings calls gitd.v1.PublishingService.SetSettings.
@@ -1237,42 +589,10 @@ func (c *publishingServiceClient) SetSettings(ctx context.Context, req *connect.
 	return c.setSettings.CallUnary(ctx, req)
 }
 
-// RemoveSettings calls gitd.v1.PublishingService.RemoveSettings.
-func (c *publishingServiceClient) RemoveSettings(ctx context.Context, req *connect.Request[v1.RemoveSettingsRequest]) (*connect.Response[v1.RemoveSettingsResponse], error) {
-	return c.removeSettings.CallUnary(ctx, req)
-}
-
-// ListPresets calls gitd.v1.PublishingService.ListPresets.
-func (c *publishingServiceClient) ListPresets(ctx context.Context, req *connect.Request[v1.ListPresetsRequest]) (*connect.Response[v1.ListPresetsResponse], error) {
-	return c.listPresets.CallUnary(ctx, req)
-}
-
-// SetPreset calls gitd.v1.PublishingService.SetPreset.
-func (c *publishingServiceClient) SetPreset(ctx context.Context, req *connect.Request[v1.SetPresetRequest]) (*connect.Response[v1.SetPresetResponse], error) {
-	return c.setPreset.CallUnary(ctx, req)
-}
-
-// RemovePreset calls gitd.v1.PublishingService.RemovePreset.
-func (c *publishingServiceClient) RemovePreset(ctx context.Context, req *connect.Request[v1.RemovePresetRequest]) (*connect.Response[v1.RemovePresetResponse], error) {
-	return c.removePreset.CallUnary(ctx, req)
-}
-
 // PublishingServiceHandler is an implementation of the gitd.v1.PublishingService service.
 type PublishingServiceHandler interface {
-	// Every setting, those of the configuration file included.
-	GetSettings(context.Context, *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.GetSettingsResponse], error)
 	// Keep the settings of a prefix, replacing those it had.
 	SetSettings(context.Context, *connect.Request[v1.SetSettingsRequest]) (*connect.Response[v1.SetSettingsResponse], error)
-	// Forget the settings of a prefix. Those of the configuration file are refused.
-	RemoveSettings(context.Context, *connect.Request[v1.RemoveSettingsRequest]) (*connect.Response[v1.RemoveSettingsResponse], error)
-	// Every preset: gitd's own (`recommended`), the configuration file's and those set
-	// through the API, as they apply.
-	ListPresets(context.Context, *connect.Request[v1.ListPresetsRequest]) (*connect.Response[v1.ListPresetsResponse], error)
-	// Keep a preset, replacing one of the same name; one named `recommended` replaces gitd's.
-	SetPreset(context.Context, *connect.Request[v1.SetPresetRequest]) (*connect.Response[v1.SetPresetResponse], error)
-	// Forget a preset set through the API: refused while settings use it, unless gitd has its
-	// own of that name, which then applies again.
-	RemovePreset(context.Context, *connect.Request[v1.RemovePresetRequest]) (*connect.Response[v1.RemovePresetResponse], error)
 }
 
 // NewPublishingServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -1282,56 +602,16 @@ type PublishingServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewPublishingServiceHandler(svc PublishingServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	publishingServiceMethods := v1.File_gitd_v1_gitd_proto.Services().ByName("PublishingService").Methods()
-	publishingServiceGetSettingsHandler := connect.NewUnaryHandler(
-		PublishingServiceGetSettingsProcedure,
-		svc.GetSettings,
-		connect.WithSchema(publishingServiceMethods.ByName("GetSettings")),
-		connect.WithHandlerOptions(opts...),
-	)
 	publishingServiceSetSettingsHandler := connect.NewUnaryHandler(
 		PublishingServiceSetSettingsProcedure,
 		svc.SetSettings,
 		connect.WithSchema(publishingServiceMethods.ByName("SetSettings")),
 		connect.WithHandlerOptions(opts...),
 	)
-	publishingServiceRemoveSettingsHandler := connect.NewUnaryHandler(
-		PublishingServiceRemoveSettingsProcedure,
-		svc.RemoveSettings,
-		connect.WithSchema(publishingServiceMethods.ByName("RemoveSettings")),
-		connect.WithHandlerOptions(opts...),
-	)
-	publishingServiceListPresetsHandler := connect.NewUnaryHandler(
-		PublishingServiceListPresetsProcedure,
-		svc.ListPresets,
-		connect.WithSchema(publishingServiceMethods.ByName("ListPresets")),
-		connect.WithHandlerOptions(opts...),
-	)
-	publishingServiceSetPresetHandler := connect.NewUnaryHandler(
-		PublishingServiceSetPresetProcedure,
-		svc.SetPreset,
-		connect.WithSchema(publishingServiceMethods.ByName("SetPreset")),
-		connect.WithHandlerOptions(opts...),
-	)
-	publishingServiceRemovePresetHandler := connect.NewUnaryHandler(
-		PublishingServiceRemovePresetProcedure,
-		svc.RemovePreset,
-		connect.WithSchema(publishingServiceMethods.ByName("RemovePreset")),
-		connect.WithHandlerOptions(opts...),
-	)
 	return "/gitd.v1.PublishingService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case PublishingServiceGetSettingsProcedure:
-			publishingServiceGetSettingsHandler.ServeHTTP(w, r)
 		case PublishingServiceSetSettingsProcedure:
 			publishingServiceSetSettingsHandler.ServeHTTP(w, r)
-		case PublishingServiceRemoveSettingsProcedure:
-			publishingServiceRemoveSettingsHandler.ServeHTTP(w, r)
-		case PublishingServiceListPresetsProcedure:
-			publishingServiceListPresetsHandler.ServeHTTP(w, r)
-		case PublishingServiceSetPresetProcedure:
-			publishingServiceSetPresetHandler.ServeHTTP(w, r)
-		case PublishingServiceRemovePresetProcedure:
-			publishingServiceRemovePresetHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1341,156 +621,6 @@ func NewPublishingServiceHandler(svc PublishingServiceHandler, opts ...connect.H
 // UnimplementedPublishingServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPublishingServiceHandler struct{}
 
-func (UnimplementedPublishingServiceHandler) GetSettings(context.Context, *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.GetSettingsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.PublishingService.GetSettings is not implemented"))
-}
-
 func (UnimplementedPublishingServiceHandler) SetSettings(context.Context, *connect.Request[v1.SetSettingsRequest]) (*connect.Response[v1.SetSettingsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.PublishingService.SetSettings is not implemented"))
-}
-
-func (UnimplementedPublishingServiceHandler) RemoveSettings(context.Context, *connect.Request[v1.RemoveSettingsRequest]) (*connect.Response[v1.RemoveSettingsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.PublishingService.RemoveSettings is not implemented"))
-}
-
-func (UnimplementedPublishingServiceHandler) ListPresets(context.Context, *connect.Request[v1.ListPresetsRequest]) (*connect.Response[v1.ListPresetsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.PublishingService.ListPresets is not implemented"))
-}
-
-func (UnimplementedPublishingServiceHandler) SetPreset(context.Context, *connect.Request[v1.SetPresetRequest]) (*connect.Response[v1.SetPresetResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.PublishingService.SetPreset is not implemented"))
-}
-
-func (UnimplementedPublishingServiceHandler) RemovePreset(context.Context, *connect.Request[v1.RemovePresetRequest]) (*connect.Response[v1.RemovePresetResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.PublishingService.RemovePreset is not implemented"))
-}
-
-// EndpointServiceClient is a client for the gitd.v1.EndpointService service.
-type EndpointServiceClient interface {
-	// A token for a sandbox, with the address it clones from. The repository's pool is
-	// synced first, with the credential gitd keeps.
-	IssueToken(context.Context, *connect.Request[v1.IssueTokenRequest]) (*connect.Response[v1.IssueTokenResponse], error)
-	// End a token now, and remove its sandbox repository when asked.
-	RevokeToken(context.Context, *connect.Request[v1.RevokeTokenRequest]) (*connect.Response[v1.RevokeTokenResponse], error)
-	// The tokens alive, never their secrets.
-	ListTokens(context.Context, *connect.Request[v1.ListTokensRequest]) (*connect.Response[v1.ListTokensResponse], error)
-}
-
-// NewEndpointServiceClient constructs a client for the gitd.v1.EndpointService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewEndpointServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) EndpointServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	endpointServiceMethods := v1.File_gitd_v1_gitd_proto.Services().ByName("EndpointService").Methods()
-	return &endpointServiceClient{
-		issueToken: connect.NewClient[v1.IssueTokenRequest, v1.IssueTokenResponse](
-			httpClient,
-			baseURL+EndpointServiceIssueTokenProcedure,
-			connect.WithSchema(endpointServiceMethods.ByName("IssueToken")),
-			connect.WithClientOptions(opts...),
-		),
-		revokeToken: connect.NewClient[v1.RevokeTokenRequest, v1.RevokeTokenResponse](
-			httpClient,
-			baseURL+EndpointServiceRevokeTokenProcedure,
-			connect.WithSchema(endpointServiceMethods.ByName("RevokeToken")),
-			connect.WithClientOptions(opts...),
-		),
-		listTokens: connect.NewClient[v1.ListTokensRequest, v1.ListTokensResponse](
-			httpClient,
-			baseURL+EndpointServiceListTokensProcedure,
-			connect.WithSchema(endpointServiceMethods.ByName("ListTokens")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// endpointServiceClient implements EndpointServiceClient.
-type endpointServiceClient struct {
-	issueToken  *connect.Client[v1.IssueTokenRequest, v1.IssueTokenResponse]
-	revokeToken *connect.Client[v1.RevokeTokenRequest, v1.RevokeTokenResponse]
-	listTokens  *connect.Client[v1.ListTokensRequest, v1.ListTokensResponse]
-}
-
-// IssueToken calls gitd.v1.EndpointService.IssueToken.
-func (c *endpointServiceClient) IssueToken(ctx context.Context, req *connect.Request[v1.IssueTokenRequest]) (*connect.Response[v1.IssueTokenResponse], error) {
-	return c.issueToken.CallUnary(ctx, req)
-}
-
-// RevokeToken calls gitd.v1.EndpointService.RevokeToken.
-func (c *endpointServiceClient) RevokeToken(ctx context.Context, req *connect.Request[v1.RevokeTokenRequest]) (*connect.Response[v1.RevokeTokenResponse], error) {
-	return c.revokeToken.CallUnary(ctx, req)
-}
-
-// ListTokens calls gitd.v1.EndpointService.ListTokens.
-func (c *endpointServiceClient) ListTokens(ctx context.Context, req *connect.Request[v1.ListTokensRequest]) (*connect.Response[v1.ListTokensResponse], error) {
-	return c.listTokens.CallUnary(ctx, req)
-}
-
-// EndpointServiceHandler is an implementation of the gitd.v1.EndpointService service.
-type EndpointServiceHandler interface {
-	// A token for a sandbox, with the address it clones from. The repository's pool is
-	// synced first, with the credential gitd keeps.
-	IssueToken(context.Context, *connect.Request[v1.IssueTokenRequest]) (*connect.Response[v1.IssueTokenResponse], error)
-	// End a token now, and remove its sandbox repository when asked.
-	RevokeToken(context.Context, *connect.Request[v1.RevokeTokenRequest]) (*connect.Response[v1.RevokeTokenResponse], error)
-	// The tokens alive, never their secrets.
-	ListTokens(context.Context, *connect.Request[v1.ListTokensRequest]) (*connect.Response[v1.ListTokensResponse], error)
-}
-
-// NewEndpointServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewEndpointServiceHandler(svc EndpointServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	endpointServiceMethods := v1.File_gitd_v1_gitd_proto.Services().ByName("EndpointService").Methods()
-	endpointServiceIssueTokenHandler := connect.NewUnaryHandler(
-		EndpointServiceIssueTokenProcedure,
-		svc.IssueToken,
-		connect.WithSchema(endpointServiceMethods.ByName("IssueToken")),
-		connect.WithHandlerOptions(opts...),
-	)
-	endpointServiceRevokeTokenHandler := connect.NewUnaryHandler(
-		EndpointServiceRevokeTokenProcedure,
-		svc.RevokeToken,
-		connect.WithSchema(endpointServiceMethods.ByName("RevokeToken")),
-		connect.WithHandlerOptions(opts...),
-	)
-	endpointServiceListTokensHandler := connect.NewUnaryHandler(
-		EndpointServiceListTokensProcedure,
-		svc.ListTokens,
-		connect.WithSchema(endpointServiceMethods.ByName("ListTokens")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/gitd.v1.EndpointService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case EndpointServiceIssueTokenProcedure:
-			endpointServiceIssueTokenHandler.ServeHTTP(w, r)
-		case EndpointServiceRevokeTokenProcedure:
-			endpointServiceRevokeTokenHandler.ServeHTTP(w, r)
-		case EndpointServiceListTokensProcedure:
-			endpointServiceListTokensHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
-}
-
-// UnimplementedEndpointServiceHandler returns CodeUnimplemented from all methods.
-type UnimplementedEndpointServiceHandler struct{}
-
-func (UnimplementedEndpointServiceHandler) IssueToken(context.Context, *connect.Request[v1.IssueTokenRequest]) (*connect.Response[v1.IssueTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.EndpointService.IssueToken is not implemented"))
-}
-
-func (UnimplementedEndpointServiceHandler) RevokeToken(context.Context, *connect.Request[v1.RevokeTokenRequest]) (*connect.Response[v1.RevokeTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.EndpointService.RevokeToken is not implemented"))
-}
-
-func (UnimplementedEndpointServiceHandler) ListTokens(context.Context, *connect.Request[v1.ListTokensRequest]) (*connect.Response[v1.ListTokensResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("gitd.v1.EndpointService.ListTokens is not implemented"))
 }

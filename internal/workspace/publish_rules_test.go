@@ -8,20 +8,20 @@ import (
 	"time"
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
+	"github.com/dooservice/gitd/internal/audit"
 	"github.com/dooservice/gitd/internal/credentials"
 	"github.com/dooservice/gitd/internal/git"
 	"github.com/dooservice/gitd/internal/lock"
 	"github.com/dooservice/gitd/internal/pool"
 	"github.com/dooservice/gitd/internal/publishing"
 	"github.com/dooservice/gitd/internal/repo"
-	"github.com/dooservice/gitd/internal/strategy"
 	"github.com/dooservice/gitd/internal/template"
 )
 
 // entries is a recorder that keeps what it is given.
-type entries struct{ kept []*gitdv1.AuditEntry }
+type entries struct{ kept []*audit.Entry }
 
-func (recorded *entries) Record(entry *gitdv1.AuditEntry) error {
+func (recorded *entries) Record(entry *audit.Entry) error {
 	recorded.kept = append(recorded.kept, entry)
 	return nil
 }
@@ -60,12 +60,12 @@ func TestEveryPublishIsRecordedAndABranchOutsideThePrefixRefused(t *testing.T) {
 	}
 	for index, entry := range recorded.kept {
 		attempt := attempts[index]
-		if entry.GetWorkspace() != attempt.path || entry.GetBranch() != attempt.branch ||
-			entry.GetRefusal().GetReason() != attempt.reason || entry.GetRepository() != nil {
+		if entry.Workspace != attempt.path || entry.Branch != attempt.branch ||
+			entry.Refusal.GetReason() != attempt.reason || entry.Repository != nil {
 			t.Errorf("entry %d = %v; want a refusal of %q for %s", index, entry, attempt.branch, attempt.reason)
 		}
 	}
-	if url := recorded.kept[0].GetUrl(); url != repository.HTTPS() {
+	if url := recorded.kept[0].URL; url != repository.HTTPS() {
 		t.Errorf("the entry names %q; want the workspace's repository", url)
 	}
 }
@@ -76,9 +76,9 @@ func TestADonePublishIsRecordedWithWhatItPushed(t *testing.T) {
 	pushed := &gitdv1.PublishedRepository{Url: "https://github.com/acme/web", Commit: "abc", Subjects: []string{"Fix"}}
 	submodule := &gitdv1.PublishedRepository{Url: "https://github.com/acme/lib", Path: "lib", Commit: "def"}
 	answer := &gitdv1.PublishResponse{Branch: "agents/fix", Repository: pushed, Submodules: []*gitdv1.PublishedRepository{submodule}}
-	workspaces.record(&gitdv1.AuditEntry{Workspace: "/w", Branch: "agents/fix"}, answer, nil)
+	workspaces.record(&audit.Entry{Workspace: "/w", Branch: "agents/fix"}, answer, nil)
 	entry := recorded.kept[0]
-	if entry.GetRefusal() != nil || entry.GetRepository() != pushed || len(entry.GetSubmodules()) != 1 {
+	if entry.Refusal != nil || entry.Repository != pushed || len(entry.Submodules) != 1 {
 		t.Fatalf("entry = %v; want what was pushed and no refusal", entry)
 	}
 }
@@ -137,13 +137,12 @@ func newTestWorkspacesOf(t *testing.T, files map[string]string, repositories ...
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, nil, nil)
+	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	workspaces := New([]string{roots}, runner, pool.New(pools, runner, keys, locks, nil, 0), locks, lock.NewQueue(4, 4, time.Minute), time.Hour)
-	workspaces.UseTemplates(template.New(filepath.Join(root, "templates"), locks, workspaces),
-		&strategy.OverlayMaker{Layers: filepath.Join(root, "layers"), Mounter: treeMounter{}})
+	workspaces.UseTemplates(template.New(filepath.Join(root, "templates"), locks, workspaces), treeMaker{})
 	return workspaces, roots
 }
 

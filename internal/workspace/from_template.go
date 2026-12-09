@@ -38,9 +38,6 @@ func (workspaces *Workspaces) createFromTemplate(ctx context.Context, work job) 
 	if err != nil {
 		return Result{}, err
 	}
-	if work.warm != "" {
-		return workspaces.createOnWarm(ctx, work, key, dir, branch)
-	}
 	if err := workspaces.maker.Make(ctx, dir, work.path); err != nil {
 		_ = workspaces.templates.Let(ctx, key, work.path)
 		slog.Warn("workspace written instead", "path", work.path, "strategy", workspaces.maker.Name(), "error", err)
@@ -60,8 +57,7 @@ func (workspaces *Workspaces) finishMade(ctx context.Context, work job, commit, 
 		_ = workspaces.unmake(ctx, work.path)
 		return Result{}, err
 	}
-	made, layers := workspaces.madeBy(workspaces.maker.Name(), work.path)
-	result := Result{Commit: commit, Branch: branch, Strategy: made, Layers: layers}
+	result := Result{Commit: commit, Branch: branch, Strategy: workspaces.maker.Name().Proto()}
 	if err := workspaces.claim(ctx, work.path, work.repository); err != nil {
 		return Result{}, err
 	}
@@ -134,72 +130,18 @@ func (workspaces *Workspaces) onBranch(ctx context.Context, path, commit, branch
 	return workspaces.runner.SetConfig(ctx, path, "gitd.branch", branch)
 }
 
-// unmake removes a workspace a maker made, and lets go of its template and of the warm
-// layer it stood on.
+// unmake removes a workspace a maker made.
 func (workspaces *Workspaces) unmake(ctx context.Context, path string) error {
-	overlay, ok := workspaces.maker.(*strategy.OverlayMaker)
-	if !ok {
-		return workspaces.maker.Unmake(ctx, path)
-	}
-	record, ok := overlay.RecordOf(path)
-	if !ok {
-		return nil
-	}
-	if err := overlay.Unmake(ctx, path); err != nil {
-		return err
-	}
-	return workspaces.letLayers(ctx, record)
-}
-
-// letLayers says the workspace of record no longer uses its template, nor its warm layer.
-func (workspaces *Workspaces) letLayers(ctx context.Context, record strategy.Record) error {
-	if record.Warm != "" {
-		if err := workspaces.templates.LetWarm(ctx, record.Warm, record.Workspace); err != nil {
-			return err
-		}
-	}
-	if key, ok := workspaces.templates.KeyOf(record.Template); ok {
-		return workspaces.templates.Let(ctx, key, record.Workspace)
-	}
-	return nil
-}
-
-// madeByMaker says whether the workspace at path was made by the maker in use, so that it
-// is unmade rather than deleted file by file.
-func (workspaces *Workspaces) madeByMaker(path string) bool {
-	overlay, ok := workspaces.maker.(*strategy.OverlayMaker)
-	if !ok {
-		return false
-	}
-	for _, record := range overlay.Records() {
-		if record.Workspace == path {
-			return true
-		}
-	}
-	return false
+	return workspaces.maker.Unmake(ctx, path)
 }
 
 // made is how the workspace at path was made, as it notes in gitd.strategy — copy for one
-// made before gitd noted it — and its layers when by overlay.
-func (workspaces *Workspaces) made(ctx context.Context, path string) (gitdv1.Strategy, *gitdv1.Layers) {
+// made before gitd noted it.
+func (workspaces *Workspaces) made(ctx context.Context, path string) gitdv1.Strategy {
 	noted, _ := workspaces.runner.Config(ctx, filepath.Join(path, ".git", "config"), "gitd.strategy")
 	name := strategy.Name(strings.TrimSpace(noted))
 	if name == "" {
 		name = strategy.Copy
 	}
-	return workspaces.madeBy(name, path)
-}
-
-// madeBy is a workspace made by name, as the answer says it, with its layers when by overlay.
-func (workspaces *Workspaces) madeBy(name strategy.Name, path string) (gitdv1.Strategy, *gitdv1.Layers) {
-	overlay, ok := workspaces.maker.(*strategy.OverlayMaker)
-	if !ok || name != strategy.Overlay {
-		return name.Proto(), nil
-	}
-	lower, upper, work, ok := overlay.LayersOf(path)
-	if !ok {
-		return name.Proto(), nil
-	}
-	record, _ := overlay.RecordOf(path)
-	return name.Proto(), &gitdv1.Layers{Lower: lower, Upper: upper, Work: work, Warm: record.Warm}
+	return name.Proto()
 }

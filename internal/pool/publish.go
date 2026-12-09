@@ -19,12 +19,6 @@ import (
 // configuration is gitd's, and never in the workspace, which others may write: an `http.proxy`
 // or an `insteadOf` left there must not get to see where the token goes.
 func (pools *Pools) Stage(ctx context.Context, repository repo.Repo, source, branch string) (string, []string, error) {
-	return pools.StageRef(ctx, repository, source, "HEAD", branch)
-}
-
-// StageRef is Stage of the commit ref names in the git directory source rather than the
-// one it is on: a branch a sandbox pushed to its sandbox repository.
-func (pools *Pools) StageRef(ctx context.Context, repository repo.Repo, source, ref, branch string) (string, []string, error) {
 	release, err := pools.Lock(ctx, repository)
 	if err != nil {
 		return "", nil, err
@@ -33,7 +27,7 @@ func (pools *Pools) StageRef(ctx context.Context, repository repo.Repo, source, 
 	dir := pools.Path(repository)
 	staged := "refs/gitd/staging/" + branch
 	if _, err := pools.runner.Run(ctx, git.Cmd{Dir: dir, Local: true, Args: []string{
-		"fetch", "--no-prune", "--update-shallow", "--end-of-options", source, "+" + ref + ":" + staged,
+		"fetch", "--no-prune", "--update-shallow", "--end-of-options", source, "+HEAD:" + staged,
 	}}); err != nil {
 		return "", nil, git.About(err, repository.HTTPS())
 	}
@@ -91,10 +85,7 @@ func (pools *Pools) Push(
 	defer release()
 	staged := "refs/gitd/staging/" + branch
 	refspec := staged + ":refs/heads/" + branch
-	access, err := pools.keys.Access(ctx, repository, given, credentials.Write)
-	if err != nil {
-		return accessFailed(repository, err)
-	}
+	access := pools.keys.Access(repository, given)
 	if !access.Offered || !strings.HasPrefix(access.URL, "https://") {
 		failure := git.Fail(git.AuthRequired, "publishing takes a token, and none was given")
 		failure.Repository = repository.HTTPS()

@@ -9,7 +9,6 @@ package gitdv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -29,9 +28,6 @@ const (
 	Strategy_STRATEGY_UNSPECIFIED Strategy = 0
 	// Every file written.
 	Strategy_STRATEGY_COPY Strategy = 1
-	// A layer of its own mounted on a shared template, read only: milliseconds, and only
-	// what changes takes disk.
-	Strategy_STRATEGY_OVERLAY Strategy = 2
 	// The template cloned block by block: almost no disk.
 	Strategy_STRATEGY_REFLINK Strategy = 3
 )
@@ -41,13 +37,11 @@ var (
 	Strategy_name = map[int32]string{
 		0: "STRATEGY_UNSPECIFIED",
 		1: "STRATEGY_COPY",
-		2: "STRATEGY_OVERLAY",
 		3: "STRATEGY_REFLINK",
 	}
 	Strategy_value = map[string]int32{
 		"STRATEGY_UNSPECIFIED": 0,
 		"STRATEGY_COPY":        1,
-		"STRATEGY_OVERLAY":     2,
 		"STRATEGY_REFLINK":     3,
 	}
 )
@@ -187,118 +181,6 @@ func (GitFailure_Reason) EnumDescriptor() ([]byte, []int) {
 	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{5, 0}
 }
 
-type ChangedFile_Kind int32
-
-const (
-	ChangedFile_KIND_UNSPECIFIED ChangedFile_Kind = 0
-	ChangedFile_KIND_ADDED       ChangedFile_Kind = 1
-	ChangedFile_KIND_MODIFIED    ChangedFile_Kind = 2
-	ChangedFile_KIND_DELETED     ChangedFile_Kind = 3
-)
-
-// Enum value maps for ChangedFile_Kind.
-var (
-	ChangedFile_Kind_name = map[int32]string{
-		0: "KIND_UNSPECIFIED",
-		1: "KIND_ADDED",
-		2: "KIND_MODIFIED",
-		3: "KIND_DELETED",
-	}
-	ChangedFile_Kind_value = map[string]int32{
-		"KIND_UNSPECIFIED": 0,
-		"KIND_ADDED":       1,
-		"KIND_MODIFIED":    2,
-		"KIND_DELETED":     3,
-	}
-)
-
-func (x ChangedFile_Kind) Enum() *ChangedFile_Kind {
-	p := new(ChangedFile_Kind)
-	*p = x
-	return p
-}
-
-func (x ChangedFile_Kind) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (ChangedFile_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_gitd_v1_gitd_proto_enumTypes[2].Descriptor()
-}
-
-func (ChangedFile_Kind) Type() protoreflect.EnumType {
-	return &file_gitd_v1_gitd_proto_enumTypes[2]
-}
-
-func (x ChangedFile_Kind) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use ChangedFile_Kind.Descriptor instead.
-func (ChangedFile_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{40, 0}
-}
-
-type WatchResponse_Kind int32
-
-const (
-	WatchResponse_KIND_UNSPECIFIED WatchResponse_Kind = 0
-	WatchResponse_KIND_MADE        WatchResponse_Kind = 1
-	// Something in the workspace changed: seen in the agent's layer of an overlay workspace,
-	// within a couple of seconds, and coalesced.
-	WatchResponse_KIND_CHANGED   WatchResponse_Kind = 2
-	WatchResponse_KIND_PUBLISHED WatchResponse_Kind = 3
-	WatchResponse_KIND_REFUSED   WatchResponse_Kind = 4
-	WatchResponse_KIND_REMOVED   WatchResponse_Kind = 5
-)
-
-// Enum value maps for WatchResponse_Kind.
-var (
-	WatchResponse_Kind_name = map[int32]string{
-		0: "KIND_UNSPECIFIED",
-		1: "KIND_MADE",
-		2: "KIND_CHANGED",
-		3: "KIND_PUBLISHED",
-		4: "KIND_REFUSED",
-		5: "KIND_REMOVED",
-	}
-	WatchResponse_Kind_value = map[string]int32{
-		"KIND_UNSPECIFIED": 0,
-		"KIND_MADE":        1,
-		"KIND_CHANGED":     2,
-		"KIND_PUBLISHED":   3,
-		"KIND_REFUSED":     4,
-		"KIND_REMOVED":     5,
-	}
-)
-
-func (x WatchResponse_Kind) Enum() *WatchResponse_Kind {
-	p := new(WatchResponse_Kind)
-	*p = x
-	return p
-}
-
-func (x WatchResponse_Kind) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (WatchResponse_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_gitd_v1_gitd_proto_enumTypes[3].Descriptor()
-}
-
-func (WatchResponse_Kind) Type() protoreflect.EnumType {
-	return &file_gitd_v1_gitd_proto_enumTypes[3]
-}
-
-func (x WatchResponse_Kind) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use WatchResponse_Kind.Descriptor instead.
-func (WatchResponse_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{51, 0}
-}
-
 type ProbeResponse_Access int32
 
 const (
@@ -338,11 +220,11 @@ func (x ProbeResponse_Access) String() string {
 }
 
 func (ProbeResponse_Access) Descriptor() protoreflect.EnumDescriptor {
-	return file_gitd_v1_gitd_proto_enumTypes[4].Descriptor()
+	return file_gitd_v1_gitd_proto_enumTypes[2].Descriptor()
 }
 
 func (ProbeResponse_Access) Type() protoreflect.EnumType {
-	return &file_gitd_v1_gitd_proto_enumTypes[4]
+	return &file_gitd_v1_gitd_proto_enumTypes[2]
 }
 
 func (x ProbeResponse_Access) Number() protoreflect.EnumNumber {
@@ -351,184 +233,7 @@ func (x ProbeResponse_Access) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ProbeResponse_Access.Descriptor instead.
 func (ProbeResponse_Access) EnumDescriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{53, 0}
-}
-
-type ConfigurationChange_Action int32
-
-const (
-	ConfigurationChange_ACTION_UNSPECIFIED        ConfigurationChange_Action = 0
-	ConfigurationChange_ACTION_CONNECTION_ADDED   ConfigurationChange_Action = 1
-	ConfigurationChange_ACTION_CONNECTION_REMOVED ConfigurationChange_Action = 2
-	ConfigurationChange_ACTION_SETTINGS_SET       ConfigurationChange_Action = 3
-	ConfigurationChange_ACTION_SETTINGS_REMOVED   ConfigurationChange_Action = 4
-	ConfigurationChange_ACTION_PRESET_SET         ConfigurationChange_Action = 5
-	ConfigurationChange_ACTION_PRESET_REMOVED     ConfigurationChange_Action = 6
-	ConfigurationChange_ACTION_TOKEN_ISSUED       ConfigurationChange_Action = 7
-	ConfigurationChange_ACTION_TOKEN_REVOKED      ConfigurationChange_Action = 8
-)
-
-// Enum value maps for ConfigurationChange_Action.
-var (
-	ConfigurationChange_Action_name = map[int32]string{
-		0: "ACTION_UNSPECIFIED",
-		1: "ACTION_CONNECTION_ADDED",
-		2: "ACTION_CONNECTION_REMOVED",
-		3: "ACTION_SETTINGS_SET",
-		4: "ACTION_SETTINGS_REMOVED",
-		5: "ACTION_PRESET_SET",
-		6: "ACTION_PRESET_REMOVED",
-		7: "ACTION_TOKEN_ISSUED",
-		8: "ACTION_TOKEN_REVOKED",
-	}
-	ConfigurationChange_Action_value = map[string]int32{
-		"ACTION_UNSPECIFIED":        0,
-		"ACTION_CONNECTION_ADDED":   1,
-		"ACTION_CONNECTION_REMOVED": 2,
-		"ACTION_SETTINGS_SET":       3,
-		"ACTION_SETTINGS_REMOVED":   4,
-		"ACTION_PRESET_SET":         5,
-		"ACTION_PRESET_REMOVED":     6,
-		"ACTION_TOKEN_ISSUED":       7,
-		"ACTION_TOKEN_REVOKED":      8,
-	}
-)
-
-func (x ConfigurationChange_Action) Enum() *ConfigurationChange_Action {
-	p := new(ConfigurationChange_Action)
-	*p = x
-	return p
-}
-
-func (x ConfigurationChange_Action) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (ConfigurationChange_Action) Descriptor() protoreflect.EnumDescriptor {
-	return file_gitd_v1_gitd_proto_enumTypes[5].Descriptor()
-}
-
-func (ConfigurationChange_Action) Type() protoreflect.EnumType {
-	return &file_gitd_v1_gitd_proto_enumTypes[5]
-}
-
-func (x ConfigurationChange_Action) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use ConfigurationChange_Action.Descriptor instead.
-func (ConfigurationChange_Action) EnumDescriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{61, 0}
-}
-
-type Connection_Kind int32
-
-const (
-	Connection_KIND_UNSPECIFIED Connection_Kind = 0
-	Connection_KIND_TOKEN       Connection_Kind = 1
-	Connection_KIND_SSH_KEY     Connection_Kind = 2
-	// A GitHub App: its installation tokens open one repository each, for an hour.
-	Connection_KIND_GITHUB_APP Connection_Kind = 3
-	// A person signed in through gitd's public App: their tokens, renewed by gitd.
-	Connection_KIND_GITHUB_LOGIN Connection_Kind = 4
-)
-
-// Enum value maps for Connection_Kind.
-var (
-	Connection_Kind_name = map[int32]string{
-		0: "KIND_UNSPECIFIED",
-		1: "KIND_TOKEN",
-		2: "KIND_SSH_KEY",
-		3: "KIND_GITHUB_APP",
-		4: "KIND_GITHUB_LOGIN",
-	}
-	Connection_Kind_value = map[string]int32{
-		"KIND_UNSPECIFIED":  0,
-		"KIND_TOKEN":        1,
-		"KIND_SSH_KEY":      2,
-		"KIND_GITHUB_APP":   3,
-		"KIND_GITHUB_LOGIN": 4,
-	}
-)
-
-func (x Connection_Kind) Enum() *Connection_Kind {
-	p := new(Connection_Kind)
-	*p = x
-	return p
-}
-
-func (x Connection_Kind) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (Connection_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_gitd_v1_gitd_proto_enumTypes[6].Descriptor()
-}
-
-func (Connection_Kind) Type() protoreflect.EnumType {
-	return &file_gitd_v1_gitd_proto_enumTypes[6]
-}
-
-func (x Connection_Kind) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use Connection_Kind.Descriptor instead.
-func (Connection_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{62, 0}
-}
-
-// Where it comes from: gitd's own, the configuration file, or the API.
-type Preset_Origin int32
-
-const (
-	Preset_ORIGIN_UNSPECIFIED Preset_Origin = 0
-	Preset_ORIGIN_BUILT_IN    Preset_Origin = 1
-	Preset_ORIGIN_FILE        Preset_Origin = 2
-	Preset_ORIGIN_API         Preset_Origin = 3
-)
-
-// Enum value maps for Preset_Origin.
-var (
-	Preset_Origin_name = map[int32]string{
-		0: "ORIGIN_UNSPECIFIED",
-		1: "ORIGIN_BUILT_IN",
-		2: "ORIGIN_FILE",
-		3: "ORIGIN_API",
-	}
-	Preset_Origin_value = map[string]int32{
-		"ORIGIN_UNSPECIFIED": 0,
-		"ORIGIN_BUILT_IN":    1,
-		"ORIGIN_FILE":        2,
-		"ORIGIN_API":         3,
-	}
-)
-
-func (x Preset_Origin) Enum() *Preset_Origin {
-	p := new(Preset_Origin)
-	*p = x
-	return p
-}
-
-func (x Preset_Origin) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (Preset_Origin) Descriptor() protoreflect.EnumDescriptor {
-	return file_gitd_v1_gitd_proto_enumTypes[7].Descriptor()
-}
-
-func (Preset_Origin) Type() protoreflect.EnumType {
-	return &file_gitd_v1_gitd_proto_enumTypes[7]
-}
-
-func (x Preset_Origin) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use Preset_Origin.Descriptor instead.
-func (Preset_Origin) EnumDescriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{80, 0}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{33, 0}
 }
 
 type PullRequestSettings_Open int32
@@ -565,11 +270,11 @@ func (x PullRequestSettings_Open) String() string {
 }
 
 func (PullRequestSettings_Open) Descriptor() protoreflect.EnumDescriptor {
-	return file_gitd_v1_gitd_proto_enumTypes[8].Descriptor()
+	return file_gitd_v1_gitd_proto_enumTypes[3].Descriptor()
 }
 
 func (PullRequestSettings_Open) Type() protoreflect.EnumType {
-	return &file_gitd_v1_gitd_proto_enumTypes[8]
+	return &file_gitd_v1_gitd_proto_enumTypes[3]
 }
 
 func (x PullRequestSettings_Open) Number() protoreflect.EnumNumber {
@@ -578,7 +283,7 @@ func (x PullRequestSettings_Open) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PullRequestSettings_Open.Descriptor instead.
 func (PullRequestSettings_Open) EnumDescriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{81, 0}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{39, 0}
 }
 
 // What opens repositories whose address starts with `url_prefix`, on any host:
@@ -1043,18 +748,9 @@ type PrepareRequest struct {
 	// always so.
 	FullHistory bool `protobuf:"varint,6,opt,name=full_history,json=fullHistory,proto3" json:"full_history,omitempty"`
 	// How to make it, when there is a preference: STRATEGY_COPY writes every file even where
-	// an overlay could be mounted. Unspecified is gitd's choice, the fastest this machine
+	// the template could be cloned. Unspecified is gitd's choice, the fastest this machine
 	// allows. A strategy that cannot run here falls back to copy; the result says which ran.
 	Strategy Strategy `protobuf:"varint,7,opt,name=strategy,proto3,enum=gitd.v1.Strategy" json:"strategy,omitempty"`
-	// A warm layer of the repository to stand on, between the template and the workspace's
-	// own layer: its dependencies are there already. The workspace must be at the commit the
-	// layer was sealed at, and be made by overlay.
-	Warm string `protobuf:"bytes,8,opt,name=warm,proto3" json:"warm,omitempty"`
-	// The workspace names its pool by a path inside itself, `.git/gitd-pool`, where whoever
-	// mounts the workspace elsewhere — the CSI driver into a pod — mounts the pool's objects
-	// read-only (WorkspaceResult.pool_objects), so that it works wherever it is mounted. gitd
-	// accepts it only while that is truly the pool's objects directory, mounted there.
-	PoolInside bool `protobuf:"varint,9,opt,name=pool_inside,json=poolInside,proto3" json:"pool_inside,omitempty"`
 	// Start the workspace on a branch of its own, made at the revision, for the work done in
 	// it: a name that is not a branch of the workspace yet. Publish takes it when no branch
 	// is given, and Update with merge brings the branch it was made from, or any other, into
@@ -1143,94 +839,9 @@ func (x *PrepareRequest) GetStrategy() Strategy {
 	return Strategy_STRATEGY_UNSPECIFIED
 }
 
-func (x *PrepareRequest) GetWarm() string {
-	if x != nil {
-		return x.Warm
-	}
-	return ""
-}
-
-func (x *PrepareRequest) GetPoolInside() bool {
-	if x != nil {
-		return x.PoolInside
-	}
-	return false
-}
-
 func (x *PrepareRequest) GetNewBranch() string {
 	if x != nil {
 		return x.NewBranch
-	}
-	return ""
-}
-
-// The directories of an overlay workspace: the template below, read only, and the
-// workspace's own layer above.
-type Layers struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Lower string                 `protobuf:"bytes,1,opt,name=lower,proto3" json:"lower,omitempty"`
-	Upper string                 `protobuf:"bytes,2,opt,name=upper,proto3" json:"upper,omitempty"`
-	Work  string                 `protobuf:"bytes,3,opt,name=work,proto3" json:"work,omitempty"`
-	// The warm layer between the template and the workspace's own, when it stands on one.
-	Warm          string `protobuf:"bytes,4,opt,name=warm,proto3" json:"warm,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Layers) Reset() {
-	*x = Layers{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Layers) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Layers) ProtoMessage() {}
-
-func (x *Layers) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Layers.ProtoReflect.Descriptor instead.
-func (*Layers) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *Layers) GetLower() string {
-	if x != nil {
-		return x.Lower
-	}
-	return ""
-}
-
-func (x *Layers) GetUpper() string {
-	if x != nil {
-		return x.Upper
-	}
-	return ""
-}
-
-func (x *Layers) GetWork() string {
-	if x != nil {
-		return x.Work
-	}
-	return ""
-}
-
-func (x *Layers) GetWarm() string {
-	if x != nil {
-		return x.Warm
 	}
 	return ""
 }
@@ -1248,7 +859,7 @@ type PrepareResponse struct {
 
 func (x *PrepareResponse) Reset() {
 	*x = PrepareResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[8]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1260,7 +871,7 @@ func (x *PrepareResponse) String() string {
 func (*PrepareResponse) ProtoMessage() {}
 
 func (x *PrepareResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[8]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1273,7 +884,7 @@ func (x *PrepareResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrepareResponse.ProtoReflect.Descriptor instead.
 func (*PrepareResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{8}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *PrepareResponse) GetEvent() isPrepareResponse_Event {
@@ -1323,23 +934,19 @@ type WorkspaceResult struct {
 	// The branch the workspace is on, empty when detached.
 	Branch            string              `protobuf:"bytes,2,opt,name=branch,proto3" json:"branch,omitempty"`
 	PendingSubmodules []*PendingSubmodule `protobuf:"bytes,3,rep,name=pending_submodules,json=pendingSubmodules,proto3" json:"pending_submodules,omitempty"`
-	// How the workspace was made, and its layers when by overlay.
+	// How the workspace was made.
 	Strategy Strategy `protobuf:"varint,4,opt,name=strategy,proto3,enum=gitd.v1.Strategy" json:"strategy,omitempty"`
-	Layers   *Layers  `protobuf:"bytes,5,opt,name=layers,proto3" json:"layers,omitempty"`
 	// The patterns the repository's .gitattributes sends to git LFS, e.g. "*.onnx": those files
 	// are pointers in the workspace, as gitd does not download LFS objects. Empty when the
 	// repository uses no LFS.
-	LfsPatterns []string `protobuf:"bytes,6,rep,name=lfs_patterns,json=lfsPatterns,proto3" json:"lfs_patterns,omitempty"`
-	// With pool_inside: the pool's objects directory, to mount read-only at the workspace's
-	// `.git/gitd-pool`.
-	PoolObjects   string `protobuf:"bytes,7,opt,name=pool_objects,json=poolObjects,proto3" json:"pool_objects,omitempty"`
+	LfsPatterns   []string `protobuf:"bytes,6,rep,name=lfs_patterns,json=lfsPatterns,proto3" json:"lfs_patterns,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WorkspaceResult) Reset() {
 	*x = WorkspaceResult{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[9]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1351,7 +958,7 @@ func (x *WorkspaceResult) String() string {
 func (*WorkspaceResult) ProtoMessage() {}
 
 func (x *WorkspaceResult) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[9]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1364,7 +971,7 @@ func (x *WorkspaceResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceResult.ProtoReflect.Descriptor instead.
 func (*WorkspaceResult) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{9}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *WorkspaceResult) GetCommit() string {
@@ -1395,25 +1002,11 @@ func (x *WorkspaceResult) GetStrategy() Strategy {
 	return Strategy_STRATEGY_UNSPECIFIED
 }
 
-func (x *WorkspaceResult) GetLayers() *Layers {
-	if x != nil {
-		return x.Layers
-	}
-	return nil
-}
-
 func (x *WorkspaceResult) GetLfsPatterns() []string {
 	if x != nil {
 		return x.LfsPatterns
 	}
 	return nil
-}
-
-func (x *WorkspaceResult) GetPoolObjects() string {
-	if x != nil {
-		return x.PoolObjects
-	}
-	return ""
 }
 
 type UpdateRequest struct {
@@ -1435,7 +1028,7 @@ type UpdateRequest struct {
 
 func (x *UpdateRequest) Reset() {
 	*x = UpdateRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[10]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1447,7 +1040,7 @@ func (x *UpdateRequest) String() string {
 func (*UpdateRequest) ProtoMessage() {}
 
 func (x *UpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[10]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1460,7 +1053,7 @@ func (x *UpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{10}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UpdateRequest) GetPath() string {
@@ -1511,7 +1104,7 @@ type UpdateResponse struct {
 
 func (x *UpdateResponse) Reset() {
 	*x = UpdateResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[11]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1523,7 +1116,7 @@ func (x *UpdateResponse) String() string {
 func (*UpdateResponse) ProtoMessage() {}
 
 func (x *UpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[11]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1536,7 +1129,7 @@ func (x *UpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateResponse.ProtoReflect.Descriptor instead.
 func (*UpdateResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{11}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UpdateResponse) GetEvent() isUpdateResponse_Event {
@@ -1593,7 +1186,7 @@ type CheckoutRequest struct {
 
 func (x *CheckoutRequest) Reset() {
 	*x = CheckoutRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[12]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1605,7 +1198,7 @@ func (x *CheckoutRequest) String() string {
 func (*CheckoutRequest) ProtoMessage() {}
 
 func (x *CheckoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[12]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1618,7 +1211,7 @@ func (x *CheckoutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckoutRequest.ProtoReflect.Descriptor instead.
 func (*CheckoutRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{12}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CheckoutRequest) GetPath() string {
@@ -1662,7 +1255,7 @@ type CheckoutResponse struct {
 
 func (x *CheckoutResponse) Reset() {
 	*x = CheckoutResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[13]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1674,7 +1267,7 @@ func (x *CheckoutResponse) String() string {
 func (*CheckoutResponse) ProtoMessage() {}
 
 func (x *CheckoutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[13]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1687,7 +1280,7 @@ func (x *CheckoutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckoutResponse.ProtoReflect.Descriptor instead.
 func (*CheckoutResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{13}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CheckoutResponse) GetEvent() isCheckoutResponse_Event {
@@ -1743,7 +1336,7 @@ type SyncSubmodulesRequest struct {
 
 func (x *SyncSubmodulesRequest) Reset() {
 	*x = SyncSubmodulesRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[14]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1755,7 +1348,7 @@ func (x *SyncSubmodulesRequest) String() string {
 func (*SyncSubmodulesRequest) ProtoMessage() {}
 
 func (x *SyncSubmodulesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[14]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1768,7 +1361,7 @@ func (x *SyncSubmodulesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncSubmodulesRequest.ProtoReflect.Descriptor instead.
 func (*SyncSubmodulesRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{14}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SyncSubmodulesRequest) GetPath() string {
@@ -1805,7 +1398,7 @@ type SyncSubmodulesResponse struct {
 
 func (x *SyncSubmodulesResponse) Reset() {
 	*x = SyncSubmodulesResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[15]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1817,7 +1410,7 @@ func (x *SyncSubmodulesResponse) String() string {
 func (*SyncSubmodulesResponse) ProtoMessage() {}
 
 func (x *SyncSubmodulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[15]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1830,7 +1423,7 @@ func (x *SyncSubmodulesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncSubmodulesResponse.ProtoReflect.Descriptor instead.
 func (*SyncSubmodulesResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{15}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SyncSubmodulesResponse) GetEvent() isSyncSubmodulesResponse_Event {
@@ -1884,7 +1477,7 @@ type SyncSubmodulesResult struct {
 
 func (x *SyncSubmodulesResult) Reset() {
 	*x = SyncSubmodulesResult{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[16]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1896,7 +1489,7 @@ func (x *SyncSubmodulesResult) String() string {
 func (*SyncSubmodulesResult) ProtoMessage() {}
 
 func (x *SyncSubmodulesResult) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[16]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1909,7 +1502,7 @@ func (x *SyncSubmodulesResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncSubmodulesResult.ProtoReflect.Descriptor instead.
 func (*SyncSubmodulesResult) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{16}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SyncSubmodulesResult) GetSubmodules() []*SubmoduleState {
@@ -1935,7 +1528,7 @@ type DescribeRequest struct {
 
 func (x *DescribeRequest) Reset() {
 	*x = DescribeRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[17]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1947,7 +1540,7 @@ func (x *DescribeRequest) String() string {
 func (*DescribeRequest) ProtoMessage() {}
 
 func (x *DescribeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[17]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1960,7 +1553,7 @@ func (x *DescribeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DescribeRequest.ProtoReflect.Descriptor instead.
 func (*DescribeRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{17}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DescribeRequest) GetPath() string {
@@ -1979,10 +1572,8 @@ type DescribeResponse struct {
 	// leave it.
 	Modified   bool              `protobuf:"varint,4,opt,name=modified,proto3" json:"modified,omitempty"`
 	Submodules []*SubmoduleState `protobuf:"bytes,5,rep,name=submodules,proto3" json:"submodules,omitempty"`
-	// How the workspace was made, and its layers when by overlay. Workspaces made before
-	// gitd said so read as STRATEGY_COPY.
+	// How the workspace was made. Workspaces made before gitd said so read as STRATEGY_COPY.
 	Strategy Strategy `protobuf:"varint,6,opt,name=strategy,proto3,enum=gitd.v1.Strategy" json:"strategy,omitempty"`
-	Layers   *Layers  `protobuf:"bytes,7,opt,name=layers,proto3" json:"layers,omitempty"`
 	// The patterns its .gitattributes sends to git LFS, whose files are pointers here.
 	LfsPatterns   []string `protobuf:"bytes,8,rep,name=lfs_patterns,json=lfsPatterns,proto3" json:"lfs_patterns,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1991,7 +1582,7 @@ type DescribeResponse struct {
 
 func (x *DescribeResponse) Reset() {
 	*x = DescribeResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[18]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2003,7 +1594,7 @@ func (x *DescribeResponse) String() string {
 func (*DescribeResponse) ProtoMessage() {}
 
 func (x *DescribeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[18]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2016,7 +1607,7 @@ func (x *DescribeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DescribeResponse.ProtoReflect.Descriptor instead.
 func (*DescribeResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{18}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DescribeResponse) GetUrl() string {
@@ -2061,13 +1652,6 @@ func (x *DescribeResponse) GetStrategy() Strategy {
 	return Strategy_STRATEGY_UNSPECIFIED
 }
 
-func (x *DescribeResponse) GetLayers() *Layers {
-	if x != nil {
-		return x.Layers
-	}
-	return nil
-}
-
 func (x *DescribeResponse) GetLfsPatterns() []string {
 	if x != nil {
 		return x.LfsPatterns
@@ -2084,7 +1668,7 @@ type RemoveRequest struct {
 
 func (x *RemoveRequest) Reset() {
 	*x = RemoveRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[19]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2096,7 +1680,7 @@ func (x *RemoveRequest) String() string {
 func (*RemoveRequest) ProtoMessage() {}
 
 func (x *RemoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[19]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2109,7 +1693,7 @@ func (x *RemoveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveRequest.ProtoReflect.Descriptor instead.
 func (*RemoveRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{19}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RemoveRequest) GetPath() string {
@@ -2117,148 +1701,6 @@ func (x *RemoveRequest) GetPath() string {
 		return x.Path
 	}
 	return ""
-}
-
-type ListRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListRequest) Reset() {
-	*x = ListRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[20]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListRequest) ProtoMessage() {}
-
-func (x *ListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[20]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListRequest.ProtoReflect.Descriptor instead.
-func (*ListRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{20}
-}
-
-type ListResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Workspaces    []*ListedWorkspace     `protobuf:"bytes,1,rep,name=workspaces,proto3" json:"workspaces,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListResponse) Reset() {
-	*x = ListResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[21]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListResponse) ProtoMessage() {}
-
-func (x *ListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[21]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListResponse.ProtoReflect.Descriptor instead.
-func (*ListResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{21}
-}
-
-func (x *ListResponse) GetWorkspaces() []*ListedWorkspace {
-	if x != nil {
-		return x.Workspaces
-	}
-	return nil
-}
-
-// A workspace as List answers it.
-type ListedWorkspace struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Path        string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	Description *DescribeResponse      `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	// The branches published from this workspace, as gitd recorded them.
-	Published     []string `protobuf:"bytes,3,rep,name=published,proto3" json:"published,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListedWorkspace) Reset() {
-	*x = ListedWorkspace{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[22]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListedWorkspace) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListedWorkspace) ProtoMessage() {}
-
-func (x *ListedWorkspace) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[22]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListedWorkspace.ProtoReflect.Descriptor instead.
-func (*ListedWorkspace) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{22}
-}
-
-func (x *ListedWorkspace) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *ListedWorkspace) GetDescription() *DescribeResponse {
-	if x != nil {
-		return x.Description
-	}
-	return nil
-}
-
-func (x *ListedWorkspace) GetPublished() []string {
-	if x != nil {
-		return x.Published
-	}
-	return nil
 }
 
 type RemoveResponse struct {
@@ -2269,7 +1711,7 @@ type RemoveResponse struct {
 
 func (x *RemoveResponse) Reset() {
 	*x = RemoveResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[23]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2281,7 +1723,7 @@ func (x *RemoveResponse) String() string {
 func (*RemoveResponse) ProtoMessage() {}
 
 func (x *RemoveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[23]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2294,291 +1736,7 @@ func (x *RemoveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveResponse.ProtoReflect.Descriptor instead.
 func (*RemoveResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{23}
-}
-
-type SealRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// An overlay workspace, not itself standing on a warm layer.
-	Path string `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	// What to call the layer: lowercase letters, digits, dots, dashes and underscores, 64 at
-	// most. Sealing a name again replaces the layer, once no workspace stands on it.
-	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SealRequest) Reset() {
-	*x = SealRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[24]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SealRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SealRequest) ProtoMessage() {}
-
-func (x *SealRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[24]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SealRequest.ProtoReflect.Descriptor instead.
-func (*SealRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{24}
-}
-
-func (x *SealRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *SealRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-type SealResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Warm          *WarmLayer             `protobuf:"bytes,1,opt,name=warm,proto3" json:"warm,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SealResponse) Reset() {
-	*x = SealResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[25]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SealResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SealResponse) ProtoMessage() {}
-
-func (x *SealResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[25]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SealResponse.ProtoReflect.Descriptor instead.
-func (*SealResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{25}
-}
-
-func (x *SealResponse) GetWarm() *WarmLayer {
-	if x != nil {
-		return x.Warm
-	}
-	return nil
-}
-
-// A layer sealed from a workspace, that later workspaces stand on.
-type WarmLayer struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Url   string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
-	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// The commit it was sealed at: workspaces stand on it at that commit only.
-	Commit string `protobuf:"bytes,3,opt,name=commit,proto3" json:"commit,omitempty"`
-	// When it was sealed, in seconds since the epoch, and from which workspace.
-	SealedAt   int64  `protobuf:"varint,4,opt,name=sealed_at,json=sealedAt,proto3" json:"sealed_at,omitempty"`
-	SealedFrom string `protobuf:"bytes,5,opt,name=sealed_from,json=sealedFrom,proto3" json:"sealed_from,omitempty"`
-	// How many files it changes that git does not ignore, e.g. a lock file rewritten.
-	ChangedFiles int32 `protobuf:"varint,6,opt,name=changed_files,json=changedFiles,proto3" json:"changed_files,omitempty"`
-	// How many workspaces stand on it now.
-	Users         int32 `protobuf:"varint,7,opt,name=users,proto3" json:"users,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WarmLayer) Reset() {
-	*x = WarmLayer{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[26]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WarmLayer) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WarmLayer) ProtoMessage() {}
-
-func (x *WarmLayer) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[26]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WarmLayer.ProtoReflect.Descriptor instead.
-func (*WarmLayer) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{26}
-}
-
-func (x *WarmLayer) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *WarmLayer) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *WarmLayer) GetCommit() string {
-	if x != nil {
-		return x.Commit
-	}
-	return ""
-}
-
-func (x *WarmLayer) GetSealedAt() int64 {
-	if x != nil {
-		return x.SealedAt
-	}
-	return 0
-}
-
-func (x *WarmLayer) GetSealedFrom() string {
-	if x != nil {
-		return x.SealedFrom
-	}
-	return ""
-}
-
-func (x *WarmLayer) GetChangedFiles() int32 {
-	if x != nil {
-		return x.ChangedFiles
-	}
-	return 0
-}
-
-func (x *WarmLayer) GetUsers() int32 {
-	if x != nil {
-		return x.Users
-	}
-	return 0
-}
-
-type ListWarmRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListWarmRequest) Reset() {
-	*x = ListWarmRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[27]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListWarmRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListWarmRequest) ProtoMessage() {}
-
-func (x *ListWarmRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[27]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListWarmRequest.ProtoReflect.Descriptor instead.
-func (*ListWarmRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{27}
-}
-
-func (x *ListWarmRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-type ListWarmResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Warm          []*WarmLayer           `protobuf:"bytes,1,rep,name=warm,proto3" json:"warm,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListWarmResponse) Reset() {
-	*x = ListWarmResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[28]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListWarmResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListWarmResponse) ProtoMessage() {}
-
-func (x *ListWarmResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[28]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListWarmResponse.ProtoReflect.Descriptor instead.
-func (*ListWarmResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{28}
-}
-
-func (x *ListWarmResponse) GetWarm() []*WarmLayer {
-	if x != nil {
-		return x.Warm
-	}
-	return nil
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{19}
 }
 
 type AdoptRequest struct {
@@ -2590,7 +1748,7 @@ type AdoptRequest struct {
 
 func (x *AdoptRequest) Reset() {
 	*x = AdoptRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[29]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2602,7 +1760,7 @@ func (x *AdoptRequest) String() string {
 func (*AdoptRequest) ProtoMessage() {}
 
 func (x *AdoptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[29]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2615,7 +1773,7 @@ func (x *AdoptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdoptRequest.ProtoReflect.Descriptor instead.
 func (*AdoptRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{29}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AdoptRequest) GetPath() string {
@@ -2638,7 +1796,7 @@ type AdoptResponse struct {
 
 func (x *AdoptResponse) Reset() {
 	*x = AdoptResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[30]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2650,7 +1808,7 @@ func (x *AdoptResponse) String() string {
 func (*AdoptResponse) ProtoMessage() {}
 
 func (x *AdoptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[30]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2663,7 +1821,7 @@ func (x *AdoptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdoptResponse.ProtoReflect.Descriptor instead.
 func (*AdoptResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{30}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AdoptResponse) GetEvent() isAdoptResponse_Event {
@@ -2717,7 +1875,7 @@ type AdoptResult struct {
 
 func (x *AdoptResult) Reset() {
 	*x = AdoptResult{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[31]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2729,7 +1887,7 @@ func (x *AdoptResult) String() string {
 func (*AdoptResult) ProtoMessage() {}
 
 func (x *AdoptResult) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[31]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2742,7 +1900,7 @@ func (x *AdoptResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdoptResult.ProtoReflect.Descriptor instead.
 func (*AdoptResult) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{31}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AdoptResult) GetBytesReleased() int64 {
@@ -2768,10 +1926,6 @@ type PublishRequest struct {
 	PullRequest *PullRequestOptions `protobuf:"bytes,5,opt,name=pull_request,json=pullRequest,proto3" json:"pull_request,omitempty"`
 	// Where the work came from, written in the pull request and the audit log as told.
 	Provenance *Provenance `protobuf:"bytes,6,opt,name=provenance,proto3" json:"provenance,omitempty"`
-	// Publish what a sandbox pushed through the endpoint instead of a workspace: the ID of
-	// its sandbox repository, with path left empty. branch names the branch it pushed there,
-	// published under the same name.
-	Sandbox string `protobuf:"bytes,7,opt,name=sandbox,proto3" json:"sandbox,omitempty"`
 	// The branch may already be on the host from an earlier publish of the same work: it is
 	// moved forward, only ever as a fast-forward, and a pull request already open from it is
 	// updated rather than another opened. When the work brings nothing beyond what gitd
@@ -2786,7 +1940,7 @@ type PublishRequest struct {
 
 func (x *PublishRequest) Reset() {
 	*x = PublishRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[32]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2798,7 +1952,7 @@ func (x *PublishRequest) String() string {
 func (*PublishRequest) ProtoMessage() {}
 
 func (x *PublishRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[32]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2811,7 +1965,7 @@ func (x *PublishRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishRequest.ProtoReflect.Descriptor instead.
 func (*PublishRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{32}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *PublishRequest) GetPath() string {
@@ -2856,13 +2010,6 @@ func (x *PublishRequest) GetProvenance() *Provenance {
 	return nil
 }
 
-func (x *PublishRequest) GetSandbox() string {
-	if x != nil {
-		return x.Sandbox
-	}
-	return ""
-}
-
 func (x *PublishRequest) GetUpdate() bool {
 	if x != nil {
 		return x.Update
@@ -2889,7 +2036,7 @@ type Provenance struct {
 
 func (x *Provenance) Reset() {
 	*x = Provenance{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[33]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2901,7 +2048,7 @@ func (x *Provenance) String() string {
 func (*Provenance) ProtoMessage() {}
 
 func (x *Provenance) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[33]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2914,7 +2061,7 @@ func (x *Provenance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Provenance.ProtoReflect.Descriptor instead.
 func (*Provenance) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{33}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Provenance) GetAgent() string {
@@ -2968,7 +2115,7 @@ type PullRequestOptions struct {
 
 func (x *PullRequestOptions) Reset() {
 	*x = PullRequestOptions{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[34]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2980,7 +2127,7 @@ func (x *PullRequestOptions) String() string {
 func (*PullRequestOptions) ProtoMessage() {}
 
 func (x *PullRequestOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[34]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2993,7 +2140,7 @@ func (x *PullRequestOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullRequestOptions.ProtoReflect.Descriptor instead.
 func (*PullRequestOptions) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{34}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *PullRequestOptions) GetOpen() bool {
@@ -3051,7 +2198,7 @@ type OpenedPullRequest struct {
 
 func (x *OpenedPullRequest) Reset() {
 	*x = OpenedPullRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[35]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3063,7 +2210,7 @@ func (x *OpenedPullRequest) String() string {
 func (*OpenedPullRequest) ProtoMessage() {}
 
 func (x *OpenedPullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[35]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3076,7 +2223,7 @@ func (x *OpenedPullRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenedPullRequest.ProtoReflect.Descriptor instead.
 func (*OpenedPullRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{35}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *OpenedPullRequest) GetUrl() string {
@@ -3116,7 +2263,7 @@ type SubmodulePullRequest struct {
 
 func (x *SubmodulePullRequest) Reset() {
 	*x = SubmodulePullRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[36]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3128,7 +2275,7 @@ func (x *SubmodulePullRequest) String() string {
 func (*SubmodulePullRequest) ProtoMessage() {}
 
 func (x *SubmodulePullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[36]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3141,7 +2288,7 @@ func (x *SubmodulePullRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmodulePullRequest.ProtoReflect.Descriptor instead.
 func (*SubmodulePullRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{36}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SubmodulePullRequest) GetPath() string {
@@ -3186,7 +2333,7 @@ type PublishedRepository struct {
 
 func (x *PublishedRepository) Reset() {
 	*x = PublishedRepository{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[37]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3198,7 +2345,7 @@ func (x *PublishedRepository) String() string {
 func (*PublishedRepository) ProtoMessage() {}
 
 func (x *PublishedRepository) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[37]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3211,7 +2358,7 @@ func (x *PublishedRepository) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishedRepository.ProtoReflect.Descriptor instead.
 func (*PublishedRepository) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{37}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *PublishedRepository) GetUrl() string {
@@ -3260,7 +2407,7 @@ type PublishResponse struct {
 
 func (x *PublishResponse) Reset() {
 	*x = PublishResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[38]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3272,7 +2419,7 @@ func (x *PublishResponse) String() string {
 func (*PublishResponse) ProtoMessage() {}
 
 func (x *PublishResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[38]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3285,7 +2432,7 @@ func (x *PublishResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishResponse.ProtoReflect.Descriptor instead.
 func (*PublishResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{38}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *PublishResponse) GetBranch() string {
@@ -3330,201 +2477,6 @@ func (x *PublishResponse) GetSubmodulePullRequests() []*SubmodulePullRequest {
 	return nil
 }
 
-type ChangesRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Path  string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	// Files the base commit's .gitignore ignores, such as node_modules, are left out unless
-	// asked for.
-	IncludeIgnored bool `protobuf:"varint,2,opt,name=include_ignored,json=includeIgnored,proto3" json:"include_ignored,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *ChangesRequest) Reset() {
-	*x = ChangesRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[39]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ChangesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ChangesRequest) ProtoMessage() {}
-
-func (x *ChangesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[39]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ChangesRequest.ProtoReflect.Descriptor instead.
-func (*ChangesRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{39}
-}
-
-func (x *ChangesRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *ChangesRequest) GetIncludeIgnored() bool {
-	if x != nil {
-		return x.IncludeIgnored
-	}
-	return false
-}
-
-type ChangedFile struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Relative to the workspace, with `/`.
-	Path         string           `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	Kind         ChangedFile_Kind `protobuf:"varint,2,opt,name=kind,proto3,enum=gitd.v1.ChangedFile_Kind" json:"kind,omitempty"`
-	AddedLines   int32            `protobuf:"varint,3,opt,name=added_lines,json=addedLines,proto3" json:"added_lines,omitempty"`
-	RemovedLines int32            `protobuf:"varint,4,opt,name=removed_lines,json=removedLines,proto3" json:"removed_lines,omitempty"`
-	// A binary file, whose lines are not counted.
-	Binary        bool `protobuf:"varint,5,opt,name=binary,proto3" json:"binary,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ChangedFile) Reset() {
-	*x = ChangedFile{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[40]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ChangedFile) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ChangedFile) ProtoMessage() {}
-
-func (x *ChangedFile) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[40]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ChangedFile.ProtoReflect.Descriptor instead.
-func (*ChangedFile) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{40}
-}
-
-func (x *ChangedFile) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *ChangedFile) GetKind() ChangedFile_Kind {
-	if x != nil {
-		return x.Kind
-	}
-	return ChangedFile_KIND_UNSPECIFIED
-}
-
-func (x *ChangedFile) GetAddedLines() int32 {
-	if x != nil {
-		return x.AddedLines
-	}
-	return 0
-}
-
-func (x *ChangedFile) GetRemovedLines() int32 {
-	if x != nil {
-		return x.RemovedLines
-	}
-	return 0
-}
-
-func (x *ChangedFile) GetBinary() bool {
-	if x != nil {
-		return x.Binary
-	}
-	return false
-}
-
-type ChangesResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The commit gitd last put the workspace on, which the changes are read against.
-	Base  string         `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Files []*ChangedFile `protobuf:"bytes,2,rep,name=files,proto3" json:"files,omitempty"`
-	// Read from the agent's own layer, with no git run in the workspace; otherwise read by
-	// git in the workspace, which its sandbox should not be writing meanwhile.
-	FromLayer     bool `protobuf:"varint,3,opt,name=from_layer,json=fromLayer,proto3" json:"from_layer,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ChangesResponse) Reset() {
-	*x = ChangesResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[41]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ChangesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ChangesResponse) ProtoMessage() {}
-
-func (x *ChangesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[41]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ChangesResponse.ProtoReflect.Descriptor instead.
-func (*ChangesResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{41}
-}
-
-func (x *ChangesResponse) GetBase() string {
-	if x != nil {
-		return x.Base
-	}
-	return ""
-}
-
-func (x *ChangesResponse) GetFiles() []*ChangedFile {
-	if x != nil {
-		return x.Files
-	}
-	return nil
-}
-
-func (x *ChangesResponse) GetFromLayer() bool {
-	if x != nil {
-		return x.FromLayer
-	}
-	return false
-}
-
 type DiffRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Path  string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
@@ -3539,7 +2491,7 @@ type DiffRequest struct {
 
 func (x *DiffRequest) Reset() {
 	*x = DiffRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[42]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3551,7 +2503,7 @@ func (x *DiffRequest) String() string {
 func (*DiffRequest) ProtoMessage() {}
 
 func (x *DiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[42]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3564,7 +2516,7 @@ func (x *DiffRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiffRequest.ProtoReflect.Descriptor instead.
 func (*DiffRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{42}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *DiffRequest) GetPath() string {
@@ -3608,7 +2560,7 @@ type DiffResponse struct {
 
 func (x *DiffResponse) Reset() {
 	*x = DiffResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[43]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3620,7 +2572,7 @@ func (x *DiffResponse) String() string {
 func (*DiffResponse) ProtoMessage() {}
 
 func (x *DiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[43]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3633,7 +2585,7 @@ func (x *DiffResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiffResponse.ProtoReflect.Descriptor instead.
 func (*DiffResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{43}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *DiffResponse) GetBase() string {
@@ -3657,522 +2609,6 @@ func (x *DiffResponse) GetTruncated() bool {
 	return false
 }
 
-// One work to compare: a workspace, by its path, or a branch gitd published — or any
-// branch its pool holds — by its name.
-type Side struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Types that are valid to be assigned to Of:
-	//
-	//	*Side_Workspace
-	//	*Side_Branch
-	Of            isSide_Of `protobuf_oneof:"of"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Side) Reset() {
-	*x = Side{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[44]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Side) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Side) ProtoMessage() {}
-
-func (x *Side) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[44]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Side.ProtoReflect.Descriptor instead.
-func (*Side) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{44}
-}
-
-func (x *Side) GetOf() isSide_Of {
-	if x != nil {
-		return x.Of
-	}
-	return nil
-}
-
-func (x *Side) GetWorkspace() string {
-	if x != nil {
-		if x, ok := x.Of.(*Side_Workspace); ok {
-			return x.Workspace
-		}
-	}
-	return ""
-}
-
-func (x *Side) GetBranch() string {
-	if x != nil {
-		if x, ok := x.Of.(*Side_Branch); ok {
-			return x.Branch
-		}
-	}
-	return ""
-}
-
-type isSide_Of interface {
-	isSide_Of()
-}
-
-type Side_Workspace struct {
-	Workspace string `protobuf:"bytes,1,opt,name=workspace,proto3,oneof"`
-}
-
-type Side_Branch struct {
-	Branch string `protobuf:"bytes,2,opt,name=branch,proto3,oneof"`
-}
-
-func (*Side_Workspace) isSide_Of() {}
-
-func (*Side_Branch) isSide_Of() {}
-
-type CompareRequest struct {
-	state  protoimpl.MessageState `protogen:"open.v1"`
-	First  *Side                  `protobuf:"bytes,1,opt,name=first,proto3" json:"first,omitempty"`
-	Second *Side                  `protobuf:"bytes,2,opt,name=second,proto3" json:"second,omitempty"`
-	// The repository, when both sides are branches; a workspace says its own, and every side
-	// must be of the same repository.
-	Url            string `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
-	IncludeIgnored bool   `protobuf:"varint,4,opt,name=include_ignored,json=includeIgnored,proto3" json:"include_ignored,omitempty"`
-	// The unified diff too, from first to second, cut short at max_bytes (512 KiB unless
-	// said, never more than 8 MiB).
-	WithDiff      bool  `protobuf:"varint,5,opt,name=with_diff,json=withDiff,proto3" json:"with_diff,omitempty"`
-	MaxBytes      int64 `protobuf:"varint,6,opt,name=max_bytes,json=maxBytes,proto3" json:"max_bytes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CompareRequest) Reset() {
-	*x = CompareRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[45]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CompareRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CompareRequest) ProtoMessage() {}
-
-func (x *CompareRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[45]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CompareRequest.ProtoReflect.Descriptor instead.
-func (*CompareRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{45}
-}
-
-func (x *CompareRequest) GetFirst() *Side {
-	if x != nil {
-		return x.First
-	}
-	return nil
-}
-
-func (x *CompareRequest) GetSecond() *Side {
-	if x != nil {
-		return x.Second
-	}
-	return nil
-}
-
-func (x *CompareRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *CompareRequest) GetIncludeIgnored() bool {
-	if x != nil {
-		return x.IncludeIgnored
-	}
-	return false
-}
-
-func (x *CompareRequest) GetWithDiff() bool {
-	if x != nil {
-		return x.WithDiff
-	}
-	return false
-}
-
-func (x *CompareRequest) GetMaxBytes() int64 {
-	if x != nil {
-		return x.MaxBytes
-	}
-	return 0
-}
-
-type CompareResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// From first to second: added is in second only, deleted in first only.
-	Files         []*ChangedFile `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
-	Diff          string         `protobuf:"bytes,2,opt,name=diff,proto3" json:"diff,omitempty"`
-	Truncated     bool           `protobuf:"varint,3,opt,name=truncated,proto3" json:"truncated,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CompareResponse) Reset() {
-	*x = CompareResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[46]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CompareResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CompareResponse) ProtoMessage() {}
-
-func (x *CompareResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[46]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CompareResponse.ProtoReflect.Descriptor instead.
-func (*CompareResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{46}
-}
-
-func (x *CompareResponse) GetFiles() []*ChangedFile {
-	if x != nil {
-		return x.Files
-	}
-	return nil
-}
-
-func (x *CompareResponse) GetDiff() string {
-	if x != nil {
-		return x.Diff
-	}
-	return ""
-}
-
-func (x *CompareResponse) GetTruncated() bool {
-	if x != nil {
-		return x.Truncated
-	}
-	return false
-}
-
-type ConflictsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// At least two; a workspace stands for what it committed, which gitd brings into the pool
-	// as publishing does, so its sandbox should not be writing meanwhile.
-	Sides         []*Side `protobuf:"bytes,1,rep,name=sides,proto3" json:"sides,omitempty"`
-	Url           string  `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ConflictsRequest) Reset() {
-	*x = ConflictsRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[47]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ConflictsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ConflictsRequest) ProtoMessage() {}
-
-func (x *ConflictsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[47]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ConflictsRequest.ProtoReflect.Descriptor instead.
-func (*ConflictsRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{47}
-}
-
-func (x *ConflictsRequest) GetSides() []*Side {
-	if x != nil {
-		return x.Sides
-	}
-	return nil
-}
-
-func (x *ConflictsRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-// Two works that do not merge cleanly, and the files they conflict on.
-type Conflict struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	First         *Side                  `protobuf:"bytes,1,opt,name=first,proto3" json:"first,omitempty"`
-	Second        *Side                  `protobuf:"bytes,2,opt,name=second,proto3" json:"second,omitempty"`
-	Paths         []string               `protobuf:"bytes,3,rep,name=paths,proto3" json:"paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Conflict) Reset() {
-	*x = Conflict{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[48]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Conflict) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Conflict) ProtoMessage() {}
-
-func (x *Conflict) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[48]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Conflict.ProtoReflect.Descriptor instead.
-func (*Conflict) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{48}
-}
-
-func (x *Conflict) GetFirst() *Side {
-	if x != nil {
-		return x.First
-	}
-	return nil
-}
-
-func (x *Conflict) GetSecond() *Side {
-	if x != nil {
-		return x.Second
-	}
-	return nil
-}
-
-func (x *Conflict) GetPaths() []string {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
-type ConflictsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Every pair that does not merge cleanly; none when all do.
-	Conflicts     []*Conflict `protobuf:"bytes,1,rep,name=conflicts,proto3" json:"conflicts,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ConflictsResponse) Reset() {
-	*x = ConflictsResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[49]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ConflictsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ConflictsResponse) ProtoMessage() {}
-
-func (x *ConflictsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[49]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ConflictsResponse.ProtoReflect.Descriptor instead.
-func (*ConflictsResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{49}
-}
-
-func (x *ConflictsResponse) GetConflicts() []*Conflict {
-	if x != nil {
-		return x.Conflicts
-	}
-	return nil
-}
-
-type WatchRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Only these workspaces; every workspace when empty.
-	Paths         []string `protobuf:"bytes,1,rep,name=paths,proto3" json:"paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WatchRequest) Reset() {
-	*x = WatchRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[50]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WatchRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WatchRequest) ProtoMessage() {}
-
-func (x *WatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[50]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WatchRequest.ProtoReflect.Descriptor instead.
-func (*WatchRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{50}
-}
-
-func (x *WatchRequest) GetPaths() []string {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
-type WatchResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Kind  WatchResponse_Kind     `protobuf:"varint,1,opt,name=kind,proto3,enum=gitd.v1.WatchResponse_Kind" json:"kind,omitempty"`
-	Path  string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
-	Time  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=time,proto3" json:"time,omitempty"`
-	// The branch, for a publish done or refused.
-	Branch string `protobuf:"bytes,4,opt,name=branch,proto3" json:"branch,omitempty"`
-	// The pull request opened, or why a publish was refused.
-	Detail        string `protobuf:"bytes,5,opt,name=detail,proto3" json:"detail,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WatchResponse) Reset() {
-	*x = WatchResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[51]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WatchResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WatchResponse) ProtoMessage() {}
-
-func (x *WatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[51]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WatchResponse.ProtoReflect.Descriptor instead.
-func (*WatchResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{51}
-}
-
-func (x *WatchResponse) GetKind() WatchResponse_Kind {
-	if x != nil {
-		return x.Kind
-	}
-	return WatchResponse_KIND_UNSPECIFIED
-}
-
-func (x *WatchResponse) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *WatchResponse) GetTime() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Time
-	}
-	return nil
-}
-
-func (x *WatchResponse) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *WatchResponse) GetDetail() string {
-	if x != nil {
-		return x.Detail
-	}
-	return ""
-}
-
 type ProbeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
@@ -4183,7 +2619,7 @@ type ProbeRequest struct {
 
 func (x *ProbeRequest) Reset() {
 	*x = ProbeRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[52]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4195,7 +2631,7 @@ func (x *ProbeRequest) String() string {
 func (*ProbeRequest) ProtoMessage() {}
 
 func (x *ProbeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[52]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4208,7 +2644,7 @@ func (x *ProbeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProbeRequest.ProtoReflect.Descriptor instead.
 func (*ProbeRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{52}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ProbeRequest) GetUrl() string {
@@ -4240,7 +2676,7 @@ type ProbeResponse struct {
 
 func (x *ProbeResponse) Reset() {
 	*x = ProbeResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[53]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4252,7 +2688,7 @@ func (x *ProbeResponse) String() string {
 func (*ProbeResponse) ProtoMessage() {}
 
 func (x *ProbeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[53]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4265,7 +2701,7 @@ func (x *ProbeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProbeResponse.ProtoReflect.Descriptor instead.
 func (*ProbeResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{53}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ProbeResponse) GetAccess() ProbeResponse_Access {
@@ -4313,7 +2749,7 @@ type RetireRequest struct {
 
 func (x *RetireRequest) Reset() {
 	*x = RetireRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[54]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4325,7 +2761,7 @@ func (x *RetireRequest) String() string {
 func (*RetireRequest) ProtoMessage() {}
 
 func (x *RetireRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[54]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4338,7 +2774,7 @@ func (x *RetireRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetireRequest.ProtoReflect.Descriptor instead.
 func (*RetireRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{54}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RetireRequest) GetUnusedForSeconds() int64 {
@@ -4358,7 +2794,7 @@ type RetireResponse struct {
 
 func (x *RetireResponse) Reset() {
 	*x = RetireResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[55]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4370,7 +2806,7 @@ func (x *RetireResponse) String() string {
 func (*RetireResponse) ProtoMessage() {}
 
 func (x *RetireResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[55]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4383,7 +2819,7 @@ func (x *RetireResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetireResponse.ProtoReflect.Descriptor instead.
 func (*RetireResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{55}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RetireResponse) GetRetired() int32 {
@@ -4408,7 +2844,7 @@ type InfoRequest struct {
 
 func (x *InfoRequest) Reset() {
 	*x = InfoRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[56]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4420,7 +2856,7 @@ func (x *InfoRequest) String() string {
 func (*InfoRequest) ProtoMessage() {}
 
 func (x *InfoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[56]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4433,7 +2869,7 @@ func (x *InfoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InfoRequest.ProtoReflect.Descriptor instead.
 func (*InfoRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{56}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{36}
 }
 
 type InfoResponse struct {
@@ -4456,7 +2892,7 @@ type InfoResponse struct {
 
 func (x *InfoResponse) Reset() {
 	*x = InfoResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[57]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4468,7 +2904,7 @@ func (x *InfoResponse) String() string {
 func (*InfoResponse) ProtoMessage() {}
 
 func (x *InfoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[57]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4481,7 +2917,7 @@ func (x *InfoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InfoResponse.ProtoReflect.Descriptor instead.
 func (*InfoResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{57}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *InfoResponse) GetVersion() string {
@@ -4540,1288 +2976,6 @@ func (x *InfoResponse) GetTemplatesBytes() int64 {
 	return 0
 }
 
-type AuditRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Only the entries from this time on; all of them when unset.
-	Since *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=since,proto3" json:"since,omitempty"`
-	// Only the entries of this repository, as its URL is written in them.
-	Url string `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
-	// At most this many, newest first: 100 when unset, never more than 1000.
-	Limit         int32 `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AuditRequest) Reset() {
-	*x = AuditRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[58]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AuditRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AuditRequest) ProtoMessage() {}
-
-func (x *AuditRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[58]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AuditRequest.ProtoReflect.Descriptor instead.
-func (*AuditRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{58}
-}
-
-func (x *AuditRequest) GetSince() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Since
-	}
-	return nil
-}
-
-func (x *AuditRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *AuditRequest) GetLimit() int32 {
-	if x != nil {
-		return x.Limit
-	}
-	return 0
-}
-
-type AuditResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Entries       []*AuditEntry          `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AuditResponse) Reset() {
-	*x = AuditResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[59]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AuditResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AuditResponse) ProtoMessage() {}
-
-func (x *AuditResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[59]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AuditResponse.ProtoReflect.Descriptor instead.
-func (*AuditResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{59}
-}
-
-func (x *AuditResponse) GetEntries() []*AuditEntry {
-	if x != nil {
-		return x.Entries
-	}
-	return nil
-}
-
-// One publish, done or refused, or one change to connections or publishing settings, as
-// the audit log keeps it: one per line of the log file, in this message's JSON form.
-type AuditEntry struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Time  *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=time,proto3" json:"time,omitempty"`
-	// The workspace's path, as the caller gave it.
-	Workspace string `protobuf:"bytes,2,opt,name=workspace,proto3" json:"workspace,omitempty"`
-	// The workspace's repository; empty when the workspace could not be opened.
-	Url    string `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
-	Branch string `protobuf:"bytes,4,opt,name=branch,proto3" json:"branch,omitempty"`
-	// What was pushed: the workspace's repository, then each submodule. Unset when refused.
-	Repository *PublishedRepository   `protobuf:"bytes,5,opt,name=repository,proto3" json:"repository,omitempty"`
-	Submodules []*PublishedRepository `protobuf:"bytes,6,rep,name=submodules,proto3" json:"submodules,omitempty"`
-	// Why it was refused. Unset when it was published.
-	Refusal *GitFailure `protobuf:"bytes,7,opt,name=refusal,proto3" json:"refusal,omitempty"`
-	// Who asked for the work, as the publish said.
-	RequestedBy string `protobuf:"bytes,8,opt,name=requested_by,json=requestedBy,proto3" json:"requested_by,omitempty"`
-	// The pull request opened, or why it could not be.
-	PullRequest        *OpenedPullRequest `protobuf:"bytes,9,opt,name=pull_request,json=pullRequest,proto3" json:"pull_request,omitempty"`
-	PullRequestFailure *GitFailure        `protobuf:"bytes,10,opt,name=pull_request_failure,json=pullRequestFailure,proto3" json:"pull_request_failure,omitempty"`
-	// A change to connections or publishing settings; the other fields are then unset.
-	Change *ConfigurationChange `protobuf:"bytes,11,opt,name=change,proto3" json:"change,omitempty"`
-	// Where the work came from, as the publish said.
-	Provenance *Provenance `protobuf:"bytes,12,opt,name=provenance,proto3" json:"provenance,omitempty"`
-	// The sandbox repository published from, when it was not a workspace.
-	Sandbox string `protobuf:"bytes,13,opt,name=sandbox,proto3" json:"sandbox,omitempty"`
-	// The pull request of each submodule, or why it could not be opened.
-	SubmodulePullRequests []*SubmodulePullRequest `protobuf:"bytes,14,rep,name=submodule_pull_requests,json=submodulePullRequests,proto3" json:"submodule_pull_requests,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
-}
-
-func (x *AuditEntry) Reset() {
-	*x = AuditEntry{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[60]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AuditEntry) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AuditEntry) ProtoMessage() {}
-
-func (x *AuditEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[60]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AuditEntry.ProtoReflect.Descriptor instead.
-func (*AuditEntry) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{60}
-}
-
-func (x *AuditEntry) GetTime() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Time
-	}
-	return nil
-}
-
-func (x *AuditEntry) GetWorkspace() string {
-	if x != nil {
-		return x.Workspace
-	}
-	return ""
-}
-
-func (x *AuditEntry) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *AuditEntry) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *AuditEntry) GetRepository() *PublishedRepository {
-	if x != nil {
-		return x.Repository
-	}
-	return nil
-}
-
-func (x *AuditEntry) GetSubmodules() []*PublishedRepository {
-	if x != nil {
-		return x.Submodules
-	}
-	return nil
-}
-
-func (x *AuditEntry) GetRefusal() *GitFailure {
-	if x != nil {
-		return x.Refusal
-	}
-	return nil
-}
-
-func (x *AuditEntry) GetRequestedBy() string {
-	if x != nil {
-		return x.RequestedBy
-	}
-	return ""
-}
-
-func (x *AuditEntry) GetPullRequest() *OpenedPullRequest {
-	if x != nil {
-		return x.PullRequest
-	}
-	return nil
-}
-
-func (x *AuditEntry) GetPullRequestFailure() *GitFailure {
-	if x != nil {
-		return x.PullRequestFailure
-	}
-	return nil
-}
-
-func (x *AuditEntry) GetChange() *ConfigurationChange {
-	if x != nil {
-		return x.Change
-	}
-	return nil
-}
-
-func (x *AuditEntry) GetProvenance() *Provenance {
-	if x != nil {
-		return x.Provenance
-	}
-	return nil
-}
-
-func (x *AuditEntry) GetSandbox() string {
-	if x != nil {
-		return x.Sandbox
-	}
-	return ""
-}
-
-func (x *AuditEntry) GetSubmodulePullRequests() []*SubmodulePullRequest {
-	if x != nil {
-		return x.SubmodulePullRequests
-	}
-	return nil
-}
-
-// A connection added or removed, or the settings of a prefix set or removed.
-type ConfigurationChange struct {
-	state  protoimpl.MessageState     `protogen:"open.v1"`
-	Action ConfigurationChange_Action `protobuf:"varint,1,opt,name=action,proto3,enum=gitd.v1.ConfigurationChange_Action" json:"action,omitempty"`
-	// The connection's ID, the settings' prefix, the preset's name, or the token's ID.
-	Subject string `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
-	// What it opens or applies to, e.g. `https://github.com/acme`.
-	UrlPrefix     string `protobuf:"bytes,3,opt,name=url_prefix,json=urlPrefix,proto3" json:"url_prefix,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ConfigurationChange) Reset() {
-	*x = ConfigurationChange{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[61]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ConfigurationChange) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ConfigurationChange) ProtoMessage() {}
-
-func (x *ConfigurationChange) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[61]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ConfigurationChange.ProtoReflect.Descriptor instead.
-func (*ConfigurationChange) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{61}
-}
-
-func (x *ConfigurationChange) GetAction() ConfigurationChange_Action {
-	if x != nil {
-		return x.Action
-	}
-	return ConfigurationChange_ACTION_UNSPECIFIED
-}
-
-func (x *ConfigurationChange) GetSubject() string {
-	if x != nil {
-		return x.Subject
-	}
-	return ""
-}
-
-func (x *ConfigurationChange) GetUrlPrefix() string {
-	if x != nil {
-		return x.UrlPrefix
-	}
-	return ""
-}
-
-// One credential gitd keeps.
-type Connection struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// gitd's name for it, to remove it by.
-	Id   string          `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Kind Connection_Kind `protobuf:"varint,2,opt,name=kind,proto3,enum=gitd.v1.Connection_Kind" json:"kind,omitempty"`
-	// The repositories it opens: those whose address starts with this.
-	UrlPrefix string `protobuf:"bytes,3,opt,name=url_prefix,json=urlPrefix,proto3" json:"url_prefix,omitempty"`
-	// Whom it acts as: the App's bot (`acme-agents[bot]`) or the person (`josue`). Empty for
-	// a token or a key.
-	ActsAs string `protobuf:"bytes,4,opt,name=acts_as,json=actsAs,proto3" json:"acts_as,omitempty"`
-	// For an App: its ID, and where its installations are managed.
-	AppId     int64  `protobuf:"varint,5,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
-	ManageUrl string `protobuf:"bytes,6,opt,name=manage_url,json=manageUrl,proto3" json:"manage_url,omitempty"`
-	// When it stops working unless renewed: a sign-in's renewal ends then.
-	Expires *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=expires,proto3" json:"expires,omitempty"`
-	// From the configuration file: shown, never changed through the API.
-	FromFile      bool                   `protobuf:"varint,8,opt,name=from_file,json=fromFile,proto3" json:"from_file,omitempty"`
-	Created       *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created,proto3" json:"created,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Connection) Reset() {
-	*x = Connection{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[62]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Connection) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Connection) ProtoMessage() {}
-
-func (x *Connection) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[62]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Connection.ProtoReflect.Descriptor instead.
-func (*Connection) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{62}
-}
-
-func (x *Connection) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *Connection) GetKind() Connection_Kind {
-	if x != nil {
-		return x.Kind
-	}
-	return Connection_KIND_UNSPECIFIED
-}
-
-func (x *Connection) GetUrlPrefix() string {
-	if x != nil {
-		return x.UrlPrefix
-	}
-	return ""
-}
-
-func (x *Connection) GetActsAs() string {
-	if x != nil {
-		return x.ActsAs
-	}
-	return ""
-}
-
-func (x *Connection) GetAppId() int64 {
-	if x != nil {
-		return x.AppId
-	}
-	return 0
-}
-
-func (x *Connection) GetManageUrl() string {
-	if x != nil {
-		return x.ManageUrl
-	}
-	return ""
-}
-
-func (x *Connection) GetExpires() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Expires
-	}
-	return nil
-}
-
-func (x *Connection) GetFromFile() bool {
-	if x != nil {
-		return x.FromFile
-	}
-	return false
-}
-
-func (x *Connection) GetCreated() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Created
-	}
-	return nil
-}
-
-type BeginGitHubAppRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The GitHub host: empty for github.com, or a GitHub Enterprise Server's.
-	Host string `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
-	// The organisation that owns the App. Empty: the account of the person creating it.
-	Organization string `protobuf:"bytes,2,opt,name=organization,proto3" json:"organization,omitempty"`
-	// The App's name on GitHub, e.g. `acme-agents`; its bot is `acme-agents[bot]`.
-	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	// Where GitHub sends the person once the App is created: the platform's page, which
-	// hands the code and state to CompleteGitHubApp.
-	RedirectUrl   string `protobuf:"bytes,4,opt,name=redirect_url,json=redirectUrl,proto3" json:"redirect_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *BeginGitHubAppRequest) Reset() {
-	*x = BeginGitHubAppRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[63]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BeginGitHubAppRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BeginGitHubAppRequest) ProtoMessage() {}
-
-func (x *BeginGitHubAppRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[63]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BeginGitHubAppRequest.ProtoReflect.Descriptor instead.
-func (*BeginGitHubAppRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{63}
-}
-
-func (x *BeginGitHubAppRequest) GetHost() string {
-	if x != nil {
-		return x.Host
-	}
-	return ""
-}
-
-func (x *BeginGitHubAppRequest) GetOrganization() string {
-	if x != nil {
-		return x.Organization
-	}
-	return ""
-}
-
-func (x *BeginGitHubAppRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *BeginGitHubAppRequest) GetRedirectUrl() string {
-	if x != nil {
-		return x.RedirectUrl
-	}
-	return ""
-}
-
-type BeginGitHubAppResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Where the person's browser posts the manifest, as a form field named `manifest`.
-	FormAction string `protobuf:"bytes,1,opt,name=form_action,json=formAction,proto3" json:"form_action,omitempty"`
-	// The manifest, in JSON: the App's name, its permissions (contents and pull requests,
-	// read and write; metadata, read), no webhook.
-	Manifest string `protobuf:"bytes,2,opt,name=manifest,proto3" json:"manifest,omitempty"`
-	// Ties GitHub's answer to this request; expires in an hour.
-	State         string `protobuf:"bytes,3,opt,name=state,proto3" json:"state,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *BeginGitHubAppResponse) Reset() {
-	*x = BeginGitHubAppResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[64]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BeginGitHubAppResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BeginGitHubAppResponse) ProtoMessage() {}
-
-func (x *BeginGitHubAppResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[64]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BeginGitHubAppResponse.ProtoReflect.Descriptor instead.
-func (*BeginGitHubAppResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{64}
-}
-
-func (x *BeginGitHubAppResponse) GetFormAction() string {
-	if x != nil {
-		return x.FormAction
-	}
-	return ""
-}
-
-func (x *BeginGitHubAppResponse) GetManifest() string {
-	if x != nil {
-		return x.Manifest
-	}
-	return ""
-}
-
-func (x *BeginGitHubAppResponse) GetState() string {
-	if x != nil {
-		return x.State
-	}
-	return ""
-}
-
-type CompleteGitHubAppRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
-	State         string                 `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CompleteGitHubAppRequest) Reset() {
-	*x = CompleteGitHubAppRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[65]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CompleteGitHubAppRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CompleteGitHubAppRequest) ProtoMessage() {}
-
-func (x *CompleteGitHubAppRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[65]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CompleteGitHubAppRequest.ProtoReflect.Descriptor instead.
-func (*CompleteGitHubAppRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{65}
-}
-
-func (x *CompleteGitHubAppRequest) GetCode() string {
-	if x != nil {
-		return x.Code
-	}
-	return ""
-}
-
-func (x *CompleteGitHubAppRequest) GetState() string {
-	if x != nil {
-		return x.State
-	}
-	return ""
-}
-
-type CompleteGitHubAppResponse struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	Connection *Connection            `protobuf:"bytes,1,opt,name=connection,proto3" json:"connection,omitempty"`
-	// Where the person installs the App on the repositories it may reach.
-	InstallUrl    string `protobuf:"bytes,2,opt,name=install_url,json=installUrl,proto3" json:"install_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CompleteGitHubAppResponse) Reset() {
-	*x = CompleteGitHubAppResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[66]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CompleteGitHubAppResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CompleteGitHubAppResponse) ProtoMessage() {}
-
-func (x *CompleteGitHubAppResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[66]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CompleteGitHubAppResponse.ProtoReflect.Descriptor instead.
-func (*CompleteGitHubAppResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{66}
-}
-
-func (x *CompleteGitHubAppResponse) GetConnection() *Connection {
-	if x != nil {
-		return x.Connection
-	}
-	return nil
-}
-
-func (x *CompleteGitHubAppResponse) GetInstallUrl() string {
-	if x != nil {
-		return x.InstallUrl
-	}
-	return ""
-}
-
-type StartGitHubLoginRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The GitHub host: empty for github.com.
-	Host          string `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *StartGitHubLoginRequest) Reset() {
-	*x = StartGitHubLoginRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[67]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StartGitHubLoginRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StartGitHubLoginRequest) ProtoMessage() {}
-
-func (x *StartGitHubLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[67]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use StartGitHubLoginRequest.ProtoReflect.Descriptor instead.
-func (*StartGitHubLoginRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{67}
-}
-
-func (x *StartGitHubLoginRequest) GetHost() string {
-	if x != nil {
-		return x.Host
-	}
-	return ""
-}
-
-type StartGitHubLoginResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// What the person enters at `verification_url`.
-	UserCode        string `protobuf:"bytes,1,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
-	VerificationUrl string `protobuf:"bytes,2,opt,name=verification_url,json=verificationUrl,proto3" json:"verification_url,omitempty"`
-	// Hands this sign-in to FinishGitHubLogin.
-	LoginId string `protobuf:"bytes,3,opt,name=login_id,json=loginId,proto3" json:"login_id,omitempty"`
-	// How long the code is good for.
-	ExpiresInSeconds int32 `protobuf:"varint,4,opt,name=expires_in_seconds,json=expiresInSeconds,proto3" json:"expires_in_seconds,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *StartGitHubLoginResponse) Reset() {
-	*x = StartGitHubLoginResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[68]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StartGitHubLoginResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StartGitHubLoginResponse) ProtoMessage() {}
-
-func (x *StartGitHubLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[68]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use StartGitHubLoginResponse.ProtoReflect.Descriptor instead.
-func (*StartGitHubLoginResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{68}
-}
-
-func (x *StartGitHubLoginResponse) GetUserCode() string {
-	if x != nil {
-		return x.UserCode
-	}
-	return ""
-}
-
-func (x *StartGitHubLoginResponse) GetVerificationUrl() string {
-	if x != nil {
-		return x.VerificationUrl
-	}
-	return ""
-}
-
-func (x *StartGitHubLoginResponse) GetLoginId() string {
-	if x != nil {
-		return x.LoginId
-	}
-	return ""
-}
-
-func (x *StartGitHubLoginResponse) GetExpiresInSeconds() int32 {
-	if x != nil {
-		return x.ExpiresInSeconds
-	}
-	return 0
-}
-
-type FinishGitHubLoginRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	LoginId       string                 `protobuf:"bytes,1,opt,name=login_id,json=loginId,proto3" json:"login_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FinishGitHubLoginRequest) Reset() {
-	*x = FinishGitHubLoginRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[69]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FinishGitHubLoginRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FinishGitHubLoginRequest) ProtoMessage() {}
-
-func (x *FinishGitHubLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[69]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FinishGitHubLoginRequest.ProtoReflect.Descriptor instead.
-func (*FinishGitHubLoginRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{69}
-}
-
-func (x *FinishGitHubLoginRequest) GetLoginId() string {
-	if x != nil {
-		return x.LoginId
-	}
-	return ""
-}
-
-type FinishGitHubLoginResponse struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	Connection *Connection            `protobuf:"bytes,1,opt,name=connection,proto3" json:"connection,omitempty"`
-	// Where the person installs gitd's App on the repositories it may reach, if not yet.
-	InstallUrl    string `protobuf:"bytes,2,opt,name=install_url,json=installUrl,proto3" json:"install_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FinishGitHubLoginResponse) Reset() {
-	*x = FinishGitHubLoginResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[70]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FinishGitHubLoginResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FinishGitHubLoginResponse) ProtoMessage() {}
-
-func (x *FinishGitHubLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[70]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FinishGitHubLoginResponse.ProtoReflect.Descriptor instead.
-func (*FinishGitHubLoginResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{70}
-}
-
-func (x *FinishGitHubLoginResponse) GetConnection() *Connection {
-	if x != nil {
-		return x.Connection
-	}
-	return nil
-}
-
-func (x *FinishGitHubLoginResponse) GetInstallUrl() string {
-	if x != nil {
-		return x.InstallUrl
-	}
-	return ""
-}
-
-type AddGitHubAppRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The GitHub host: empty for github.com.
-	Host  string `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
-	AppId int64  `protobuf:"varint,2,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
-	// The App's private key, in PEM.
-	PrivateKey string `protobuf:"bytes,3,opt,name=private_key,json=privateKey,proto3" json:"private_key,omitempty"`
-	// The repositories it opens. Empty: every repository on the host its installations reach.
-	UrlPrefix     string `protobuf:"bytes,4,opt,name=url_prefix,json=urlPrefix,proto3" json:"url_prefix,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AddGitHubAppRequest) Reset() {
-	*x = AddGitHubAppRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[71]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AddGitHubAppRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AddGitHubAppRequest) ProtoMessage() {}
-
-func (x *AddGitHubAppRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[71]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AddGitHubAppRequest.ProtoReflect.Descriptor instead.
-func (*AddGitHubAppRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{71}
-}
-
-func (x *AddGitHubAppRequest) GetHost() string {
-	if x != nil {
-		return x.Host
-	}
-	return ""
-}
-
-func (x *AddGitHubAppRequest) GetAppId() int64 {
-	if x != nil {
-		return x.AppId
-	}
-	return 0
-}
-
-func (x *AddGitHubAppRequest) GetPrivateKey() string {
-	if x != nil {
-		return x.PrivateKey
-	}
-	return ""
-}
-
-func (x *AddGitHubAppRequest) GetUrlPrefix() string {
-	if x != nil {
-		return x.UrlPrefix
-	}
-	return ""
-}
-
-type AddGitHubAppResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Connection    *Connection            `protobuf:"bytes,1,opt,name=connection,proto3" json:"connection,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AddGitHubAppResponse) Reset() {
-	*x = AddGitHubAppResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[72]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AddGitHubAppResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AddGitHubAppResponse) ProtoMessage() {}
-
-func (x *AddGitHubAppResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[72]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AddGitHubAppResponse.ProtoReflect.Descriptor instead.
-func (*AddGitHubAppResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{72}
-}
-
-func (x *AddGitHubAppResponse) GetConnection() *Connection {
-	if x != nil {
-		return x.Connection
-	}
-	return nil
-}
-
-type AddTokenRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Must name the host, e.g. `https://gitlab.example.com/acme`.
-	UrlPrefix string `protobuf:"bytes,1,opt,name=url_prefix,json=urlPrefix,proto3" json:"url_prefix,omitempty"`
-	Token     string `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
-	// As `Credential.https_user`.
-	User          string `protobuf:"bytes,3,opt,name=user,proto3" json:"user,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AddTokenRequest) Reset() {
-	*x = AddTokenRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[73]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AddTokenRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AddTokenRequest) ProtoMessage() {}
-
-func (x *AddTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[73]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AddTokenRequest.ProtoReflect.Descriptor instead.
-func (*AddTokenRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{73}
-}
-
-func (x *AddTokenRequest) GetUrlPrefix() string {
-	if x != nil {
-		return x.UrlPrefix
-	}
-	return ""
-}
-
-func (x *AddTokenRequest) GetToken() string {
-	if x != nil {
-		return x.Token
-	}
-	return ""
-}
-
-func (x *AddTokenRequest) GetUser() string {
-	if x != nil {
-		return x.User
-	}
-	return ""
-}
-
-type AddTokenResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Connection    *Connection            `protobuf:"bytes,1,opt,name=connection,proto3" json:"connection,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AddTokenResponse) Reset() {
-	*x = AddTokenResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[74]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AddTokenResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AddTokenResponse) ProtoMessage() {}
-
-func (x *AddTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[74]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AddTokenResponse.ProtoReflect.Descriptor instead.
-func (*AddTokenResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{74}
-}
-
-func (x *AddTokenResponse) GetConnection() *Connection {
-	if x != nil {
-		return x.Connection
-	}
-	return nil
-}
-
-type ListConnectionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListConnectionsRequest) Reset() {
-	*x = ListConnectionsRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[75]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListConnectionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListConnectionsRequest) ProtoMessage() {}
-
-func (x *ListConnectionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[75]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListConnectionsRequest.ProtoReflect.Descriptor instead.
-func (*ListConnectionsRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{75}
-}
-
-type ListConnectionsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Connections   []*Connection          `protobuf:"bytes,1,rep,name=connections,proto3" json:"connections,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListConnectionsResponse) Reset() {
-	*x = ListConnectionsResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[76]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListConnectionsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListConnectionsResponse) ProtoMessage() {}
-
-func (x *ListConnectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[76]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListConnectionsResponse.ProtoReflect.Descriptor instead.
-func (*ListConnectionsResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{76}
-}
-
-func (x *ListConnectionsResponse) GetConnections() []*Connection {
-	if x != nil {
-		return x.Connections
-	}
-	return nil
-}
-
-type RemoveConnectionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemoveConnectionRequest) Reset() {
-	*x = RemoveConnectionRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[77]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RemoveConnectionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RemoveConnectionRequest) ProtoMessage() {}
-
-func (x *RemoveConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[77]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RemoveConnectionRequest.ProtoReflect.Descriptor instead.
-func (*RemoveConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{77}
-}
-
-func (x *RemoveConnectionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type RemoveConnectionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemoveConnectionResponse) Reset() {
-	*x = RemoveConnectionResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[78]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RemoveConnectionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RemoveConnectionResponse) ProtoMessage() {}
-
-func (x *RemoveConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[78]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RemoveConnectionResponse.ProtoReflect.Descriptor instead.
-func (*RemoveConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{78}
-}
-
 // The rules publishing follows for the repositories under a prefix.
 //
 // Every setting whose prefix opens a repository applies to it: their paths add up and the
@@ -5855,7 +3009,7 @@ type PublishSettings struct {
 
 func (x *PublishSettings) Reset() {
 	*x = PublishSettings{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[79]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5867,7 +3021,7 @@ func (x *PublishSettings) String() string {
 func (*PublishSettings) ProtoMessage() {}
 
 func (x *PublishSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[79]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5880,7 +3034,7 @@ func (x *PublishSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishSettings.ProtoReflect.Descriptor instead.
 func (*PublishSettings) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{79}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *PublishSettings) GetUrlPrefix() string {
@@ -5946,87 +3100,6 @@ func (x *PublishSettings) GetAllowedPaths() []string {
 	return nil
 }
 
-// A named set of rules settings take. gitd has its own `recommended`: it protects
-// `.github/workflows/**`, `.gitlab-ci.yml`, `CODEOWNERS` and `.gitmodules`, keeps tests
-// (`**/*_test.*`, `**/*.test.*`, `**/test/**`, `**/tests/**`, `**/__tests__/**`) and
-// allows at most 200 files changed; a preset of that name replaces it.
-type Preset struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Lowercase letters, digits, `-`, `_` and `.`, up to 64.
-	Name            string        `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	ProtectedPaths  []string      `protobuf:"bytes,2,rep,name=protected_paths,json=protectedPaths,proto3" json:"protected_paths,omitempty"`
-	KeptPaths       []string      `protobuf:"bytes,3,rep,name=kept_paths,json=keptPaths,proto3" json:"kept_paths,omitempty"`
-	MaxChangedFiles *int32        `protobuf:"varint,4,opt,name=max_changed_files,json=maxChangedFiles,proto3,oneof" json:"max_changed_files,omitempty"`
-	Origin          Preset_Origin `protobuf:"varint,5,opt,name=origin,proto3,enum=gitd.v1.Preset_Origin" json:"origin,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *Preset) Reset() {
-	*x = Preset{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[80]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Preset) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Preset) ProtoMessage() {}
-
-func (x *Preset) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[80]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Preset.ProtoReflect.Descriptor instead.
-func (*Preset) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{80}
-}
-
-func (x *Preset) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *Preset) GetProtectedPaths() []string {
-	if x != nil {
-		return x.ProtectedPaths
-	}
-	return nil
-}
-
-func (x *Preset) GetKeptPaths() []string {
-	if x != nil {
-		return x.KeptPaths
-	}
-	return nil
-}
-
-func (x *Preset) GetMaxChangedFiles() int32 {
-	if x != nil && x.MaxChangedFiles != nil {
-		return *x.MaxChangedFiles
-	}
-	return 0
-}
-
-func (x *Preset) GetOrigin() Preset_Origin {
-	if x != nil {
-		return x.Origin
-	}
-	return Preset_ORIGIN_UNSPECIFIED
-}
-
 // How publishes open pull requests.
 type PullRequestSettings struct {
 	state  protoimpl.MessageState   `protogen:"open.v1"`
@@ -6041,7 +3114,7 @@ type PullRequestSettings struct {
 
 func (x *PullRequestSettings) Reset() {
 	*x = PullRequestSettings{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[81]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6053,7 +3126,7 @@ func (x *PullRequestSettings) String() string {
 func (*PullRequestSettings) ProtoMessage() {}
 
 func (x *PullRequestSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[81]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6066,7 +3139,7 @@ func (x *PullRequestSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullRequestSettings.ProtoReflect.Descriptor instead.
 func (*PullRequestSettings) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{81}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *PullRequestSettings) GetOpen() PullRequestSettings_Open {
@@ -6097,86 +3170,6 @@ func (x *PullRequestSettings) GetRequestReviewFromRequester() bool {
 	return false
 }
 
-type GetSettingsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetSettingsRequest) Reset() {
-	*x = GetSettingsRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[82]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetSettingsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetSettingsRequest) ProtoMessage() {}
-
-func (x *GetSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[82]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetSettingsRequest.ProtoReflect.Descriptor instead.
-func (*GetSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{82}
-}
-
-type GetSettingsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Settings      []*PublishSettings     `protobuf:"bytes,1,rep,name=settings,proto3" json:"settings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetSettingsResponse) Reset() {
-	*x = GetSettingsResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[83]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetSettingsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetSettingsResponse) ProtoMessage() {}
-
-func (x *GetSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[83]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetSettingsResponse.ProtoReflect.Descriptor instead.
-func (*GetSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{83}
-}
-
-func (x *GetSettingsResponse) GetSettings() []*PublishSettings {
-	if x != nil {
-		return x.Settings
-	}
-	return nil
-}
-
 type SetSettingsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Settings      *PublishSettings       `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
@@ -6186,7 +3179,7 @@ type SetSettingsRequest struct {
 
 func (x *SetSettingsRequest) Reset() {
 	*x = SetSettingsRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[84]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6198,7 +3191,7 @@ func (x *SetSettingsRequest) String() string {
 func (*SetSettingsRequest) ProtoMessage() {}
 
 func (x *SetSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[84]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6211,7 +3204,7 @@ func (x *SetSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSettingsRequest.ProtoReflect.Descriptor instead.
 func (*SetSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{84}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *SetSettingsRequest) GetSettings() *PublishSettings {
@@ -6230,7 +3223,7 @@ type SetSettingsResponse struct {
 
 func (x *SetSettingsResponse) Reset() {
 	*x = SetSettingsResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[85]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6242,7 +3235,7 @@ func (x *SetSettingsResponse) String() string {
 func (*SetSettingsResponse) ProtoMessage() {}
 
 func (x *SetSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[85]
+	mi := &file_gitd_v1_gitd_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6255,7 +3248,7 @@ func (x *SetSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSettingsResponse.ProtoReflect.Descriptor instead.
 func (*SetSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{85}
+	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *SetSettingsResponse) GetSettings() *PublishSettings {
@@ -6265,736 +3258,11 @@ func (x *SetSettingsResponse) GetSettings() *PublishSettings {
 	return nil
 }
 
-type RemoveSettingsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UrlPrefix     string                 `protobuf:"bytes,1,opt,name=url_prefix,json=urlPrefix,proto3" json:"url_prefix,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemoveSettingsRequest) Reset() {
-	*x = RemoveSettingsRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[86]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RemoveSettingsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RemoveSettingsRequest) ProtoMessage() {}
-
-func (x *RemoveSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[86]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RemoveSettingsRequest.ProtoReflect.Descriptor instead.
-func (*RemoveSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{86}
-}
-
-func (x *RemoveSettingsRequest) GetUrlPrefix() string {
-	if x != nil {
-		return x.UrlPrefix
-	}
-	return ""
-}
-
-type RemoveSettingsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemoveSettingsResponse) Reset() {
-	*x = RemoveSettingsResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[87]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RemoveSettingsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RemoveSettingsResponse) ProtoMessage() {}
-
-func (x *RemoveSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[87]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RemoveSettingsResponse.ProtoReflect.Descriptor instead.
-func (*RemoveSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{87}
-}
-
-type ListPresetsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListPresetsRequest) Reset() {
-	*x = ListPresetsRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[88]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListPresetsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListPresetsRequest) ProtoMessage() {}
-
-func (x *ListPresetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[88]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListPresetsRequest.ProtoReflect.Descriptor instead.
-func (*ListPresetsRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{88}
-}
-
-type ListPresetsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Presets       []*Preset              `protobuf:"bytes,1,rep,name=presets,proto3" json:"presets,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListPresetsResponse) Reset() {
-	*x = ListPresetsResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[89]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListPresetsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListPresetsResponse) ProtoMessage() {}
-
-func (x *ListPresetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[89]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListPresetsResponse.ProtoReflect.Descriptor instead.
-func (*ListPresetsResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{89}
-}
-
-func (x *ListPresetsResponse) GetPresets() []*Preset {
-	if x != nil {
-		return x.Presets
-	}
-	return nil
-}
-
-type SetPresetRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Preset        *Preset                `protobuf:"bytes,1,opt,name=preset,proto3" json:"preset,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetPresetRequest) Reset() {
-	*x = SetPresetRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[90]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetPresetRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetPresetRequest) ProtoMessage() {}
-
-func (x *SetPresetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[90]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetPresetRequest.ProtoReflect.Descriptor instead.
-func (*SetPresetRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{90}
-}
-
-func (x *SetPresetRequest) GetPreset() *Preset {
-	if x != nil {
-		return x.Preset
-	}
-	return nil
-}
-
-type SetPresetResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Preset        *Preset                `protobuf:"bytes,1,opt,name=preset,proto3" json:"preset,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetPresetResponse) Reset() {
-	*x = SetPresetResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[91]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetPresetResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetPresetResponse) ProtoMessage() {}
-
-func (x *SetPresetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[91]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetPresetResponse.ProtoReflect.Descriptor instead.
-func (*SetPresetResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{91}
-}
-
-func (x *SetPresetResponse) GetPreset() *Preset {
-	if x != nil {
-		return x.Preset
-	}
-	return nil
-}
-
-type RemovePresetRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemovePresetRequest) Reset() {
-	*x = RemovePresetRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[92]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RemovePresetRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RemovePresetRequest) ProtoMessage() {}
-
-func (x *RemovePresetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[92]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RemovePresetRequest.ProtoReflect.Descriptor instead.
-func (*RemovePresetRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{92}
-}
-
-func (x *RemovePresetRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-type RemovePresetResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemovePresetResponse) Reset() {
-	*x = RemovePresetResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[93]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RemovePresetResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RemovePresetResponse) ProtoMessage() {}
-
-func (x *RemovePresetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[93]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RemovePresetResponse.ProtoReflect.Descriptor instead.
-func (*RemovePresetResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{93}
-}
-
-type IssueTokenRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Url   string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
-	// The branch the sandbox starts from; empty for the repository's default branch.
-	Branch string `protobuf:"bytes,2,opt,name=branch,proto3" json:"branch,omitempty"`
-	// How long the token lives: an hour when zero, a day at most.
-	LifetimeSeconds int64 `protobuf:"varint,3,opt,name=lifetime_seconds,json=lifetimeSeconds,proto3" json:"lifetime_seconds,omitempty"`
-	// A token that clones and fetches only.
-	ReadOnly bool `protobuf:"varint,4,opt,name=read_only,json=readOnly,proto3" json:"read_only,omitempty"`
-	// A sandbox repository the token writes to, from an earlier token; empty makes a new one.
-	Sandbox       string `protobuf:"bytes,5,opt,name=sandbox,proto3" json:"sandbox,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *IssueTokenRequest) Reset() {
-	*x = IssueTokenRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[94]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *IssueTokenRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*IssueTokenRequest) ProtoMessage() {}
-
-func (x *IssueTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[94]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use IssueTokenRequest.ProtoReflect.Descriptor instead.
-func (*IssueTokenRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{94}
-}
-
-func (x *IssueTokenRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *IssueTokenRequest) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *IssueTokenRequest) GetLifetimeSeconds() int64 {
-	if x != nil {
-		return x.LifetimeSeconds
-	}
-	return 0
-}
-
-func (x *IssueTokenRequest) GetReadOnly() bool {
-	if x != nil {
-		return x.ReadOnly
-	}
-	return false
-}
-
-func (x *IssueTokenRequest) GetSandbox() string {
-	if x != nil {
-		return x.Sandbox
-	}
-	return ""
-}
-
-type IssueTokenResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The token, shown this once: gitd keeps only its hash.
-	Token string     `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
-	Info  *TokenInfo `protobuf:"bytes,2,opt,name=info,proto3" json:"info,omitempty"`
-	// Where the sandbox clones from, e.g. `https://gitd.internal:9420/git/github.com/acme/web.git`,
-	// with the token as the password: `git clone https://x:<token>@…`.
-	CloneUrl      string `protobuf:"bytes,3,opt,name=clone_url,json=cloneUrl,proto3" json:"clone_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *IssueTokenResponse) Reset() {
-	*x = IssueTokenResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[95]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *IssueTokenResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*IssueTokenResponse) ProtoMessage() {}
-
-func (x *IssueTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[95]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use IssueTokenResponse.ProtoReflect.Descriptor instead.
-func (*IssueTokenResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{95}
-}
-
-func (x *IssueTokenResponse) GetToken() string {
-	if x != nil {
-		return x.Token
-	}
-	return ""
-}
-
-func (x *IssueTokenResponse) GetInfo() *TokenInfo {
-	if x != nil {
-		return x.Info
-	}
-	return nil
-}
-
-func (x *IssueTokenResponse) GetCloneUrl() string {
-	if x != nil {
-		return x.CloneUrl
-	}
-	return ""
-}
-
-// A token as gitd shows it, never its secret.
-type TokenInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
-	Sandbox       string                 `protobuf:"bytes,3,opt,name=sandbox,proto3" json:"sandbox,omitempty"`
-	Writable      bool                   `protobuf:"varint,4,opt,name=writable,proto3" json:"writable,omitempty"`
-	IssuedAt      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=issued_at,json=issuedAt,proto3" json:"issued_at,omitempty"`
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *TokenInfo) Reset() {
-	*x = TokenInfo{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[96]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TokenInfo) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TokenInfo) ProtoMessage() {}
-
-func (x *TokenInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[96]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TokenInfo.ProtoReflect.Descriptor instead.
-func (*TokenInfo) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{96}
-}
-
-func (x *TokenInfo) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *TokenInfo) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *TokenInfo) GetSandbox() string {
-	if x != nil {
-		return x.Sandbox
-	}
-	return ""
-}
-
-func (x *TokenInfo) GetWritable() bool {
-	if x != nil {
-		return x.Writable
-	}
-	return false
-}
-
-func (x *TokenInfo) GetIssuedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.IssuedAt
-	}
-	return nil
-}
-
-func (x *TokenInfo) GetExpiresAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.ExpiresAt
-	}
-	return nil
-}
-
-type RevokeTokenRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// Remove its sandbox repository too, with whatever was pushed there and not published.
-	RemoveSandbox bool `protobuf:"varint,2,opt,name=remove_sandbox,json=removeSandbox,proto3" json:"remove_sandbox,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RevokeTokenRequest) Reset() {
-	*x = RevokeTokenRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[97]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RevokeTokenRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RevokeTokenRequest) ProtoMessage() {}
-
-func (x *RevokeTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[97]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RevokeTokenRequest.ProtoReflect.Descriptor instead.
-func (*RevokeTokenRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{97}
-}
-
-func (x *RevokeTokenRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *RevokeTokenRequest) GetRemoveSandbox() bool {
-	if x != nil {
-		return x.RemoveSandbox
-	}
-	return false
-}
-
-type RevokeTokenResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RevokeTokenResponse) Reset() {
-	*x = RevokeTokenResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[98]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RevokeTokenResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RevokeTokenResponse) ProtoMessage() {}
-
-func (x *RevokeTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[98]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RevokeTokenResponse.ProtoReflect.Descriptor instead.
-func (*RevokeTokenResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{98}
-}
-
-type ListTokensRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListTokensRequest) Reset() {
-	*x = ListTokensRequest{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[99]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListTokensRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListTokensRequest) ProtoMessage() {}
-
-func (x *ListTokensRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[99]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListTokensRequest.ProtoReflect.Descriptor instead.
-func (*ListTokensRequest) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{99}
-}
-
-type ListTokensResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Tokens        []*TokenInfo           `protobuf:"bytes,1,rep,name=tokens,proto3" json:"tokens,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListTokensResponse) Reset() {
-	*x = ListTokensResponse{}
-	mi := &file_gitd_v1_gitd_proto_msgTypes[100]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListTokensResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListTokensResponse) ProtoMessage() {}
-
-func (x *ListTokensResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_gitd_v1_gitd_proto_msgTypes[100]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListTokensResponse.ProtoReflect.Descriptor instead.
-func (*ListTokensResponse) Descriptor() ([]byte, []int) {
-	return file_gitd_v1_gitd_proto_rawDescGZIP(), []int{100}
-}
-
-func (x *ListTokensResponse) GetTokens() []*TokenInfo {
-	if x != nil {
-		return x.Tokens
-	}
-	return nil
-}
-
 var File_gitd_v1_gitd_proto protoreflect.FileDescriptor
 
 const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\n" +
-	"\x12gitd/v1/gitd.proto\x12\agitd.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\x01\n" +
+	"\x12gitd/v1/gitd.proto\x12\agitd.v1\"\x9b\x01\n" +
 	"\n" +
 	"Credential\x12\x1d\n" +
 	"\n" +
@@ -7052,7 +3320,7 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\x12REASON_UNSUPPORTED\x10\x0e\x12\x18\n" +
 	"\x14REASON_LIMIT_REACHED\x10\x0f\x12\x18\n" +
 	"\x14REASON_BRANCH_EXISTS\x10\x10\x12\x13\n" +
-	"\x0fREASON_CONFLICT\x10\x11\"\xeb\x02\n" +
+	"\x0fREASON_CONFLICT\x10\x11\"\xc2\x02\n" +
 	"\x0ePrepareRequest\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12-\n" +
@@ -7060,30 +3328,21 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\x0fwith_submodules\x18\x04 \x01(\bR\x0ewithSubmodules\x125\n" +
 	"\vcredentials\x18\x05 \x03(\v2\x13.gitd.v1.CredentialR\vcredentials\x12!\n" +
 	"\ffull_history\x18\x06 \x01(\bR\vfullHistory\x12-\n" +
-	"\bstrategy\x18\a \x01(\x0e2\x11.gitd.v1.StrategyR\bstrategy\x12\x12\n" +
-	"\x04warm\x18\b \x01(\tR\x04warm\x12\x1f\n" +
-	"\vpool_inside\x18\t \x01(\bR\n" +
-	"poolInside\x12\x1d\n" +
+	"\bstrategy\x18\a \x01(\x0e2\x11.gitd.v1.StrategyR\bstrategy\x12\x1d\n" +
 	"\n" +
 	"new_branch\x18\n" +
-	" \x01(\tR\tnewBranch\"\\\n" +
-	"\x06Layers\x12\x14\n" +
-	"\x05lower\x18\x01 \x01(\tR\x05lower\x12\x14\n" +
-	"\x05upper\x18\x02 \x01(\tR\x05upper\x12\x12\n" +
-	"\x04work\x18\x03 \x01(\tR\x04work\x12\x12\n" +
-	"\x04warm\x18\x04 \x01(\tR\x04warm\"\x7f\n" +
+	" \x01(\tR\tnewBranchJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"\"\x7f\n" +
 	"\x0fPrepareResponse\x12/\n" +
 	"\bprogress\x18\x01 \x01(\v2\x11.gitd.v1.ProgressH\x00R\bprogress\x122\n" +
 	"\x06result\x18\x02 \x01(\v2\x18.gitd.v1.WorkspaceResultH\x00R\x06resultB\a\n" +
-	"\x05event\"\xa9\x02\n" +
+	"\x05event\"\xe9\x01\n" +
 	"\x0fWorkspaceResult\x12\x16\n" +
 	"\x06commit\x18\x01 \x01(\tR\x06commit\x12\x16\n" +
 	"\x06branch\x18\x02 \x01(\tR\x06branch\x12H\n" +
 	"\x12pending_submodules\x18\x03 \x03(\v2\x19.gitd.v1.PendingSubmoduleR\x11pendingSubmodules\x12-\n" +
-	"\bstrategy\x18\x04 \x01(\x0e2\x11.gitd.v1.StrategyR\bstrategy\x12'\n" +
-	"\x06layers\x18\x05 \x01(\v2\x0f.gitd.v1.LayersR\x06layers\x12!\n" +
-	"\flfs_patterns\x18\x06 \x03(\tR\vlfsPatterns\x12!\n" +
-	"\fpool_objects\x18\a \x01(\tR\vpoolObjects\"\xb1\x01\n" +
+	"\bstrategy\x18\x04 \x01(\x0e2\x11.gitd.v1.StrategyR\bstrategy\x12!\n" +
+	"\flfs_patterns\x18\x06 \x03(\tR\vlfsPatternsJ\x04\b\x05\x10\x06J\x04\b\a\x10\b\"\xb1\x01\n" +
 	"\rUpdateRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06branch\x18\x02 \x01(\tR\x06branch\x12'\n" +
@@ -7117,7 +3376,7 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"submodules\x12H\n" +
 	"\x12pending_submodules\x18\x02 \x03(\v2\x19.gitd.v1.PendingSubmoduleR\x11pendingSubmodules\"%\n" +
 	"\x0fDescribeRequest\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\"\xa4\x02\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\"\x81\x02\n" +
 	"\x10DescribeResponse\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
 	"\x06commit\x18\x02 \x01(\tR\x06commit\x12\x16\n" +
@@ -7126,39 +3385,11 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\n" +
 	"submodules\x18\x05 \x03(\v2\x17.gitd.v1.SubmoduleStateR\n" +
 	"submodules\x12-\n" +
-	"\bstrategy\x18\x06 \x01(\x0e2\x11.gitd.v1.StrategyR\bstrategy\x12'\n" +
-	"\x06layers\x18\a \x01(\v2\x0f.gitd.v1.LayersR\x06layers\x12!\n" +
-	"\flfs_patterns\x18\b \x03(\tR\vlfsPatterns\"#\n" +
+	"\bstrategy\x18\x06 \x01(\x0e2\x11.gitd.v1.StrategyR\bstrategy\x12!\n" +
+	"\flfs_patterns\x18\b \x03(\tR\vlfsPatternsJ\x04\b\a\x10\b\"#\n" +
 	"\rRemoveRequest\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\"\r\n" +
-	"\vListRequest\"H\n" +
-	"\fListResponse\x128\n" +
-	"\n" +
-	"workspaces\x18\x01 \x03(\v2\x18.gitd.v1.ListedWorkspaceR\n" +
-	"workspaces\"\x80\x01\n" +
-	"\x0fListedWorkspace\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12;\n" +
-	"\vdescription\x18\x02 \x01(\v2\x19.gitd.v1.DescribeResponseR\vdescription\x12\x1c\n" +
-	"\tpublished\x18\x03 \x03(\tR\tpublished\"\x10\n" +
-	"\x0eRemoveResponse\"5\n" +
-	"\vSealRequest\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"6\n" +
-	"\fSealResponse\x12&\n" +
-	"\x04warm\x18\x01 \x01(\v2\x12.gitd.v1.WarmLayerR\x04warm\"\xc2\x01\n" +
-	"\tWarmLayer\x12\x10\n" +
-	"\x03url\x18\x01 \x01(\tR\x03url\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
-	"\x06commit\x18\x03 \x01(\tR\x06commit\x12\x1b\n" +
-	"\tsealed_at\x18\x04 \x01(\x03R\bsealedAt\x12\x1f\n" +
-	"\vsealed_from\x18\x05 \x01(\tR\n" +
-	"sealedFrom\x12#\n" +
-	"\rchanged_files\x18\x06 \x01(\x05R\fchangedFiles\x12\x14\n" +
-	"\x05users\x18\a \x01(\x05R\x05users\"#\n" +
-	"\x0fListWarmRequest\x12\x10\n" +
-	"\x03url\x18\x01 \x01(\tR\x03url\":\n" +
-	"\x10ListWarmResponse\x12&\n" +
-	"\x04warm\x18\x01 \x03(\v2\x12.gitd.v1.WarmLayerR\x04warm\"\"\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\"\x10\n" +
+	"\x0eRemoveResponse\"\"\n" +
 	"\fAdoptRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\"y\n" +
 	"\rAdoptResponse\x12/\n" +
@@ -7166,7 +3397,7 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\x06result\x18\x02 \x01(\v2\x14.gitd.v1.AdoptResultH\x00R\x06resultB\a\n" +
 	"\x05event\"4\n" +
 	"\vAdoptResult\x12%\n" +
-	"\x0ebytes_released\x18\x01 \x01(\x03R\rbytesReleased\"\xbd\x02\n" +
+	"\x0ebytes_released\x18\x01 \x01(\x03R\rbytesReleased\"\xa9\x02\n" +
 	"\x0ePublishRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06branch\x18\x02 \x01(\tR\x06branch\x125\n" +
@@ -7175,9 +3406,8 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\fpull_request\x18\x05 \x01(\v2\x1b.gitd.v1.PullRequestOptionsR\vpullRequest\x123\n" +
 	"\n" +
 	"provenance\x18\x06 \x01(\v2\x13.gitd.v1.ProvenanceR\n" +
-	"provenance\x12\x18\n" +
-	"\asandbox\x18\a \x01(\tR\asandbox\x12\x16\n" +
-	"\x06update\x18\b \x01(\bR\x06update\"m\n" +
+	"provenance\x12\x16\n" +
+	"\x06update\x18\b \x01(\bR\x06updateJ\x04\b\a\x10\b\"m\n" +
 	"\n" +
 	"Provenance\x12\x14\n" +
 	"\x05agent\x18\x01 \x01(\tR\x05agent\x12\x14\n" +
@@ -7218,28 +3448,7 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"submodules\x12=\n" +
 	"\fpull_request\x18\x04 \x01(\v2\x1a.gitd.v1.OpenedPullRequestR\vpullRequest\x12E\n" +
 	"\x14pull_request_failure\x18\x05 \x01(\v2\x13.gitd.v1.GitFailureR\x12pullRequestFailure\x12U\n" +
-	"\x17submodule_pull_requests\x18\x06 \x03(\v2\x1d.gitd.v1.SubmodulePullRequestR\x15submodulePullRequests\"M\n" +
-	"\x0eChangesRequest\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12'\n" +
-	"\x0finclude_ignored\x18\x02 \x01(\bR\x0eincludeIgnored\"\x81\x02\n" +
-	"\vChangedFile\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12-\n" +
-	"\x04kind\x18\x02 \x01(\x0e2\x19.gitd.v1.ChangedFile.KindR\x04kind\x12\x1f\n" +
-	"\vadded_lines\x18\x03 \x01(\x05R\n" +
-	"addedLines\x12#\n" +
-	"\rremoved_lines\x18\x04 \x01(\x05R\fremovedLines\x12\x16\n" +
-	"\x06binary\x18\x05 \x01(\bR\x06binary\"Q\n" +
-	"\x04Kind\x12\x14\n" +
-	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0e\n" +
-	"\n" +
-	"KIND_ADDED\x10\x01\x12\x11\n" +
-	"\rKIND_MODIFIED\x10\x02\x12\x10\n" +
-	"\fKIND_DELETED\x10\x03\"p\n" +
-	"\x0fChangesResponse\x12\x12\n" +
-	"\x04base\x18\x01 \x01(\tR\x04base\x12*\n" +
-	"\x05files\x18\x02 \x03(\v2\x14.gitd.v1.ChangedFileR\x05files\x12\x1d\n" +
-	"\n" +
-	"from_layer\x18\x03 \x01(\bR\tfromLayer\"}\n" +
+	"\x17submodule_pull_requests\x18\x06 \x03(\v2\x1d.gitd.v1.SubmodulePullRequestR\x15submodulePullRequests\"}\n" +
 	"\vDiffRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
 	"\x05files\x18\x02 \x03(\tR\x05files\x12\x1b\n" +
@@ -7248,46 +3457,7 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\fDiffResponse\x12\x12\n" +
 	"\x04base\x18\x01 \x01(\tR\x04base\x12\x12\n" +
 	"\x04diff\x18\x02 \x01(\tR\x04diff\x12\x1c\n" +
-	"\ttruncated\x18\x03 \x01(\bR\ttruncated\"F\n" +
-	"\x04Side\x12\x1e\n" +
-	"\tworkspace\x18\x01 \x01(\tH\x00R\tworkspace\x12\x18\n" +
-	"\x06branch\x18\x02 \x01(\tH\x00R\x06branchB\x04\n" +
-	"\x02of\"\xd1\x01\n" +
-	"\x0eCompareRequest\x12#\n" +
-	"\x05first\x18\x01 \x01(\v2\r.gitd.v1.SideR\x05first\x12%\n" +
-	"\x06second\x18\x02 \x01(\v2\r.gitd.v1.SideR\x06second\x12\x10\n" +
-	"\x03url\x18\x03 \x01(\tR\x03url\x12'\n" +
-	"\x0finclude_ignored\x18\x04 \x01(\bR\x0eincludeIgnored\x12\x1b\n" +
-	"\twith_diff\x18\x05 \x01(\bR\bwithDiff\x12\x1b\n" +
-	"\tmax_bytes\x18\x06 \x01(\x03R\bmaxBytes\"o\n" +
-	"\x0fCompareResponse\x12*\n" +
-	"\x05files\x18\x01 \x03(\v2\x14.gitd.v1.ChangedFileR\x05files\x12\x12\n" +
-	"\x04diff\x18\x02 \x01(\tR\x04diff\x12\x1c\n" +
-	"\ttruncated\x18\x03 \x01(\bR\ttruncated\"I\n" +
-	"\x10ConflictsRequest\x12#\n" +
-	"\x05sides\x18\x01 \x03(\v2\r.gitd.v1.SideR\x05sides\x12\x10\n" +
-	"\x03url\x18\x02 \x01(\tR\x03url\"l\n" +
-	"\bConflict\x12#\n" +
-	"\x05first\x18\x01 \x01(\v2\r.gitd.v1.SideR\x05first\x12%\n" +
-	"\x06second\x18\x02 \x01(\v2\r.gitd.v1.SideR\x06second\x12\x14\n" +
-	"\x05paths\x18\x03 \x03(\tR\x05paths\"D\n" +
-	"\x11ConflictsResponse\x12/\n" +
-	"\tconflicts\x18\x01 \x03(\v2\x11.gitd.v1.ConflictR\tconflicts\"$\n" +
-	"\fWatchRequest\x12\x14\n" +
-	"\x05paths\x18\x01 \x03(\tR\x05paths\"\xab\x02\n" +
-	"\rWatchResponse\x12/\n" +
-	"\x04kind\x18\x01 \x01(\x0e2\x1b.gitd.v1.WatchResponse.KindR\x04kind\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\x12.\n" +
-	"\x04time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x16\n" +
-	"\x06branch\x18\x04 \x01(\tR\x06branch\x12\x16\n" +
-	"\x06detail\x18\x05 \x01(\tR\x06detail\"u\n" +
-	"\x04Kind\x12\x14\n" +
-	"\x10KIND_UNSPECIFIED\x10\x00\x12\r\n" +
-	"\tKIND_MADE\x10\x01\x12\x10\n" +
-	"\fKIND_CHANGED\x10\x02\x12\x12\n" +
-	"\x0eKIND_PUBLISHED\x10\x03\x12\x10\n" +
-	"\fKIND_REFUSED\x10\x04\x12\x10\n" +
-	"\fKIND_REMOVED\x10\x05\"W\n" +
+	"\ttruncated\x18\x03 \x01(\bR\ttruncated\"W\n" +
 	"\fProbeRequest\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x125\n" +
 	"\vcredentials\x18\x02 \x03(\v2\x13.gitd.v1.CredentialR\vcredentials\"\x91\x03\n" +
@@ -7322,131 +3492,7 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\bstrategy\x18\x05 \x01(\x0e2\x11.gitd.v1.StrategyR\bstrategy\x12'\n" +
 	"\x0fstrategy_reason\x18\x06 \x01(\tR\x0estrategyReason\x12\x1c\n" +
 	"\ttemplates\x18\a \x01(\x05R\ttemplates\x12'\n" +
-	"\x0ftemplates_bytes\x18\b \x01(\x03R\x0etemplatesBytes\"h\n" +
-	"\fAuditRequest\x120\n" +
-	"\x05since\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\x12\x10\n" +
-	"\x03url\x18\x02 \x01(\tR\x03url\x12\x14\n" +
-	"\x05limit\x18\x03 \x01(\x05R\x05limit\">\n" +
-	"\rAuditResponse\x12-\n" +
-	"\aentries\x18\x01 \x03(\v2\x13.gitd.v1.AuditEntryR\aentries\"\xb4\x05\n" +
-	"\n" +
-	"AuditEntry\x12.\n" +
-	"\x04time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x1c\n" +
-	"\tworkspace\x18\x02 \x01(\tR\tworkspace\x12\x10\n" +
-	"\x03url\x18\x03 \x01(\tR\x03url\x12\x16\n" +
-	"\x06branch\x18\x04 \x01(\tR\x06branch\x12<\n" +
-	"\n" +
-	"repository\x18\x05 \x01(\v2\x1c.gitd.v1.PublishedRepositoryR\n" +
-	"repository\x12<\n" +
-	"\n" +
-	"submodules\x18\x06 \x03(\v2\x1c.gitd.v1.PublishedRepositoryR\n" +
-	"submodules\x12-\n" +
-	"\arefusal\x18\a \x01(\v2\x13.gitd.v1.GitFailureR\arefusal\x12!\n" +
-	"\frequested_by\x18\b \x01(\tR\vrequestedBy\x12=\n" +
-	"\fpull_request\x18\t \x01(\v2\x1a.gitd.v1.OpenedPullRequestR\vpullRequest\x12E\n" +
-	"\x14pull_request_failure\x18\n" +
-	" \x01(\v2\x13.gitd.v1.GitFailureR\x12pullRequestFailure\x124\n" +
-	"\x06change\x18\v \x01(\v2\x1c.gitd.v1.ConfigurationChangeR\x06change\x123\n" +
-	"\n" +
-	"provenance\x18\f \x01(\v2\x13.gitd.v1.ProvenanceR\n" +
-	"provenance\x12\x18\n" +
-	"\asandbox\x18\r \x01(\tR\asandbox\x12U\n" +
-	"\x17submodule_pull_requests\x18\x0e \x03(\v2\x1d.gitd.v1.SubmodulePullRequestR\x15submodulePullRequests\"\x85\x03\n" +
-	"\x13ConfigurationChange\x12;\n" +
-	"\x06action\x18\x01 \x01(\x0e2#.gitd.v1.ConfigurationChange.ActionR\x06action\x12\x18\n" +
-	"\asubject\x18\x02 \x01(\tR\asubject\x12\x1d\n" +
-	"\n" +
-	"url_prefix\x18\x03 \x01(\tR\turlPrefix\"\xf7\x01\n" +
-	"\x06Action\x12\x16\n" +
-	"\x12ACTION_UNSPECIFIED\x10\x00\x12\x1b\n" +
-	"\x17ACTION_CONNECTION_ADDED\x10\x01\x12\x1d\n" +
-	"\x19ACTION_CONNECTION_REMOVED\x10\x02\x12\x17\n" +
-	"\x13ACTION_SETTINGS_SET\x10\x03\x12\x1b\n" +
-	"\x17ACTION_SETTINGS_REMOVED\x10\x04\x12\x15\n" +
-	"\x11ACTION_PRESET_SET\x10\x05\x12\x19\n" +
-	"\x15ACTION_PRESET_REMOVED\x10\x06\x12\x17\n" +
-	"\x13ACTION_TOKEN_ISSUED\x10\a\x12\x18\n" +
-	"\x14ACTION_TOKEN_REVOKED\x10\b\"\xad\x03\n" +
-	"\n" +
-	"Connection\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12,\n" +
-	"\x04kind\x18\x02 \x01(\x0e2\x18.gitd.v1.Connection.KindR\x04kind\x12\x1d\n" +
-	"\n" +
-	"url_prefix\x18\x03 \x01(\tR\turlPrefix\x12\x17\n" +
-	"\aacts_as\x18\x04 \x01(\tR\x06actsAs\x12\x15\n" +
-	"\x06app_id\x18\x05 \x01(\x03R\x05appId\x12\x1d\n" +
-	"\n" +
-	"manage_url\x18\x06 \x01(\tR\tmanageUrl\x124\n" +
-	"\aexpires\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\aexpires\x12\x1b\n" +
-	"\tfrom_file\x18\b \x01(\bR\bfromFile\x124\n" +
-	"\acreated\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\acreated\"j\n" +
-	"\x04Kind\x12\x14\n" +
-	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0e\n" +
-	"\n" +
-	"KIND_TOKEN\x10\x01\x12\x10\n" +
-	"\fKIND_SSH_KEY\x10\x02\x12\x13\n" +
-	"\x0fKIND_GITHUB_APP\x10\x03\x12\x15\n" +
-	"\x11KIND_GITHUB_LOGIN\x10\x04\"\x86\x01\n" +
-	"\x15BeginGitHubAppRequest\x12\x12\n" +
-	"\x04host\x18\x01 \x01(\tR\x04host\x12\"\n" +
-	"\forganization\x18\x02 \x01(\tR\forganization\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12!\n" +
-	"\fredirect_url\x18\x04 \x01(\tR\vredirectUrl\"k\n" +
-	"\x16BeginGitHubAppResponse\x12\x1f\n" +
-	"\vform_action\x18\x01 \x01(\tR\n" +
-	"formAction\x12\x1a\n" +
-	"\bmanifest\x18\x02 \x01(\tR\bmanifest\x12\x14\n" +
-	"\x05state\x18\x03 \x01(\tR\x05state\"D\n" +
-	"\x18CompleteGitHubAppRequest\x12\x12\n" +
-	"\x04code\x18\x01 \x01(\tR\x04code\x12\x14\n" +
-	"\x05state\x18\x02 \x01(\tR\x05state\"q\n" +
-	"\x19CompleteGitHubAppResponse\x123\n" +
-	"\n" +
-	"connection\x18\x01 \x01(\v2\x13.gitd.v1.ConnectionR\n" +
-	"connection\x12\x1f\n" +
-	"\vinstall_url\x18\x02 \x01(\tR\n" +
-	"installUrl\"-\n" +
-	"\x17StartGitHubLoginRequest\x12\x12\n" +
-	"\x04host\x18\x01 \x01(\tR\x04host\"\xab\x01\n" +
-	"\x18StartGitHubLoginResponse\x12\x1b\n" +
-	"\tuser_code\x18\x01 \x01(\tR\buserCode\x12)\n" +
-	"\x10verification_url\x18\x02 \x01(\tR\x0fverificationUrl\x12\x19\n" +
-	"\blogin_id\x18\x03 \x01(\tR\aloginId\x12,\n" +
-	"\x12expires_in_seconds\x18\x04 \x01(\x05R\x10expiresInSeconds\"5\n" +
-	"\x18FinishGitHubLoginRequest\x12\x19\n" +
-	"\blogin_id\x18\x01 \x01(\tR\aloginId\"q\n" +
-	"\x19FinishGitHubLoginResponse\x123\n" +
-	"\n" +
-	"connection\x18\x01 \x01(\v2\x13.gitd.v1.ConnectionR\n" +
-	"connection\x12\x1f\n" +
-	"\vinstall_url\x18\x02 \x01(\tR\n" +
-	"installUrl\"\x80\x01\n" +
-	"\x13AddGitHubAppRequest\x12\x12\n" +
-	"\x04host\x18\x01 \x01(\tR\x04host\x12\x15\n" +
-	"\x06app_id\x18\x02 \x01(\x03R\x05appId\x12\x1f\n" +
-	"\vprivate_key\x18\x03 \x01(\tR\n" +
-	"privateKey\x12\x1d\n" +
-	"\n" +
-	"url_prefix\x18\x04 \x01(\tR\turlPrefix\"K\n" +
-	"\x14AddGitHubAppResponse\x123\n" +
-	"\n" +
-	"connection\x18\x01 \x01(\v2\x13.gitd.v1.ConnectionR\n" +
-	"connection\"Z\n" +
-	"\x0fAddTokenRequest\x12\x1d\n" +
-	"\n" +
-	"url_prefix\x18\x01 \x01(\tR\turlPrefix\x12\x14\n" +
-	"\x05token\x18\x02 \x01(\tR\x05token\x12\x12\n" +
-	"\x04user\x18\x03 \x01(\tR\x04user\"G\n" +
-	"\x10AddTokenResponse\x123\n" +
-	"\n" +
-	"connection\x18\x01 \x01(\v2\x13.gitd.v1.ConnectionR\n" +
-	"connection\"\x18\n" +
-	"\x16ListConnectionsRequest\"P\n" +
-	"\x17ListConnectionsResponse\x125\n" +
-	"\vconnections\x18\x01 \x03(\v2\x13.gitd.v1.ConnectionR\vconnections\")\n" +
-	"\x17RemoveConnectionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\x1a\n" +
-	"\x18RemoveConnectionResponse\"\x81\x03\n" +
+	"\x0ftemplates_bytes\x18\b \x01(\x03R\x0etemplatesBytes\"\x81\x03\n" +
 	"\x0fPublishSettings\x12\x1d\n" +
 	"\n" +
 	"url_prefix\x18\x01 \x01(\tR\turlPrefix\x12\x16\n" +
@@ -7459,20 +3505,6 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\rpull_requests\x18\a \x01(\v2\x1c.gitd.v1.PullRequestSettingsR\fpullRequests\x12\x1b\n" +
 	"\tfrom_file\x18\b \x01(\bR\bfromFile\x12#\n" +
 	"\rallowed_paths\x18\t \x03(\tR\fallowedPathsB\x14\n" +
-	"\x12_max_changed_files\"\xb3\x02\n" +
-	"\x06Preset\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12'\n" +
-	"\x0fprotected_paths\x18\x02 \x03(\tR\x0eprotectedPaths\x12\x1d\n" +
-	"\n" +
-	"kept_paths\x18\x03 \x03(\tR\tkeptPaths\x12/\n" +
-	"\x11max_changed_files\x18\x04 \x01(\x05H\x00R\x0fmaxChangedFiles\x88\x01\x01\x12.\n" +
-	"\x06origin\x18\x05 \x01(\x0e2\x16.gitd.v1.Preset.OriginR\x06origin\"V\n" +
-	"\x06Origin\x12\x16\n" +
-	"\x12ORIGIN_UNSPECIFIED\x10\x00\x12\x13\n" +
-	"\x0fORIGIN_BUILT_IN\x10\x01\x12\x0f\n" +
-	"\vORIGIN_FILE\x10\x02\x12\x0e\n" +
-	"\n" +
-	"ORIGIN_API\x10\x03B\x14\n" +
 	"\x12_max_changed_files\"\x81\x02\n" +
 	"\x13PullRequestSettings\x125\n" +
 	"\x04open\x18\x01 \x01(\x0e2!.gitd.v1.PullRequestSettings.OpenR\x04open\x12\x14\n" +
@@ -7482,103 +3514,32 @@ const file_gitd_v1_gitd_proto_rawDesc = "" +
 	"\x04Open\x12\x14\n" +
 	"\x10OPEN_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fOPEN_WHEN_ASKED\x10\x01\x12\x0f\n" +
-	"\vOPEN_ALWAYS\x10\x02\"\x14\n" +
-	"\x12GetSettingsRequest\"K\n" +
-	"\x13GetSettingsResponse\x124\n" +
-	"\bsettings\x18\x01 \x03(\v2\x18.gitd.v1.PublishSettingsR\bsettings\"J\n" +
+	"\vOPEN_ALWAYS\x10\x02\"J\n" +
 	"\x12SetSettingsRequest\x124\n" +
 	"\bsettings\x18\x01 \x01(\v2\x18.gitd.v1.PublishSettingsR\bsettings\"K\n" +
 	"\x13SetSettingsResponse\x124\n" +
-	"\bsettings\x18\x01 \x01(\v2\x18.gitd.v1.PublishSettingsR\bsettings\"6\n" +
-	"\x15RemoveSettingsRequest\x12\x1d\n" +
-	"\n" +
-	"url_prefix\x18\x01 \x01(\tR\turlPrefix\"\x18\n" +
-	"\x16RemoveSettingsResponse\"\x14\n" +
-	"\x12ListPresetsRequest\"@\n" +
-	"\x13ListPresetsResponse\x12)\n" +
-	"\apresets\x18\x01 \x03(\v2\x0f.gitd.v1.PresetR\apresets\";\n" +
-	"\x10SetPresetRequest\x12'\n" +
-	"\x06preset\x18\x01 \x01(\v2\x0f.gitd.v1.PresetR\x06preset\"<\n" +
-	"\x11SetPresetResponse\x12'\n" +
-	"\x06preset\x18\x01 \x01(\v2\x0f.gitd.v1.PresetR\x06preset\")\n" +
-	"\x13RemovePresetRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"\x16\n" +
-	"\x14RemovePresetResponse\"\x9f\x01\n" +
-	"\x11IssueTokenRequest\x12\x10\n" +
-	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
-	"\x06branch\x18\x02 \x01(\tR\x06branch\x12)\n" +
-	"\x10lifetime_seconds\x18\x03 \x01(\x03R\x0flifetimeSeconds\x12\x1b\n" +
-	"\tread_only\x18\x04 \x01(\bR\breadOnly\x12\x18\n" +
-	"\asandbox\x18\x05 \x01(\tR\asandbox\"o\n" +
-	"\x12IssueTokenResponse\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\x12&\n" +
-	"\x04info\x18\x02 \x01(\v2\x12.gitd.v1.TokenInfoR\x04info\x12\x1b\n" +
-	"\tclone_url\x18\x03 \x01(\tR\bcloneUrl\"\xd7\x01\n" +
-	"\tTokenInfo\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
-	"\x03url\x18\x02 \x01(\tR\x03url\x12\x18\n" +
-	"\asandbox\x18\x03 \x01(\tR\asandbox\x12\x1a\n" +
-	"\bwritable\x18\x04 \x01(\bR\bwritable\x127\n" +
-	"\tissued_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\bissuedAt\x129\n" +
-	"\n" +
-	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"K\n" +
-	"\x12RevokeTokenRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12%\n" +
-	"\x0eremove_sandbox\x18\x02 \x01(\bR\rremoveSandbox\"\x15\n" +
-	"\x13RevokeTokenResponse\"\x13\n" +
-	"\x11ListTokensRequest\"@\n" +
-	"\x12ListTokensResponse\x12*\n" +
-	"\x06tokens\x18\x01 \x03(\v2\x12.gitd.v1.TokenInfoR\x06tokens*c\n" +
+	"\bsettings\x18\x01 \x01(\v2\x18.gitd.v1.PublishSettingsR\bsettings*e\n" +
 	"\bStrategy\x12\x18\n" +
 	"\x14STRATEGY_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSTRATEGY_COPY\x10\x01\x12\x14\n" +
-	"\x10STRATEGY_OVERLAY\x10\x02\x12\x14\n" +
-	"\x10STRATEGY_REFLINK\x10\x032\xf5\a\n" +
+	"\x10STRATEGY_REFLINK\x10\x03\"\x04\b\x02\x10\x02*\x10STRATEGY_OVERLAY2\xd0\x04\n" +
 	"\x10WorkspaceService\x12>\n" +
 	"\aPrepare\x12\x17.gitd.v1.PrepareRequest\x1a\x18.gitd.v1.PrepareResponse0\x01\x12;\n" +
 	"\x06Update\x12\x16.gitd.v1.UpdateRequest\x1a\x17.gitd.v1.UpdateResponse0\x01\x12A\n" +
 	"\bCheckout\x12\x18.gitd.v1.CheckoutRequest\x1a\x19.gitd.v1.CheckoutResponse0\x01\x12S\n" +
 	"\x0eSyncSubmodules\x12\x1e.gitd.v1.SyncSubmodulesRequest\x1a\x1f.gitd.v1.SyncSubmodulesResponse0\x01\x12?\n" +
 	"\bDescribe\x12\x18.gitd.v1.DescribeRequest\x1a\x19.gitd.v1.DescribeResponse\x129\n" +
-	"\x06Remove\x12\x16.gitd.v1.RemoveRequest\x1a\x17.gitd.v1.RemoveResponse\x123\n" +
-	"\x04List\x12\x14.gitd.v1.ListRequest\x1a\x15.gitd.v1.ListResponse\x128\n" +
+	"\x06Remove\x12\x16.gitd.v1.RemoveRequest\x1a\x17.gitd.v1.RemoveResponse\x128\n" +
 	"\x05Adopt\x12\x15.gitd.v1.AdoptRequest\x1a\x16.gitd.v1.AdoptResponse0\x01\x12<\n" +
-	"\aPublish\x12\x17.gitd.v1.PublishRequest\x1a\x18.gitd.v1.PublishResponse\x12<\n" +
-	"\aChanges\x12\x17.gitd.v1.ChangesRequest\x1a\x18.gitd.v1.ChangesResponse\x123\n" +
-	"\x04Diff\x12\x14.gitd.v1.DiffRequest\x1a\x15.gitd.v1.DiffResponse\x12<\n" +
-	"\aCompare\x12\x17.gitd.v1.CompareRequest\x1a\x18.gitd.v1.CompareResponse\x12B\n" +
-	"\tConflicts\x12\x19.gitd.v1.ConflictsRequest\x1a\x1a.gitd.v1.ConflictsResponse\x128\n" +
-	"\x05Watch\x12\x15.gitd.v1.WatchRequest\x1a\x16.gitd.v1.WatchResponse0\x01\x123\n" +
-	"\x04Seal\x12\x14.gitd.v1.SealRequest\x1a\x15.gitd.v1.SealResponse\x12?\n" +
-	"\bListWarm\x12\x18.gitd.v1.ListWarmRequest\x1a\x19.gitd.v1.ListWarmResponse2K\n" +
+	"\aPublish\x12\x17.gitd.v1.PublishRequest\x1a\x18.gitd.v1.PublishResponse\x123\n" +
+	"\x04Diff\x12\x14.gitd.v1.DiffRequest\x1a\x15.gitd.v1.DiffResponse2K\n" +
 	"\x11RepositoryService\x126\n" +
-	"\x05Probe\x12\x15.gitd.v1.ProbeRequest\x1a\x16.gitd.v1.ProbeResponse2\xb7\x01\n" +
+	"\x05Probe\x12\x15.gitd.v1.ProbeRequest\x1a\x16.gitd.v1.ProbeResponse2\x7f\n" +
 	"\rServerService\x123\n" +
 	"\x04Info\x12\x14.gitd.v1.InfoRequest\x1a\x15.gitd.v1.InfoResponse\x129\n" +
-	"\x06Retire\x12\x16.gitd.v1.RetireRequest\x1a\x17.gitd.v1.RetireResponse\x126\n" +
-	"\x05Audit\x12\x15.gitd.v1.AuditRequest\x1a\x16.gitd.v1.AuditResponse2\xb4\x05\n" +
-	"\x11ConnectionService\x12Q\n" +
-	"\x0eBeginGitHubApp\x12\x1e.gitd.v1.BeginGitHubAppRequest\x1a\x1f.gitd.v1.BeginGitHubAppResponse\x12Z\n" +
-	"\x11CompleteGitHubApp\x12!.gitd.v1.CompleteGitHubAppRequest\x1a\".gitd.v1.CompleteGitHubAppResponse\x12W\n" +
-	"\x10StartGitHubLogin\x12 .gitd.v1.StartGitHubLoginRequest\x1a!.gitd.v1.StartGitHubLoginResponse\x12Z\n" +
-	"\x11FinishGitHubLogin\x12!.gitd.v1.FinishGitHubLoginRequest\x1a\".gitd.v1.FinishGitHubLoginResponse\x12K\n" +
-	"\fAddGitHubApp\x12\x1c.gitd.v1.AddGitHubAppRequest\x1a\x1d.gitd.v1.AddGitHubAppResponse\x12?\n" +
-	"\bAddToken\x12\x18.gitd.v1.AddTokenRequest\x1a\x19.gitd.v1.AddTokenResponse\x12T\n" +
-	"\x0fListConnections\x12\x1f.gitd.v1.ListConnectionsRequest\x1a .gitd.v1.ListConnectionsResponse\x12W\n" +
-	"\x10RemoveConnection\x12 .gitd.v1.RemoveConnectionRequest\x1a!.gitd.v1.RemoveConnectionResponse2\xd5\x03\n" +
+	"\x06Retire\x12\x16.gitd.v1.RetireRequest\x1a\x17.gitd.v1.RetireResponse2]\n" +
 	"\x11PublishingService\x12H\n" +
-	"\vGetSettings\x12\x1b.gitd.v1.GetSettingsRequest\x1a\x1c.gitd.v1.GetSettingsResponse\x12H\n" +
-	"\vSetSettings\x12\x1b.gitd.v1.SetSettingsRequest\x1a\x1c.gitd.v1.SetSettingsResponse\x12Q\n" +
-	"\x0eRemoveSettings\x12\x1e.gitd.v1.RemoveSettingsRequest\x1a\x1f.gitd.v1.RemoveSettingsResponse\x12H\n" +
-	"\vListPresets\x12\x1b.gitd.v1.ListPresetsRequest\x1a\x1c.gitd.v1.ListPresetsResponse\x12B\n" +
-	"\tSetPreset\x12\x19.gitd.v1.SetPresetRequest\x1a\x1a.gitd.v1.SetPresetResponse\x12K\n" +
-	"\fRemovePreset\x12\x1c.gitd.v1.RemovePresetRequest\x1a\x1d.gitd.v1.RemovePresetResponse2\xe9\x01\n" +
-	"\x0fEndpointService\x12E\n" +
-	"\n" +
-	"IssueToken\x12\x1a.gitd.v1.IssueTokenRequest\x1a\x1b.gitd.v1.IssueTokenResponse\x12H\n" +
-	"\vRevokeToken\x12\x1b.gitd.v1.RevokeTokenRequest\x1a\x1c.gitd.v1.RevokeTokenResponse\x12E\n" +
-	"\n" +
-	"ListTokens\x12\x1a.gitd.v1.ListTokensRequest\x1a\x1b.gitd.v1.ListTokensResponseB2Z0github.com/dooservice/gitd/gen/go/gitd/v1;gitdv1b\x06proto3"
+	"\vSetSettings\x12\x1b.gitd.v1.SetSettingsRequest\x1a\x1c.gitd.v1.SetSettingsResponseB2Z0github.com/dooservice/gitd/gen/go/gitd/v1;gitdv1b\x06proto3"
 
 var (
 	file_gitd_v1_gitd_proto_rawDescOnce sync.Once
@@ -7592,291 +3553,132 @@ func file_gitd_v1_gitd_proto_rawDescGZIP() []byte {
 	return file_gitd_v1_gitd_proto_rawDescData
 }
 
-var file_gitd_v1_gitd_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_gitd_v1_gitd_proto_msgTypes = make([]protoimpl.MessageInfo, 102)
+var file_gitd_v1_gitd_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_gitd_v1_gitd_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
 var file_gitd_v1_gitd_proto_goTypes = []any{
-	(Strategy)(0),                     // 0: gitd.v1.Strategy
-	(GitFailure_Reason)(0),            // 1: gitd.v1.GitFailure.Reason
-	(ChangedFile_Kind)(0),             // 2: gitd.v1.ChangedFile.Kind
-	(WatchResponse_Kind)(0),           // 3: gitd.v1.WatchResponse.Kind
-	(ProbeResponse_Access)(0),         // 4: gitd.v1.ProbeResponse.Access
-	(ConfigurationChange_Action)(0),   // 5: gitd.v1.ConfigurationChange.Action
-	(Connection_Kind)(0),              // 6: gitd.v1.Connection.Kind
-	(Preset_Origin)(0),                // 7: gitd.v1.Preset.Origin
-	(PullRequestSettings_Open)(0),     // 8: gitd.v1.PullRequestSettings.Open
-	(*Credential)(nil),                // 9: gitd.v1.Credential
-	(*Revision)(nil),                  // 10: gitd.v1.Revision
-	(*Progress)(nil),                  // 11: gitd.v1.Progress
-	(*SubmoduleState)(nil),            // 12: gitd.v1.SubmoduleState
-	(*PendingSubmodule)(nil),          // 13: gitd.v1.PendingSubmodule
-	(*GitFailure)(nil),                // 14: gitd.v1.GitFailure
-	(*PrepareRequest)(nil),            // 15: gitd.v1.PrepareRequest
-	(*Layers)(nil),                    // 16: gitd.v1.Layers
-	(*PrepareResponse)(nil),           // 17: gitd.v1.PrepareResponse
-	(*WorkspaceResult)(nil),           // 18: gitd.v1.WorkspaceResult
-	(*UpdateRequest)(nil),             // 19: gitd.v1.UpdateRequest
-	(*UpdateResponse)(nil),            // 20: gitd.v1.UpdateResponse
-	(*CheckoutRequest)(nil),           // 21: gitd.v1.CheckoutRequest
-	(*CheckoutResponse)(nil),          // 22: gitd.v1.CheckoutResponse
-	(*SyncSubmodulesRequest)(nil),     // 23: gitd.v1.SyncSubmodulesRequest
-	(*SyncSubmodulesResponse)(nil),    // 24: gitd.v1.SyncSubmodulesResponse
-	(*SyncSubmodulesResult)(nil),      // 25: gitd.v1.SyncSubmodulesResult
-	(*DescribeRequest)(nil),           // 26: gitd.v1.DescribeRequest
-	(*DescribeResponse)(nil),          // 27: gitd.v1.DescribeResponse
-	(*RemoveRequest)(nil),             // 28: gitd.v1.RemoveRequest
-	(*ListRequest)(nil),               // 29: gitd.v1.ListRequest
-	(*ListResponse)(nil),              // 30: gitd.v1.ListResponse
-	(*ListedWorkspace)(nil),           // 31: gitd.v1.ListedWorkspace
-	(*RemoveResponse)(nil),            // 32: gitd.v1.RemoveResponse
-	(*SealRequest)(nil),               // 33: gitd.v1.SealRequest
-	(*SealResponse)(nil),              // 34: gitd.v1.SealResponse
-	(*WarmLayer)(nil),                 // 35: gitd.v1.WarmLayer
-	(*ListWarmRequest)(nil),           // 36: gitd.v1.ListWarmRequest
-	(*ListWarmResponse)(nil),          // 37: gitd.v1.ListWarmResponse
-	(*AdoptRequest)(nil),              // 38: gitd.v1.AdoptRequest
-	(*AdoptResponse)(nil),             // 39: gitd.v1.AdoptResponse
-	(*AdoptResult)(nil),               // 40: gitd.v1.AdoptResult
-	(*PublishRequest)(nil),            // 41: gitd.v1.PublishRequest
-	(*Provenance)(nil),                // 42: gitd.v1.Provenance
-	(*PullRequestOptions)(nil),        // 43: gitd.v1.PullRequestOptions
-	(*OpenedPullRequest)(nil),         // 44: gitd.v1.OpenedPullRequest
-	(*SubmodulePullRequest)(nil),      // 45: gitd.v1.SubmodulePullRequest
-	(*PublishedRepository)(nil),       // 46: gitd.v1.PublishedRepository
-	(*PublishResponse)(nil),           // 47: gitd.v1.PublishResponse
-	(*ChangesRequest)(nil),            // 48: gitd.v1.ChangesRequest
-	(*ChangedFile)(nil),               // 49: gitd.v1.ChangedFile
-	(*ChangesResponse)(nil),           // 50: gitd.v1.ChangesResponse
-	(*DiffRequest)(nil),               // 51: gitd.v1.DiffRequest
-	(*DiffResponse)(nil),              // 52: gitd.v1.DiffResponse
-	(*Side)(nil),                      // 53: gitd.v1.Side
-	(*CompareRequest)(nil),            // 54: gitd.v1.CompareRequest
-	(*CompareResponse)(nil),           // 55: gitd.v1.CompareResponse
-	(*ConflictsRequest)(nil),          // 56: gitd.v1.ConflictsRequest
-	(*Conflict)(nil),                  // 57: gitd.v1.Conflict
-	(*ConflictsResponse)(nil),         // 58: gitd.v1.ConflictsResponse
-	(*WatchRequest)(nil),              // 59: gitd.v1.WatchRequest
-	(*WatchResponse)(nil),             // 60: gitd.v1.WatchResponse
-	(*ProbeRequest)(nil),              // 61: gitd.v1.ProbeRequest
-	(*ProbeResponse)(nil),             // 62: gitd.v1.ProbeResponse
-	(*RetireRequest)(nil),             // 63: gitd.v1.RetireRequest
-	(*RetireResponse)(nil),            // 64: gitd.v1.RetireResponse
-	(*InfoRequest)(nil),               // 65: gitd.v1.InfoRequest
-	(*InfoResponse)(nil),              // 66: gitd.v1.InfoResponse
-	(*AuditRequest)(nil),              // 67: gitd.v1.AuditRequest
-	(*AuditResponse)(nil),             // 68: gitd.v1.AuditResponse
-	(*AuditEntry)(nil),                // 69: gitd.v1.AuditEntry
-	(*ConfigurationChange)(nil),       // 70: gitd.v1.ConfigurationChange
-	(*Connection)(nil),                // 71: gitd.v1.Connection
-	(*BeginGitHubAppRequest)(nil),     // 72: gitd.v1.BeginGitHubAppRequest
-	(*BeginGitHubAppResponse)(nil),    // 73: gitd.v1.BeginGitHubAppResponse
-	(*CompleteGitHubAppRequest)(nil),  // 74: gitd.v1.CompleteGitHubAppRequest
-	(*CompleteGitHubAppResponse)(nil), // 75: gitd.v1.CompleteGitHubAppResponse
-	(*StartGitHubLoginRequest)(nil),   // 76: gitd.v1.StartGitHubLoginRequest
-	(*StartGitHubLoginResponse)(nil),  // 77: gitd.v1.StartGitHubLoginResponse
-	(*FinishGitHubLoginRequest)(nil),  // 78: gitd.v1.FinishGitHubLoginRequest
-	(*FinishGitHubLoginResponse)(nil), // 79: gitd.v1.FinishGitHubLoginResponse
-	(*AddGitHubAppRequest)(nil),       // 80: gitd.v1.AddGitHubAppRequest
-	(*AddGitHubAppResponse)(nil),      // 81: gitd.v1.AddGitHubAppResponse
-	(*AddTokenRequest)(nil),           // 82: gitd.v1.AddTokenRequest
-	(*AddTokenResponse)(nil),          // 83: gitd.v1.AddTokenResponse
-	(*ListConnectionsRequest)(nil),    // 84: gitd.v1.ListConnectionsRequest
-	(*ListConnectionsResponse)(nil),   // 85: gitd.v1.ListConnectionsResponse
-	(*RemoveConnectionRequest)(nil),   // 86: gitd.v1.RemoveConnectionRequest
-	(*RemoveConnectionResponse)(nil),  // 87: gitd.v1.RemoveConnectionResponse
-	(*PublishSettings)(nil),           // 88: gitd.v1.PublishSettings
-	(*Preset)(nil),                    // 89: gitd.v1.Preset
-	(*PullRequestSettings)(nil),       // 90: gitd.v1.PullRequestSettings
-	(*GetSettingsRequest)(nil),        // 91: gitd.v1.GetSettingsRequest
-	(*GetSettingsResponse)(nil),       // 92: gitd.v1.GetSettingsResponse
-	(*SetSettingsRequest)(nil),        // 93: gitd.v1.SetSettingsRequest
-	(*SetSettingsResponse)(nil),       // 94: gitd.v1.SetSettingsResponse
-	(*RemoveSettingsRequest)(nil),     // 95: gitd.v1.RemoveSettingsRequest
-	(*RemoveSettingsResponse)(nil),    // 96: gitd.v1.RemoveSettingsResponse
-	(*ListPresetsRequest)(nil),        // 97: gitd.v1.ListPresetsRequest
-	(*ListPresetsResponse)(nil),       // 98: gitd.v1.ListPresetsResponse
-	(*SetPresetRequest)(nil),          // 99: gitd.v1.SetPresetRequest
-	(*SetPresetResponse)(nil),         // 100: gitd.v1.SetPresetResponse
-	(*RemovePresetRequest)(nil),       // 101: gitd.v1.RemovePresetRequest
-	(*RemovePresetResponse)(nil),      // 102: gitd.v1.RemovePresetResponse
-	(*IssueTokenRequest)(nil),         // 103: gitd.v1.IssueTokenRequest
-	(*IssueTokenResponse)(nil),        // 104: gitd.v1.IssueTokenResponse
-	(*TokenInfo)(nil),                 // 105: gitd.v1.TokenInfo
-	(*RevokeTokenRequest)(nil),        // 106: gitd.v1.RevokeTokenRequest
-	(*RevokeTokenResponse)(nil),       // 107: gitd.v1.RevokeTokenResponse
-	(*ListTokensRequest)(nil),         // 108: gitd.v1.ListTokensRequest
-	(*ListTokensResponse)(nil),        // 109: gitd.v1.ListTokensResponse
-	nil,                               // 110: gitd.v1.ProbeResponse.CommitsEntry
-	(*timestamppb.Timestamp)(nil),     // 111: google.protobuf.Timestamp
+	(Strategy)(0),                  // 0: gitd.v1.Strategy
+	(GitFailure_Reason)(0),         // 1: gitd.v1.GitFailure.Reason
+	(ProbeResponse_Access)(0),      // 2: gitd.v1.ProbeResponse.Access
+	(PullRequestSettings_Open)(0),  // 3: gitd.v1.PullRequestSettings.Open
+	(*Credential)(nil),             // 4: gitd.v1.Credential
+	(*Revision)(nil),               // 5: gitd.v1.Revision
+	(*Progress)(nil),               // 6: gitd.v1.Progress
+	(*SubmoduleState)(nil),         // 7: gitd.v1.SubmoduleState
+	(*PendingSubmodule)(nil),       // 8: gitd.v1.PendingSubmodule
+	(*GitFailure)(nil),             // 9: gitd.v1.GitFailure
+	(*PrepareRequest)(nil),         // 10: gitd.v1.PrepareRequest
+	(*PrepareResponse)(nil),        // 11: gitd.v1.PrepareResponse
+	(*WorkspaceResult)(nil),        // 12: gitd.v1.WorkspaceResult
+	(*UpdateRequest)(nil),          // 13: gitd.v1.UpdateRequest
+	(*UpdateResponse)(nil),         // 14: gitd.v1.UpdateResponse
+	(*CheckoutRequest)(nil),        // 15: gitd.v1.CheckoutRequest
+	(*CheckoutResponse)(nil),       // 16: gitd.v1.CheckoutResponse
+	(*SyncSubmodulesRequest)(nil),  // 17: gitd.v1.SyncSubmodulesRequest
+	(*SyncSubmodulesResponse)(nil), // 18: gitd.v1.SyncSubmodulesResponse
+	(*SyncSubmodulesResult)(nil),   // 19: gitd.v1.SyncSubmodulesResult
+	(*DescribeRequest)(nil),        // 20: gitd.v1.DescribeRequest
+	(*DescribeResponse)(nil),       // 21: gitd.v1.DescribeResponse
+	(*RemoveRequest)(nil),          // 22: gitd.v1.RemoveRequest
+	(*RemoveResponse)(nil),         // 23: gitd.v1.RemoveResponse
+	(*AdoptRequest)(nil),           // 24: gitd.v1.AdoptRequest
+	(*AdoptResponse)(nil),          // 25: gitd.v1.AdoptResponse
+	(*AdoptResult)(nil),            // 26: gitd.v1.AdoptResult
+	(*PublishRequest)(nil),         // 27: gitd.v1.PublishRequest
+	(*Provenance)(nil),             // 28: gitd.v1.Provenance
+	(*PullRequestOptions)(nil),     // 29: gitd.v1.PullRequestOptions
+	(*OpenedPullRequest)(nil),      // 30: gitd.v1.OpenedPullRequest
+	(*SubmodulePullRequest)(nil),   // 31: gitd.v1.SubmodulePullRequest
+	(*PublishedRepository)(nil),    // 32: gitd.v1.PublishedRepository
+	(*PublishResponse)(nil),        // 33: gitd.v1.PublishResponse
+	(*DiffRequest)(nil),            // 34: gitd.v1.DiffRequest
+	(*DiffResponse)(nil),           // 35: gitd.v1.DiffResponse
+	(*ProbeRequest)(nil),           // 36: gitd.v1.ProbeRequest
+	(*ProbeResponse)(nil),          // 37: gitd.v1.ProbeResponse
+	(*RetireRequest)(nil),          // 38: gitd.v1.RetireRequest
+	(*RetireResponse)(nil),         // 39: gitd.v1.RetireResponse
+	(*InfoRequest)(nil),            // 40: gitd.v1.InfoRequest
+	(*InfoResponse)(nil),           // 41: gitd.v1.InfoResponse
+	(*PublishSettings)(nil),        // 42: gitd.v1.PublishSettings
+	(*PullRequestSettings)(nil),    // 43: gitd.v1.PullRequestSettings
+	(*SetSettingsRequest)(nil),     // 44: gitd.v1.SetSettingsRequest
+	(*SetSettingsResponse)(nil),    // 45: gitd.v1.SetSettingsResponse
+	nil,                            // 46: gitd.v1.ProbeResponse.CommitsEntry
 }
 var file_gitd_v1_gitd_proto_depIdxs = []int32{
-	14,  // 0: gitd.v1.PendingSubmodule.failure:type_name -> gitd.v1.GitFailure
-	1,   // 1: gitd.v1.GitFailure.reason:type_name -> gitd.v1.GitFailure.Reason
-	10,  // 2: gitd.v1.PrepareRequest.revision:type_name -> gitd.v1.Revision
-	9,   // 3: gitd.v1.PrepareRequest.credentials:type_name -> gitd.v1.Credential
-	0,   // 4: gitd.v1.PrepareRequest.strategy:type_name -> gitd.v1.Strategy
-	11,  // 5: gitd.v1.PrepareResponse.progress:type_name -> gitd.v1.Progress
-	18,  // 6: gitd.v1.PrepareResponse.result:type_name -> gitd.v1.WorkspaceResult
-	13,  // 7: gitd.v1.WorkspaceResult.pending_submodules:type_name -> gitd.v1.PendingSubmodule
-	0,   // 8: gitd.v1.WorkspaceResult.strategy:type_name -> gitd.v1.Strategy
-	16,  // 9: gitd.v1.WorkspaceResult.layers:type_name -> gitd.v1.Layers
-	9,   // 10: gitd.v1.UpdateRequest.credentials:type_name -> gitd.v1.Credential
-	11,  // 11: gitd.v1.UpdateResponse.progress:type_name -> gitd.v1.Progress
-	18,  // 12: gitd.v1.UpdateResponse.result:type_name -> gitd.v1.WorkspaceResult
-	9,   // 13: gitd.v1.CheckoutRequest.credentials:type_name -> gitd.v1.Credential
-	11,  // 14: gitd.v1.CheckoutResponse.progress:type_name -> gitd.v1.Progress
-	18,  // 15: gitd.v1.CheckoutResponse.result:type_name -> gitd.v1.WorkspaceResult
-	9,   // 16: gitd.v1.SyncSubmodulesRequest.credentials:type_name -> gitd.v1.Credential
-	11,  // 17: gitd.v1.SyncSubmodulesResponse.progress:type_name -> gitd.v1.Progress
-	25,  // 18: gitd.v1.SyncSubmodulesResponse.result:type_name -> gitd.v1.SyncSubmodulesResult
-	12,  // 19: gitd.v1.SyncSubmodulesResult.submodules:type_name -> gitd.v1.SubmoduleState
-	13,  // 20: gitd.v1.SyncSubmodulesResult.pending_submodules:type_name -> gitd.v1.PendingSubmodule
-	12,  // 21: gitd.v1.DescribeResponse.submodules:type_name -> gitd.v1.SubmoduleState
-	0,   // 22: gitd.v1.DescribeResponse.strategy:type_name -> gitd.v1.Strategy
-	16,  // 23: gitd.v1.DescribeResponse.layers:type_name -> gitd.v1.Layers
-	31,  // 24: gitd.v1.ListResponse.workspaces:type_name -> gitd.v1.ListedWorkspace
-	27,  // 25: gitd.v1.ListedWorkspace.description:type_name -> gitd.v1.DescribeResponse
-	35,  // 26: gitd.v1.SealResponse.warm:type_name -> gitd.v1.WarmLayer
-	35,  // 27: gitd.v1.ListWarmResponse.warm:type_name -> gitd.v1.WarmLayer
-	11,  // 28: gitd.v1.AdoptResponse.progress:type_name -> gitd.v1.Progress
-	40,  // 29: gitd.v1.AdoptResponse.result:type_name -> gitd.v1.AdoptResult
-	9,   // 30: gitd.v1.PublishRequest.credentials:type_name -> gitd.v1.Credential
-	43,  // 31: gitd.v1.PublishRequest.pull_request:type_name -> gitd.v1.PullRequestOptions
-	42,  // 32: gitd.v1.PublishRequest.provenance:type_name -> gitd.v1.Provenance
-	44,  // 33: gitd.v1.SubmodulePullRequest.pull_request:type_name -> gitd.v1.OpenedPullRequest
-	14,  // 34: gitd.v1.SubmodulePullRequest.failure:type_name -> gitd.v1.GitFailure
-	46,  // 35: gitd.v1.PublishResponse.repository:type_name -> gitd.v1.PublishedRepository
-	46,  // 36: gitd.v1.PublishResponse.submodules:type_name -> gitd.v1.PublishedRepository
-	44,  // 37: gitd.v1.PublishResponse.pull_request:type_name -> gitd.v1.OpenedPullRequest
-	14,  // 38: gitd.v1.PublishResponse.pull_request_failure:type_name -> gitd.v1.GitFailure
-	45,  // 39: gitd.v1.PublishResponse.submodule_pull_requests:type_name -> gitd.v1.SubmodulePullRequest
-	2,   // 40: gitd.v1.ChangedFile.kind:type_name -> gitd.v1.ChangedFile.Kind
-	49,  // 41: gitd.v1.ChangesResponse.files:type_name -> gitd.v1.ChangedFile
-	53,  // 42: gitd.v1.CompareRequest.first:type_name -> gitd.v1.Side
-	53,  // 43: gitd.v1.CompareRequest.second:type_name -> gitd.v1.Side
-	49,  // 44: gitd.v1.CompareResponse.files:type_name -> gitd.v1.ChangedFile
-	53,  // 45: gitd.v1.ConflictsRequest.sides:type_name -> gitd.v1.Side
-	53,  // 46: gitd.v1.Conflict.first:type_name -> gitd.v1.Side
-	53,  // 47: gitd.v1.Conflict.second:type_name -> gitd.v1.Side
-	57,  // 48: gitd.v1.ConflictsResponse.conflicts:type_name -> gitd.v1.Conflict
-	3,   // 49: gitd.v1.WatchResponse.kind:type_name -> gitd.v1.WatchResponse.Kind
-	111, // 50: gitd.v1.WatchResponse.time:type_name -> google.protobuf.Timestamp
-	9,   // 51: gitd.v1.ProbeRequest.credentials:type_name -> gitd.v1.Credential
-	4,   // 52: gitd.v1.ProbeResponse.access:type_name -> gitd.v1.ProbeResponse.Access
-	14,  // 53: gitd.v1.ProbeResponse.failure:type_name -> gitd.v1.GitFailure
-	110, // 54: gitd.v1.ProbeResponse.commits:type_name -> gitd.v1.ProbeResponse.CommitsEntry
-	0,   // 55: gitd.v1.InfoResponse.strategy:type_name -> gitd.v1.Strategy
-	111, // 56: gitd.v1.AuditRequest.since:type_name -> google.protobuf.Timestamp
-	69,  // 57: gitd.v1.AuditResponse.entries:type_name -> gitd.v1.AuditEntry
-	111, // 58: gitd.v1.AuditEntry.time:type_name -> google.protobuf.Timestamp
-	46,  // 59: gitd.v1.AuditEntry.repository:type_name -> gitd.v1.PublishedRepository
-	46,  // 60: gitd.v1.AuditEntry.submodules:type_name -> gitd.v1.PublishedRepository
-	14,  // 61: gitd.v1.AuditEntry.refusal:type_name -> gitd.v1.GitFailure
-	44,  // 62: gitd.v1.AuditEntry.pull_request:type_name -> gitd.v1.OpenedPullRequest
-	14,  // 63: gitd.v1.AuditEntry.pull_request_failure:type_name -> gitd.v1.GitFailure
-	70,  // 64: gitd.v1.AuditEntry.change:type_name -> gitd.v1.ConfigurationChange
-	42,  // 65: gitd.v1.AuditEntry.provenance:type_name -> gitd.v1.Provenance
-	45,  // 66: gitd.v1.AuditEntry.submodule_pull_requests:type_name -> gitd.v1.SubmodulePullRequest
-	5,   // 67: gitd.v1.ConfigurationChange.action:type_name -> gitd.v1.ConfigurationChange.Action
-	6,   // 68: gitd.v1.Connection.kind:type_name -> gitd.v1.Connection.Kind
-	111, // 69: gitd.v1.Connection.expires:type_name -> google.protobuf.Timestamp
-	111, // 70: gitd.v1.Connection.created:type_name -> google.protobuf.Timestamp
-	71,  // 71: gitd.v1.CompleteGitHubAppResponse.connection:type_name -> gitd.v1.Connection
-	71,  // 72: gitd.v1.FinishGitHubLoginResponse.connection:type_name -> gitd.v1.Connection
-	71,  // 73: gitd.v1.AddGitHubAppResponse.connection:type_name -> gitd.v1.Connection
-	71,  // 74: gitd.v1.AddTokenResponse.connection:type_name -> gitd.v1.Connection
-	71,  // 75: gitd.v1.ListConnectionsResponse.connections:type_name -> gitd.v1.Connection
-	90,  // 76: gitd.v1.PublishSettings.pull_requests:type_name -> gitd.v1.PullRequestSettings
-	7,   // 77: gitd.v1.Preset.origin:type_name -> gitd.v1.Preset.Origin
-	8,   // 78: gitd.v1.PullRequestSettings.open:type_name -> gitd.v1.PullRequestSettings.Open
-	88,  // 79: gitd.v1.GetSettingsResponse.settings:type_name -> gitd.v1.PublishSettings
-	88,  // 80: gitd.v1.SetSettingsRequest.settings:type_name -> gitd.v1.PublishSettings
-	88,  // 81: gitd.v1.SetSettingsResponse.settings:type_name -> gitd.v1.PublishSettings
-	89,  // 82: gitd.v1.ListPresetsResponse.presets:type_name -> gitd.v1.Preset
-	89,  // 83: gitd.v1.SetPresetRequest.preset:type_name -> gitd.v1.Preset
-	89,  // 84: gitd.v1.SetPresetResponse.preset:type_name -> gitd.v1.Preset
-	105, // 85: gitd.v1.IssueTokenResponse.info:type_name -> gitd.v1.TokenInfo
-	111, // 86: gitd.v1.TokenInfo.issued_at:type_name -> google.protobuf.Timestamp
-	111, // 87: gitd.v1.TokenInfo.expires_at:type_name -> google.protobuf.Timestamp
-	105, // 88: gitd.v1.ListTokensResponse.tokens:type_name -> gitd.v1.TokenInfo
-	15,  // 89: gitd.v1.WorkspaceService.Prepare:input_type -> gitd.v1.PrepareRequest
-	19,  // 90: gitd.v1.WorkspaceService.Update:input_type -> gitd.v1.UpdateRequest
-	21,  // 91: gitd.v1.WorkspaceService.Checkout:input_type -> gitd.v1.CheckoutRequest
-	23,  // 92: gitd.v1.WorkspaceService.SyncSubmodules:input_type -> gitd.v1.SyncSubmodulesRequest
-	26,  // 93: gitd.v1.WorkspaceService.Describe:input_type -> gitd.v1.DescribeRequest
-	28,  // 94: gitd.v1.WorkspaceService.Remove:input_type -> gitd.v1.RemoveRequest
-	29,  // 95: gitd.v1.WorkspaceService.List:input_type -> gitd.v1.ListRequest
-	38,  // 96: gitd.v1.WorkspaceService.Adopt:input_type -> gitd.v1.AdoptRequest
-	41,  // 97: gitd.v1.WorkspaceService.Publish:input_type -> gitd.v1.PublishRequest
-	48,  // 98: gitd.v1.WorkspaceService.Changes:input_type -> gitd.v1.ChangesRequest
-	51,  // 99: gitd.v1.WorkspaceService.Diff:input_type -> gitd.v1.DiffRequest
-	54,  // 100: gitd.v1.WorkspaceService.Compare:input_type -> gitd.v1.CompareRequest
-	56,  // 101: gitd.v1.WorkspaceService.Conflicts:input_type -> gitd.v1.ConflictsRequest
-	59,  // 102: gitd.v1.WorkspaceService.Watch:input_type -> gitd.v1.WatchRequest
-	33,  // 103: gitd.v1.WorkspaceService.Seal:input_type -> gitd.v1.SealRequest
-	36,  // 104: gitd.v1.WorkspaceService.ListWarm:input_type -> gitd.v1.ListWarmRequest
-	61,  // 105: gitd.v1.RepositoryService.Probe:input_type -> gitd.v1.ProbeRequest
-	65,  // 106: gitd.v1.ServerService.Info:input_type -> gitd.v1.InfoRequest
-	63,  // 107: gitd.v1.ServerService.Retire:input_type -> gitd.v1.RetireRequest
-	67,  // 108: gitd.v1.ServerService.Audit:input_type -> gitd.v1.AuditRequest
-	72,  // 109: gitd.v1.ConnectionService.BeginGitHubApp:input_type -> gitd.v1.BeginGitHubAppRequest
-	74,  // 110: gitd.v1.ConnectionService.CompleteGitHubApp:input_type -> gitd.v1.CompleteGitHubAppRequest
-	76,  // 111: gitd.v1.ConnectionService.StartGitHubLogin:input_type -> gitd.v1.StartGitHubLoginRequest
-	78,  // 112: gitd.v1.ConnectionService.FinishGitHubLogin:input_type -> gitd.v1.FinishGitHubLoginRequest
-	80,  // 113: gitd.v1.ConnectionService.AddGitHubApp:input_type -> gitd.v1.AddGitHubAppRequest
-	82,  // 114: gitd.v1.ConnectionService.AddToken:input_type -> gitd.v1.AddTokenRequest
-	84,  // 115: gitd.v1.ConnectionService.ListConnections:input_type -> gitd.v1.ListConnectionsRequest
-	86,  // 116: gitd.v1.ConnectionService.RemoveConnection:input_type -> gitd.v1.RemoveConnectionRequest
-	91,  // 117: gitd.v1.PublishingService.GetSettings:input_type -> gitd.v1.GetSettingsRequest
-	93,  // 118: gitd.v1.PublishingService.SetSettings:input_type -> gitd.v1.SetSettingsRequest
-	95,  // 119: gitd.v1.PublishingService.RemoveSettings:input_type -> gitd.v1.RemoveSettingsRequest
-	97,  // 120: gitd.v1.PublishingService.ListPresets:input_type -> gitd.v1.ListPresetsRequest
-	99,  // 121: gitd.v1.PublishingService.SetPreset:input_type -> gitd.v1.SetPresetRequest
-	101, // 122: gitd.v1.PublishingService.RemovePreset:input_type -> gitd.v1.RemovePresetRequest
-	103, // 123: gitd.v1.EndpointService.IssueToken:input_type -> gitd.v1.IssueTokenRequest
-	106, // 124: gitd.v1.EndpointService.RevokeToken:input_type -> gitd.v1.RevokeTokenRequest
-	108, // 125: gitd.v1.EndpointService.ListTokens:input_type -> gitd.v1.ListTokensRequest
-	17,  // 126: gitd.v1.WorkspaceService.Prepare:output_type -> gitd.v1.PrepareResponse
-	20,  // 127: gitd.v1.WorkspaceService.Update:output_type -> gitd.v1.UpdateResponse
-	22,  // 128: gitd.v1.WorkspaceService.Checkout:output_type -> gitd.v1.CheckoutResponse
-	24,  // 129: gitd.v1.WorkspaceService.SyncSubmodules:output_type -> gitd.v1.SyncSubmodulesResponse
-	27,  // 130: gitd.v1.WorkspaceService.Describe:output_type -> gitd.v1.DescribeResponse
-	32,  // 131: gitd.v1.WorkspaceService.Remove:output_type -> gitd.v1.RemoveResponse
-	30,  // 132: gitd.v1.WorkspaceService.List:output_type -> gitd.v1.ListResponse
-	39,  // 133: gitd.v1.WorkspaceService.Adopt:output_type -> gitd.v1.AdoptResponse
-	47,  // 134: gitd.v1.WorkspaceService.Publish:output_type -> gitd.v1.PublishResponse
-	50,  // 135: gitd.v1.WorkspaceService.Changes:output_type -> gitd.v1.ChangesResponse
-	52,  // 136: gitd.v1.WorkspaceService.Diff:output_type -> gitd.v1.DiffResponse
-	55,  // 137: gitd.v1.WorkspaceService.Compare:output_type -> gitd.v1.CompareResponse
-	58,  // 138: gitd.v1.WorkspaceService.Conflicts:output_type -> gitd.v1.ConflictsResponse
-	60,  // 139: gitd.v1.WorkspaceService.Watch:output_type -> gitd.v1.WatchResponse
-	34,  // 140: gitd.v1.WorkspaceService.Seal:output_type -> gitd.v1.SealResponse
-	37,  // 141: gitd.v1.WorkspaceService.ListWarm:output_type -> gitd.v1.ListWarmResponse
-	62,  // 142: gitd.v1.RepositoryService.Probe:output_type -> gitd.v1.ProbeResponse
-	66,  // 143: gitd.v1.ServerService.Info:output_type -> gitd.v1.InfoResponse
-	64,  // 144: gitd.v1.ServerService.Retire:output_type -> gitd.v1.RetireResponse
-	68,  // 145: gitd.v1.ServerService.Audit:output_type -> gitd.v1.AuditResponse
-	73,  // 146: gitd.v1.ConnectionService.BeginGitHubApp:output_type -> gitd.v1.BeginGitHubAppResponse
-	75,  // 147: gitd.v1.ConnectionService.CompleteGitHubApp:output_type -> gitd.v1.CompleteGitHubAppResponse
-	77,  // 148: gitd.v1.ConnectionService.StartGitHubLogin:output_type -> gitd.v1.StartGitHubLoginResponse
-	79,  // 149: gitd.v1.ConnectionService.FinishGitHubLogin:output_type -> gitd.v1.FinishGitHubLoginResponse
-	81,  // 150: gitd.v1.ConnectionService.AddGitHubApp:output_type -> gitd.v1.AddGitHubAppResponse
-	83,  // 151: gitd.v1.ConnectionService.AddToken:output_type -> gitd.v1.AddTokenResponse
-	85,  // 152: gitd.v1.ConnectionService.ListConnections:output_type -> gitd.v1.ListConnectionsResponse
-	87,  // 153: gitd.v1.ConnectionService.RemoveConnection:output_type -> gitd.v1.RemoveConnectionResponse
-	92,  // 154: gitd.v1.PublishingService.GetSettings:output_type -> gitd.v1.GetSettingsResponse
-	94,  // 155: gitd.v1.PublishingService.SetSettings:output_type -> gitd.v1.SetSettingsResponse
-	96,  // 156: gitd.v1.PublishingService.RemoveSettings:output_type -> gitd.v1.RemoveSettingsResponse
-	98,  // 157: gitd.v1.PublishingService.ListPresets:output_type -> gitd.v1.ListPresetsResponse
-	100, // 158: gitd.v1.PublishingService.SetPreset:output_type -> gitd.v1.SetPresetResponse
-	102, // 159: gitd.v1.PublishingService.RemovePreset:output_type -> gitd.v1.RemovePresetResponse
-	104, // 160: gitd.v1.EndpointService.IssueToken:output_type -> gitd.v1.IssueTokenResponse
-	107, // 161: gitd.v1.EndpointService.RevokeToken:output_type -> gitd.v1.RevokeTokenResponse
-	109, // 162: gitd.v1.EndpointService.ListTokens:output_type -> gitd.v1.ListTokensResponse
-	126, // [126:163] is the sub-list for method output_type
-	89,  // [89:126] is the sub-list for method input_type
-	89,  // [89:89] is the sub-list for extension type_name
-	89,  // [89:89] is the sub-list for extension extendee
-	0,   // [0:89] is the sub-list for field type_name
+	9,  // 0: gitd.v1.PendingSubmodule.failure:type_name -> gitd.v1.GitFailure
+	1,  // 1: gitd.v1.GitFailure.reason:type_name -> gitd.v1.GitFailure.Reason
+	5,  // 2: gitd.v1.PrepareRequest.revision:type_name -> gitd.v1.Revision
+	4,  // 3: gitd.v1.PrepareRequest.credentials:type_name -> gitd.v1.Credential
+	0,  // 4: gitd.v1.PrepareRequest.strategy:type_name -> gitd.v1.Strategy
+	6,  // 5: gitd.v1.PrepareResponse.progress:type_name -> gitd.v1.Progress
+	12, // 6: gitd.v1.PrepareResponse.result:type_name -> gitd.v1.WorkspaceResult
+	8,  // 7: gitd.v1.WorkspaceResult.pending_submodules:type_name -> gitd.v1.PendingSubmodule
+	0,  // 8: gitd.v1.WorkspaceResult.strategy:type_name -> gitd.v1.Strategy
+	4,  // 9: gitd.v1.UpdateRequest.credentials:type_name -> gitd.v1.Credential
+	6,  // 10: gitd.v1.UpdateResponse.progress:type_name -> gitd.v1.Progress
+	12, // 11: gitd.v1.UpdateResponse.result:type_name -> gitd.v1.WorkspaceResult
+	4,  // 12: gitd.v1.CheckoutRequest.credentials:type_name -> gitd.v1.Credential
+	6,  // 13: gitd.v1.CheckoutResponse.progress:type_name -> gitd.v1.Progress
+	12, // 14: gitd.v1.CheckoutResponse.result:type_name -> gitd.v1.WorkspaceResult
+	4,  // 15: gitd.v1.SyncSubmodulesRequest.credentials:type_name -> gitd.v1.Credential
+	6,  // 16: gitd.v1.SyncSubmodulesResponse.progress:type_name -> gitd.v1.Progress
+	19, // 17: gitd.v1.SyncSubmodulesResponse.result:type_name -> gitd.v1.SyncSubmodulesResult
+	7,  // 18: gitd.v1.SyncSubmodulesResult.submodules:type_name -> gitd.v1.SubmoduleState
+	8,  // 19: gitd.v1.SyncSubmodulesResult.pending_submodules:type_name -> gitd.v1.PendingSubmodule
+	7,  // 20: gitd.v1.DescribeResponse.submodules:type_name -> gitd.v1.SubmoduleState
+	0,  // 21: gitd.v1.DescribeResponse.strategy:type_name -> gitd.v1.Strategy
+	6,  // 22: gitd.v1.AdoptResponse.progress:type_name -> gitd.v1.Progress
+	26, // 23: gitd.v1.AdoptResponse.result:type_name -> gitd.v1.AdoptResult
+	4,  // 24: gitd.v1.PublishRequest.credentials:type_name -> gitd.v1.Credential
+	29, // 25: gitd.v1.PublishRequest.pull_request:type_name -> gitd.v1.PullRequestOptions
+	28, // 26: gitd.v1.PublishRequest.provenance:type_name -> gitd.v1.Provenance
+	30, // 27: gitd.v1.SubmodulePullRequest.pull_request:type_name -> gitd.v1.OpenedPullRequest
+	9,  // 28: gitd.v1.SubmodulePullRequest.failure:type_name -> gitd.v1.GitFailure
+	32, // 29: gitd.v1.PublishResponse.repository:type_name -> gitd.v1.PublishedRepository
+	32, // 30: gitd.v1.PublishResponse.submodules:type_name -> gitd.v1.PublishedRepository
+	30, // 31: gitd.v1.PublishResponse.pull_request:type_name -> gitd.v1.OpenedPullRequest
+	9,  // 32: gitd.v1.PublishResponse.pull_request_failure:type_name -> gitd.v1.GitFailure
+	31, // 33: gitd.v1.PublishResponse.submodule_pull_requests:type_name -> gitd.v1.SubmodulePullRequest
+	4,  // 34: gitd.v1.ProbeRequest.credentials:type_name -> gitd.v1.Credential
+	2,  // 35: gitd.v1.ProbeResponse.access:type_name -> gitd.v1.ProbeResponse.Access
+	9,  // 36: gitd.v1.ProbeResponse.failure:type_name -> gitd.v1.GitFailure
+	46, // 37: gitd.v1.ProbeResponse.commits:type_name -> gitd.v1.ProbeResponse.CommitsEntry
+	0,  // 38: gitd.v1.InfoResponse.strategy:type_name -> gitd.v1.Strategy
+	43, // 39: gitd.v1.PublishSettings.pull_requests:type_name -> gitd.v1.PullRequestSettings
+	3,  // 40: gitd.v1.PullRequestSettings.open:type_name -> gitd.v1.PullRequestSettings.Open
+	42, // 41: gitd.v1.SetSettingsRequest.settings:type_name -> gitd.v1.PublishSettings
+	42, // 42: gitd.v1.SetSettingsResponse.settings:type_name -> gitd.v1.PublishSettings
+	10, // 43: gitd.v1.WorkspaceService.Prepare:input_type -> gitd.v1.PrepareRequest
+	13, // 44: gitd.v1.WorkspaceService.Update:input_type -> gitd.v1.UpdateRequest
+	15, // 45: gitd.v1.WorkspaceService.Checkout:input_type -> gitd.v1.CheckoutRequest
+	17, // 46: gitd.v1.WorkspaceService.SyncSubmodules:input_type -> gitd.v1.SyncSubmodulesRequest
+	20, // 47: gitd.v1.WorkspaceService.Describe:input_type -> gitd.v1.DescribeRequest
+	22, // 48: gitd.v1.WorkspaceService.Remove:input_type -> gitd.v1.RemoveRequest
+	24, // 49: gitd.v1.WorkspaceService.Adopt:input_type -> gitd.v1.AdoptRequest
+	27, // 50: gitd.v1.WorkspaceService.Publish:input_type -> gitd.v1.PublishRequest
+	34, // 51: gitd.v1.WorkspaceService.Diff:input_type -> gitd.v1.DiffRequest
+	36, // 52: gitd.v1.RepositoryService.Probe:input_type -> gitd.v1.ProbeRequest
+	40, // 53: gitd.v1.ServerService.Info:input_type -> gitd.v1.InfoRequest
+	38, // 54: gitd.v1.ServerService.Retire:input_type -> gitd.v1.RetireRequest
+	44, // 55: gitd.v1.PublishingService.SetSettings:input_type -> gitd.v1.SetSettingsRequest
+	11, // 56: gitd.v1.WorkspaceService.Prepare:output_type -> gitd.v1.PrepareResponse
+	14, // 57: gitd.v1.WorkspaceService.Update:output_type -> gitd.v1.UpdateResponse
+	16, // 58: gitd.v1.WorkspaceService.Checkout:output_type -> gitd.v1.CheckoutResponse
+	18, // 59: gitd.v1.WorkspaceService.SyncSubmodules:output_type -> gitd.v1.SyncSubmodulesResponse
+	21, // 60: gitd.v1.WorkspaceService.Describe:output_type -> gitd.v1.DescribeResponse
+	23, // 61: gitd.v1.WorkspaceService.Remove:output_type -> gitd.v1.RemoveResponse
+	25, // 62: gitd.v1.WorkspaceService.Adopt:output_type -> gitd.v1.AdoptResponse
+	33, // 63: gitd.v1.WorkspaceService.Publish:output_type -> gitd.v1.PublishResponse
+	35, // 64: gitd.v1.WorkspaceService.Diff:output_type -> gitd.v1.DiffResponse
+	37, // 65: gitd.v1.RepositoryService.Probe:output_type -> gitd.v1.ProbeResponse
+	41, // 66: gitd.v1.ServerService.Info:output_type -> gitd.v1.InfoResponse
+	39, // 67: gitd.v1.ServerService.Retire:output_type -> gitd.v1.RetireResponse
+	45, // 68: gitd.v1.PublishingService.SetSettings:output_type -> gitd.v1.SetSettingsResponse
+	56, // [56:69] is the sub-list for method output_type
+	43, // [43:56] is the sub-list for method input_type
+	43, // [43:43] is the sub-list for extension type_name
+	43, // [43:43] is the sub-list for extension extendee
+	0,  // [0:43] is the sub-list for field type_name
 }
 
 func init() { file_gitd_v1_gitd_proto_init() }
@@ -7892,42 +3694,37 @@ func file_gitd_v1_gitd_proto_init() {
 		(*Revision_Branch)(nil),
 		(*Revision_Commit)(nil),
 	}
-	file_gitd_v1_gitd_proto_msgTypes[8].OneofWrappers = []any{
+	file_gitd_v1_gitd_proto_msgTypes[7].OneofWrappers = []any{
 		(*PrepareResponse_Progress)(nil),
 		(*PrepareResponse_Result)(nil),
 	}
-	file_gitd_v1_gitd_proto_msgTypes[11].OneofWrappers = []any{
+	file_gitd_v1_gitd_proto_msgTypes[10].OneofWrappers = []any{
 		(*UpdateResponse_Progress)(nil),
 		(*UpdateResponse_Result)(nil),
 	}
-	file_gitd_v1_gitd_proto_msgTypes[13].OneofWrappers = []any{
+	file_gitd_v1_gitd_proto_msgTypes[12].OneofWrappers = []any{
 		(*CheckoutResponse_Progress)(nil),
 		(*CheckoutResponse_Result)(nil),
 	}
-	file_gitd_v1_gitd_proto_msgTypes[15].OneofWrappers = []any{
+	file_gitd_v1_gitd_proto_msgTypes[14].OneofWrappers = []any{
 		(*SyncSubmodulesResponse_Progress)(nil),
 		(*SyncSubmodulesResponse_Result)(nil),
 	}
-	file_gitd_v1_gitd_proto_msgTypes[30].OneofWrappers = []any{
+	file_gitd_v1_gitd_proto_msgTypes[21].OneofWrappers = []any{
 		(*AdoptResponse_Progress)(nil),
 		(*AdoptResponse_Result)(nil),
 	}
-	file_gitd_v1_gitd_proto_msgTypes[34].OneofWrappers = []any{}
-	file_gitd_v1_gitd_proto_msgTypes[44].OneofWrappers = []any{
-		(*Side_Workspace)(nil),
-		(*Side_Branch)(nil),
-	}
-	file_gitd_v1_gitd_proto_msgTypes[79].OneofWrappers = []any{}
-	file_gitd_v1_gitd_proto_msgTypes[80].OneofWrappers = []any{}
+	file_gitd_v1_gitd_proto_msgTypes[25].OneofWrappers = []any{}
+	file_gitd_v1_gitd_proto_msgTypes[38].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_gitd_v1_gitd_proto_rawDesc), len(file_gitd_v1_gitd_proto_rawDesc)),
-			NumEnums:      9,
-			NumMessages:   102,
+			NumEnums:      4,
+			NumMessages:   43,
 			NumExtensions: 0,
-			NumServices:   6,
+			NumServices:   4,
 		},
 		GoTypes:           file_gitd_v1_gitd_proto_goTypes,
 		DependencyIndexes: file_gitd_v1_gitd_proto_depIdxs,

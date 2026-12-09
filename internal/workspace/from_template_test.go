@@ -18,26 +18,18 @@ import (
 	"github.com/dooservice/gitd/internal/template"
 )
 
-// treeMounter stands in for an overlay without privilege: "mounting" copies the lower
-// layers' trees into the target, the topmost last so it wins, keeping modification times,
-// and unmounting empties it.
-type treeMounter struct{}
+// treeMaker stands in for reflink where the filesystem cannot clone: it copies the
+// template's tree, keeping modification times, and unmaking removes it.
+type treeMaker struct{}
 
-func (treeMounter) MountOverlay(lowers []string, _, _, target string) error {
-	for index := len(lowers) - 1; index >= 0; index-- {
-		if err := exec.Command("cp", "-a", lowers[index]+"/.", target).Run(); err != nil {
-			return err
-		}
-	}
-	return nil
+func (treeMaker) Name() strategy.Name { return strategy.Reflink }
+
+func (treeMaker) Make(_ context.Context, template, dest string) error {
+	return exec.Command("cp", "-a", template, dest).Run()
 }
 
-func (treeMounter) Unmount(target string) error {
-	entries, _ := os.ReadDir(target)
-	for _, entry := range entries {
-		_ = os.RemoveAll(filepath.Join(target, entry.Name()))
-	}
-	return nil
+func (treeMaker) Unmake(_ context.Context, dest string) error {
+	return os.RemoveAll(dest)
 }
 
 func TestAWorkspaceMadeFromATemplateIsOnItsBranchAndUnmadeOnRemove(t *testing.T) {
@@ -61,14 +53,13 @@ func TestAWorkspaceMadeFromATemplateIsOnItsBranchAndUnmadeOnRemove(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, nil, nil)
+	keys, err := credentials.NewKeys(filepath.Join(root, "state"), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	workspaces := New([]string{roots}, runner, pool.New(pools, runner, keys, locks, nil, 0), locks, lock.NewQueue(4, 4, time.Minute), time.Hour)
 	templates := template.New(filepath.Join(root, "templates"), locks, workspaces)
-	maker := &strategy.OverlayMaker{Layers: filepath.Join(root, "layers"), Mounter: treeMounter{}}
-	workspaces.UseTemplates(templates, maker)
+	workspaces.UseTemplates(templates, treeMaker{})
 	ctx := context.Background()
 
 	agent := func(name string) job {
@@ -84,8 +75,8 @@ func TestAWorkspaceMadeFromATemplateIsOnItsBranchAndUnmadeOnRemove(t *testing.T)
 	if result.Commit != tip || result.Branch != "main" {
 		t.Errorf("result = %+v; want %s on main", result, tip)
 	}
-	if result.Strategy != gitdv1.Strategy_STRATEGY_OVERLAY || result.Layers == nil || result.Layers.GetLower() == "" {
-		t.Errorf("the result does not say it was made by overlay, with its layers: %+v", result)
+	if result.Strategy != gitdv1.Strategy_STRATEGY_REFLINK {
+		t.Errorf("the result does not say it was made from the template: %+v", result)
 	}
 	described, err := workspaces.Describe(ctx, &gitdv1.DescribeRequest{Path: agent("agent-1").path})
 	if err != nil {
@@ -94,8 +85,8 @@ func TestAWorkspaceMadeFromATemplateIsOnItsBranchAndUnmadeOnRemove(t *testing.T)
 	if described.GetBranch() != "main" || described.GetCommit() != tip || described.GetModified() || described.GetUrl() != repository.HTTPS() {
 		t.Errorf("described = %+v", described)
 	}
-	if described.GetStrategy() != gitdv1.Strategy_STRATEGY_OVERLAY || described.GetLayers().GetUpper() == "" {
-		t.Errorf("describe does not say it was made by overlay: %+v", described)
+	if described.GetStrategy() != gitdv1.Strategy_STRATEGY_REFLINK {
+		t.Errorf("describe does not say it was made from the template: %+v", described)
 	}
 	if head := run(t, agent("agent-1").path, "symbolic-ref", "HEAD"); head != "refs/heads/main" {
 		t.Errorf("HEAD is %s, not refs/heads/main", head)
@@ -121,34 +112,26 @@ func TestAWorkspaceMadeFromATemplateIsOnItsBranchAndUnmadeOnRemove(t *testing.T)
 	if _, err := os.Stat(agent("agent-1").path); err == nil {
 		t.Error("the removed workspace is still there")
 	}
-	if users := templates.Users(key); len(users) != 1 || users[0] != agent("agent-2").path {
-		t.Errorf("template users after remove = %v", users)
-	}
-	if len(maker.Records()) != 1 {
-		t.Errorf("layers left = %v; want agent-2's only", maker.Records())
-	}
 
 	full := agent("agent-3")
 	full.full = true
 	if workspaces.fromTemplate(full) {
 		t.Error("a whole-history workspace would be made from a template, which holds one commit")
 	}
-	for _, asked := range []strategy.Name{strategy.Copy, strategy.Reflink} {
-		other := agent("agent-4")
-		other.strategy = asked
-		if workspaces.fromTemplate(other) {
-			t.Errorf("asked for %s, the workspace would be made by overlay", asked)
-		}
+	copiedAgent := agent("agent-4")
+	copiedAgent.strategy = strategy.Copy
+	if workspaces.fromTemplate(copiedAgent) {
+		t.Error("asked for copy, the workspace would be made from the template")
 	}
 
 	written, err := workspaces.create(ctx, agent("agent-5"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if written.Strategy != gitdv1.Strategy_STRATEGY_COPY || written.Layers != nil {
+	if written.Strategy != gitdv1.Strategy_STRATEGY_COPY {
 		t.Errorf("a written workspace's result = %+v", written)
 	}
-	if made, _ := workspaces.made(ctx, agent("agent-5").path); made != gitdv1.Strategy_STRATEGY_COPY {
+	if made := workspaces.made(ctx, agent("agent-5").path); made != gitdv1.Strategy_STRATEGY_COPY {
 		t.Errorf("a written workspace reads as %v", made)
 	}
 }

@@ -53,8 +53,3 @@ func RecordOwners(dir string, paths []string) error {
 func ownersOf(dir string) string {
 	return filepath.Join(dir, "gitd-owned")
 }
-
-// OwnedCount is how many workspaces the pools under Dir own that are still on disk.
-func (pools *Pools) OwnedCount() int {
-	return len(pools.Owned())
-}

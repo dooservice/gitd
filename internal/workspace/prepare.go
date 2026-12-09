@@ -42,11 +42,6 @@ func (workspaces *Workspaces) Prepare(
 			return Result{}, err
 		}
 	}
-	if held == nil {
-		if err := workspaces.withinLimits(); err != nil {
-			return Result{}, err
-		}
-	}
 	if held == nil && !vacant(path) {
 		return Result{}, git.Fail(git.PathRefused,
 			"%s already holds something gitd did not make; adopt it or remove it first", path)
@@ -60,13 +55,6 @@ func (workspaces *Workspaces) Prepare(
 		strategy:   strategy.FromProto(request.GetStrategy()),
 		given:      credentials.FromProto(request.GetCredentials()),
 		report:     report,
-		warm:       request.GetWarm(),
-	}
-	if err := workspaces.canStandOnWarm(work, held != nil); err != nil {
-		return Result{}, err
-	}
-	if request.GetPoolInside() && (held != nil || work.submodules) {
-		return Result{}, git.Fail(git.Unsupported, "a workspace carries its pool when it is made, and without submodules")
 	}
 	if own := request.GetNewBranch(); own != "" {
 		if held != nil {
@@ -87,9 +75,6 @@ func (workspaces *Workspaces) Prepare(
 		result, err = workspaces.createFromTemplate(ctx, work)
 	} else {
 		result, err = workspaces.create(ctx, work)
-	}
-	if err == nil && request.GetPoolInside() {
-		result.PoolObjects, err = workspaces.carryPool(ctx, path, repository)
 	}
 	if own := request.GetNewBranch(); err == nil && own != "" {
 		if err = workspaces.startOwnBranch(ctx, path, own, result.Commit); err == nil {

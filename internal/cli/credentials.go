@@ -11,8 +11,8 @@ import (
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
 )
 
-// credentialFlags are a credential a command brings, on top of those gitd keeps. A token
-// is read from an environment variable, never given on the command line.
+// credentialFlags are the credential a command brings. A token is read from an environment
+// variable, never given on the command line.
 type credentialFlags struct {
 	tokenEnv, tokenUser, sshKey, prefix string
 }

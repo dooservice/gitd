@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
+	"github.com/dooservice/gitd/internal/audit"
 	"github.com/dooservice/gitd/internal/git"
 	"github.com/dooservice/gitd/internal/publishing"
 	"github.com/dooservice/gitd/internal/pullrequests"
@@ -143,7 +144,7 @@ func TestAnUpdateWithNothingNewGoesOnToThePullRequestOfTheBranch(t *testing.T) {
 	if asked := opener.asked; !asked.Update || asked.Title != "agent" || !strings.Contains(asked.Body, "1 file, +2 −0") {
 		t.Errorf("asked = %+v; want an update telling the whole branch", asked)
 	}
-	if len(recorded.kept) != 2 || recorded.kept[1].GetRefusal() != nil || recorded.kept[1].GetPullRequest() == nil {
+	if len(recorded.kept) != 2 || recorded.kept[1].Refusal != nil || recorded.kept[1].PullRequest == nil {
 		t.Errorf("recorded = %v", recorded.kept)
 	}
 
@@ -181,7 +182,7 @@ func TestEachSubmoduleHasItsPullRequestMergedFirstAndLinkedBack(t *testing.T) {
 	}}
 	answer := &gitdv1.PublishResponse{Branch: "agents/fix"}
 	workspaces.openPullRequest(ctx, request, web, publishing.Effective{}, submodules, answer)
-	workspaces.record(&gitdv1.AuditEntry{Branch: "agents/fix"}, answer, nil)
+	workspaces.record(&audit.Entry{Branch: "agents/fix"}, answer, nil)
 
 	if len(opener.all) != 3 || opener.all[0].Repository != auth || opener.all[2].Repository != web {
 		t.Fatalf("opened %v; want the submodules' first", opener.all)
@@ -207,7 +208,7 @@ func TestEachSubmoduleHasItsPullRequestMergedFirstAndLinkedBack(t *testing.T) {
 		linked.Title != "Fix login" || linked.Repository != auth {
 		t.Errorf("edited = %v", opener.edited)
 	}
-	if len(recorded.kept[0].GetSubmodulePullRequests()) != 2 {
+	if len(recorded.kept[0].SubmodulePullRequests) != 2 {
 		t.Errorf("recorded = %v", recorded.kept[0])
 	}
 }
@@ -254,7 +255,7 @@ func TestAProvenanceIsKeptAsToldAndCheckedFirst(t *testing.T) {
 	path := made(t, workspaces, roots, "agent", repository)
 	origin := &gitdv1.Provenance{Agent: "openhands", Model: "claude-opus-5-5", TaskUrl: "https://github.com/acme/web/issues/7"}
 	_, _ = workspaces.Publish(context.Background(), &gitdv1.PublishRequest{Path: path, Branch: "agents/x", Provenance: origin})
-	if got := recorded.kept[0].GetProvenance(); got.GetAgent() != "openhands" || got.GetTaskUrl() != origin.GetTaskUrl() {
+	if got := recorded.kept[0].Provenance; got.GetAgent() != "openhands" || got.GetTaskUrl() != origin.GetTaskUrl() {
 		t.Errorf("recorded provenance = %v", got)
 	}
 	for _, bad := range []*gitdv1.Provenance{{TaskUrl: "http://example.com/1"}, {Agent: "two\nlines"}, {Model: strings.Repeat("m", 201)}} {

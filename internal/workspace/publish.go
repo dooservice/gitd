@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
+	"github.com/dooservice/gitd/internal/audit"
 	"github.com/dooservice/gitd/internal/credentials"
 	"github.com/dooservice/gitd/internal/git"
 	"github.com/dooservice/gitd/internal/repo"
@@ -31,7 +32,7 @@ func (workspaces *Workspaces) Publish(
 	ctx context.Context, request *gitdv1.PublishRequest,
 ) (answer *gitdv1.PublishResponse, err error) {
 	branch := request.GetBranch()
-	entry := &gitdv1.AuditEntry{
+	entry := &audit.Entry{
 		Workspace: request.GetPath(), Branch: branch, RequestedBy: request.GetRequestedBy(), Provenance: request.GetProvenance(),
 	}
 	defer func() { workspaces.record(entry, answer, err) }()
@@ -47,7 +48,7 @@ func (workspaces *Workspaces) Publish(
 		return nil, err
 	}
 	defer release()
-	entry.Url = repository.HTTPS()
+	entry.URL = repository.HTTPS()
 	if branch == "" {
 		if branch, err = workspaces.onOwnBranch(ctx, path); err != nil {
 			return nil, err

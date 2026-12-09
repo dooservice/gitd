@@ -68,14 +68,12 @@ func (store *Store) For(repository repo.Repo) Effective {
 	return effective
 }
 
-// preset is the preset of a name as it applies now; none for no name.
-func (store *Store) preset(name string) *gitdv1.Preset {
+// preset is the preset of a name as it applies; none for no name.
+func (store *Store) preset(name string) *Preset {
 	if name == "" {
 		return nil
 	}
-	store.guard.RLock()
-	defer store.guard.RUnlock()
-	_, preset := store.namedLocked(name)
+	_, preset := store.named(name)
 	return preset
 }
 

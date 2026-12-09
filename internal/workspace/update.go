@@ -92,6 +92,6 @@ func (workspaces *Workspaces) moveTo(ctx context.Context, work job) (Result, err
 	if err != nil {
 		return Result{}, err
 	}
-	result.Strategy, result.Layers = workspaces.made(ctx, work.path)
+	result.Strategy = workspaces.made(ctx, work.path)
 	return result, workspaces.settled(ctx, work, result, used)
 }

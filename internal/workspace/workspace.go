@@ -16,7 +16,6 @@ import (
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
 	"github.com/dooservice/gitd/internal/credentials"
-	"github.com/dooservice/gitd/internal/events"
 	"github.com/dooservice/gitd/internal/git"
 	"github.com/dooservice/gitd/internal/lock"
 	"github.com/dooservice/gitd/internal/pool"
@@ -40,10 +39,6 @@ type Workspaces struct {
 	// templates and maker make workspaces from templates; a nil maker writes every file.
 	templates *template.Store
 	maker     strategy.Maker
-	// events, when set, are told what happens to each workspace.
-	events *events.Bus
-	// limits hold a tenant's part to its share; zero values are no limit.
-	limits Limits
 	// publishing is the rules publishes follow.
 	publishing Publishing
 }
@@ -76,18 +71,15 @@ type Result struct {
 	Branch   string
 	Pending  []*gitdv1.PendingSubmodule
 	Strategy gitdv1.Strategy
-	Layers   *gitdv1.Layers
 	// LFS are the patterns sent to git LFS, whose files are pointers in the workspace.
 	LFS []string
-	// PoolObjects is the pool's objects directory, for a workspace carrying its pool.
-	PoolObjects string
 }
 
 // Proto is the result as the contract carries it.
 func (result Result) Proto() *gitdv1.WorkspaceResult {
 	return &gitdv1.WorkspaceResult{
 		Commit: result.Commit, Branch: result.Branch, PendingSubmodules: result.Pending,
-		Strategy: result.Strategy, Layers: result.Layers, LfsPatterns: result.LFS, PoolObjects: result.PoolObjects,
+		Strategy: result.Strategy, LfsPatterns: result.LFS,
 	}
 }
 
@@ -104,8 +96,6 @@ type job struct {
 	report     Report
 	// strategy is how the job asks for a new workspace to be made, "" for gitd's choice.
 	strategy strategy.Name
-	// warm is the warm layer a new workspace stands on, "" for none.
-	warm string
 }
 
 // want is what the job needs of its pool: the commit it goes to, the whole history, or the

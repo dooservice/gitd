@@ -16,7 +16,8 @@ const (
 )
 
 // Diff writes the unified diff of a workspace's changes — of the files asked for, or all
-// — as git writes it, from the copies Changes compares, cut short at a size.
+// — as git writes it, from copies aside of each file as the base commit and the workspace
+// have it, cut short at a size.
 func (workspaces *Workspaces) Diff(ctx context.Context, request *gitdv1.DiffRequest) (*gitdv1.DiffResponse, error) {
 	set, err := workspaces.changeSet(ctx, request.GetPath(), request.GetIncludeIgnored())
 	if err != nil {

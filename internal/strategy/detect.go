@@ -4,114 +4,29 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
-// Detect picks how workspaces are made on this machine, from what is wanted — Overlay or
-// Reflink by name, Copy, or "" for the best there is — and says why. A nil Maker is Copy:
-// the workspace package writes the files, as it always has. Nothing fails here: a strategy
-// that cannot run falls back to copy, with the reason.
+// Detect picks how workspaces are made on this machine, from what is wanted — Reflink or
+// Copy by name, or "" for the best there is — and says why. A nil Maker is Copy: the
+// workspace package writes the files, as it always has. Nothing fails here: a strategy that
+// cannot run falls back to copy, with the reason.
 //
-// state is where templates and layers live; roots are where workspaces are made; mounters
-// are tried in order — the kernel's own, then gitd-mount — and the first that mounts a
-// probe overlay in those very places is the one used.
-func Detect(want Name, state string, roots []string, mounters ...Mounter) (Maker, string) {
-	switch want {
-	case Copy:
+// state is where templates live, and roots are where workspaces are made: templates are
+// cloned only when a probe clones a file under state and every root is on its filesystem.
+func Detect(want Name, state string, roots []string) (Maker, string) {
+	if want == Copy {
 		return nil, "configured"
-	case Reflink:
-		if err := probeReflink(state, roots); err != nil {
-			return nil, "reflink cannot run here: " + err.Error()
-		}
+	}
+	err := probeReflink(state, roots)
+	switch {
+	case want == Reflink && err != nil:
+		return nil, "reflink cannot run here: " + err.Error()
+	case want == Reflink:
 		return ReflinkMaker{}, "configured"
+	case err != nil:
+		return nil, "templates cannot be cloned here: " + err.Error()
 	}
-	if onOverlay(state) {
-		return nil, "overlay cannot run here: " + state + " is itself on an overlay, as a container's own filesystem is: put it on a volume or a host directory"
-	}
-	var reasons []string
-	for _, mounter := range mounters {
-		if err := probeOverlay(state, roots, mounter); err != nil {
-			reasons = append(reasons, fmt.Sprintf("%T: %v", mounter, err))
-			continue
-		}
-		return &OverlayMaker{Layers: filepath.Join(state, "layers"), Mounter: mounter}, fmt.Sprintf("an overlay mounts here, by %T", mounter)
-	}
-	why := "overlay cannot run here: " + strings.Join(reasons, "; ")
-	if preferReflink {
-		err := probeReflink(state, roots)
-		if err == nil {
-			return ReflinkMaker{}, "templates are cloned here, with no overlay: " + why
-		}
-		why += "; templates cannot be cloned here: " + err.Error()
-	}
-	return nil, why
-}
-
-// probeOverlay mounts a small overlay where real ones go — its lower layer among the
-// templates, its upper and work among the layers, its target in the first root — writes
-// through it and reads it back.
-func probeOverlay(state string, roots []string, mounter Mounter) error {
-	if len(roots) == 0 {
-		return fmt.Errorf("no root to mount a workspace in")
-	}
-	templates, layers := filepath.Join(state, "templates"), filepath.Join(state, "layers")
-	for _, dir := range append([]string{templates, layers}, roots[0]) {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return err
-		}
-	}
-	lower, err := probeDir(templates, ".probe-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(lower)
-	layer, err := probeDir(layers, ".probe-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(layer)
-	merged, err := probeDir(roots[0], ".gitd-probe-")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(merged)
-	upper, work := filepath.Join(layer, "upper"), filepath.Join(layer, "work")
-	for _, dir := range []string{upper, work} {
-		if err := os.Mkdir(dir, 0o755); err != nil {
-			return err
-		}
-	}
-	if err := os.WriteFile(filepath.Join(lower, "below"), []byte("below"), 0o644); err != nil {
-		return err
-	}
-	if err := mounter.MountOverlay([]string{lower}, upper, work, merged); err != nil {
-		return err
-	}
-	defer func() { _ = mounter.Unmount(merged) }()
-	if read, err := os.ReadFile(filepath.Join(merged, "below")); err != nil || string(read) != "below" {
-		return fmt.Errorf("the template does not show through: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(merged, "above"), []byte("above"), 0o644); err != nil {
-		return fmt.Errorf("the layer cannot be written: %w", err)
-	}
-	if _, err := os.Stat(filepath.Join(lower, "above")); err == nil {
-		return fmt.Errorf("a write reached the template")
-	}
-	return nil
-}
-
-// probeDir makes a directory for the probe with the mode real layers have: gitd-mount, root
-// without CAP_DAC_READ_SEARCH, cannot enter the private directory os.MkdirTemp makes.
-func probeDir(parent, pattern string) (string, error) {
-	dir, err := os.MkdirTemp(parent, pattern)
-	if err != nil {
-		return "", err
-	}
-	if err := os.Chmod(dir, 0o755); err != nil {
-		_ = os.Remove(dir)
-		return "", err
-	}
-	return dir, nil
+	return ReflinkMaker{}, "templates are cloned here"
 }
 
 // probeReflink clones a file under state, and wants every root on state's filesystem:

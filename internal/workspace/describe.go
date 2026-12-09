@@ -40,7 +40,7 @@ func (workspaces *Workspaces) Describe(
 		return nil, err
 	}
 	described.Branch, _ = workspaces.following(ctx, path)
-	described.Strategy, described.Layers = workspaces.made(ctx, path)
+	described.Strategy = workspaces.made(ctx, path)
 	described.LfsPatterns = workspaces.LFS(path)
 	status, err := workspaces.runner.Run(ctx, git.Cmd{Dir: path, Args: []string{
 		"status", "--porcelain=v1", "--untracked-files=no", "--ignore-submodules=dirty",
@@ -74,14 +74,7 @@ func (workspaces *Workspaces) Remove(ctx context.Context, request *gitdv1.Remove
 	if held == nil {
 		return git.Fail(git.PathRefused, "%s is not a workspace gitd made", path)
 	}
-	if err := poolStillMounted(path); err != nil {
-		return err
-	}
-	if workspaces.madeByMaker(path) {
-		if err := workspaces.unmake(ctx, path); err != nil {
-			return err
-		}
-	} else if err := os.RemoveAll(path); err != nil {
+	if err := os.RemoveAll(path); err != nil {
 		return err
 	}
 	if err := workspaces.pools.Disown(ctx, *held, path); err != nil {
@@ -96,6 +89,5 @@ func (workspaces *Workspaces) Remove(ctx context.Context, request *gitdv1.Remove
 	if err := workspaces.pools.Forget(ctx, *held, path); err != nil {
 		return err
 	}
-	workspaces.events.Tell(&gitdv1.WatchResponse{Kind: gitdv1.WatchResponse_KIND_REMOVED, Path: path})
 	return nil
 }

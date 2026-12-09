@@ -21,7 +21,7 @@ var (
 
 // File is the presets and settings of the configuration file.
 type File struct {
-	Presets  []*gitdv1.Preset
+	Presets  []*Preset
 	Settings []*gitdv1.PublishSettings
 }
 
@@ -39,25 +39,25 @@ func FromFile(publish config.Publish) (File, error) {
 	return File{Presets: presets, Settings: settings}, nil
 }
 
-func presetsFromFile(declared []config.PublishPreset) ([]*gitdv1.Preset, error) {
-	read := make([]*gitdv1.Preset, 0, len(declared))
+func presetsFromFile(declared []config.PublishPreset) ([]*Preset, error) {
+	read := make([]*Preset, 0, len(declared))
 	for index, preset := range declared {
-		kept, err := normalizedPreset(&gitdv1.Preset{
+		kept := &Preset{
 			Name: preset.Name, ProtectedPaths: preset.ProtectedPaths, KeptPaths: preset.KeptPaths,
 			MaxChangedFiles: preset.MaxChangedFiles,
-		}, gitdv1.Preset_ORIGIN_FILE)
-		if err != nil {
+		}
+		if err := normalizedPreset(kept); err != nil {
 			return nil, fmt.Errorf("publish.presets[%d]: %w", index, err)
 		}
-		if slices.ContainsFunc(read, func(other *gitdv1.Preset) bool { return other.GetName() == kept.GetName() }) {
-			return nil, fmt.Errorf("publish.presets: %q is written twice", kept.GetName())
+		if slices.ContainsFunc(read, func(other *Preset) bool { return other.Name == kept.Name }) {
+			return nil, fmt.Errorf("publish.presets: %q is written twice", kept.Name)
 		}
 		read = append(read, kept)
 	}
 	return read, nil
 }
 
-func settingsFromFile(publish config.Publish, presets []*gitdv1.Preset) ([]*gitdv1.PublishSettings, error) {
+func settingsFromFile(publish config.Publish, presets []*Preset) ([]*gitdv1.PublishSettings, error) {
 	read := make([]*gitdv1.PublishSettings, 0, len(publish.Settings)+1)
 	everyRepository := -1
 	for index, setting := range publish.Settings {
@@ -65,7 +65,7 @@ func settingsFromFile(publish config.Publish, presets []*gitdv1.Preset) ([]*gitd
 		if err != nil {
 			return nil, fmt.Errorf("publish.settings[%d] (%q): %w", index, setting.Prefix, err)
 		}
-		known := slices.ContainsFunc(presets, func(preset *gitdv1.Preset) bool { return preset.GetName() == setting.Preset })
+		known := slices.ContainsFunc(presets, func(preset *Preset) bool { return preset.Name == setting.Preset })
 		if setting.Preset != "" && setting.Preset != RecommendedName && !known {
 			return nil, fmt.Errorf("publish.settings[%d] (%q): %w: no preset %q", index, setting.Prefix, ErrInvalid, setting.Preset)
 		}

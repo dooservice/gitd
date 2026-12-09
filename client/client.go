@@ -1,5 +1,5 @@
-// Package client calls a gitd, on its Unix socket or on the network: for programs written in
-// Go, and for gitd's own command line and MCP server.
+// Package client calls a gitd on its Unix socket: for programs written in Go, and for gitd's
+// own command line.
 //
 // It speaks the Connect protocol over HTTP/1.1, which the server answers besides gRPC, so
 // a stream of progress needs nothing more than the standard library.
@@ -7,15 +7,10 @@ package client
 
 import (
 	"context"
-	"crypto/tls"
-	"crypto/x509"
 	"errors"
-	"fmt"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
-	"strings"
 
 	"connectrpc.com/connect"
 
@@ -32,116 +27,37 @@ type Client struct {
 	Workspaces   gitdv1connect.WorkspaceServiceClient
 	Repositories gitdv1connect.RepositoryServiceClient
 	Server       gitdv1connect.ServerServiceClient
-	Connections  gitdv1connect.ConnectionServiceClient
 	Publishing   gitdv1connect.PublishingServiceClient
-	Endpoint     gitdv1connect.EndpointServiceClient
 }
 
-// New returns the gitd that answers on socket, with no key. Nothing is dialled until the
-// first call.
+// New returns the gitd that answers on socket: the one given, else $GITD_SOCKET, else the
+// default. Nothing is dialled until the first call.
 func New(socket string) *Client {
-	built, _ := Open(Options{Socket: socket})
-	return built
-}
-
-// Options say which gitd to call and how: on its Unix socket, or at URL on the network
-// (https, or http on a private network), with Key naming the caller's tenant, and CAFile
-// the certificate authority of a gitd whose certificate the system does not trust. With
-// neither Socket nor URL, the socket is $GITD_SOCKET, then that of the gitd `gitd up` runs
-// for the user when it is there, then the system's default.
-type Options struct {
-	Socket string
-	URL    string
-	Key    string
-	CAFile string
-}
-
-// socket is the socket to call: the one given, else $GITD_SOCKET, else the user's own
-// gitd's when it is there, else the system's default.
-func (options Options) socket() string {
-	if options.Socket != "" {
-		return options.Socket
-	}
-	if from := os.Getenv(SocketVariable); from != "" {
-		return from
-	}
-	if user, ok := config.ForUser(); ok {
-		if info, err := os.Stat(user.Socket); err == nil && info.Mode()&os.ModeSocket != 0 {
-			return user.Socket
-		}
-	}
-	return config.DefaultSocket
-}
-
-// Open returns the gitd options name. Nothing is dialled until the first call.
-func Open(options Options) (*Client, error) {
-	var transport http.RoundTripper
-	base := "http://gitd"
-	if options.URL != "" {
-		parsed, err := url.Parse(options.URL)
-		if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" {
-			return nil, fmt.Errorf("%q is not the address of a gitd: https://host:port", options.URL)
-		}
-		secured, err := secureTransport(options.CAFile)
-		if err != nil {
-			return nil, err
-		}
-		transport, base = secured, strings.TrimSuffix(options.URL, "/")
-	} else {
-		socket := options.socket()
-		transport = &http.Transport{
-			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-				return (&net.Dialer{}).DialContext(ctx, "unix", socket)
-			},
-		}
-	}
-	if options.Key != "" {
-		transport = keyed{key: options.Key, next: transport}
+	socket = socketOf(socket)
+	transport := &http.Transport{
+		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			return (&net.Dialer{}).DialContext(ctx, "unix", socket)
+		},
 	}
 	httpClient := &http.Client{Transport: transport}
+	const base = "http://gitd"
 	return &Client{
 		Workspaces:   gitdv1connect.NewWorkspaceServiceClient(httpClient, base),
 		Repositories: gitdv1connect.NewRepositoryServiceClient(httpClient, base),
 		Server:       gitdv1connect.NewServerServiceClient(httpClient, base),
-		Connections:  gitdv1connect.NewConnectionServiceClient(httpClient, base),
 		Publishing:   gitdv1connect.NewPublishingServiceClient(httpClient, base),
-		Endpoint:     gitdv1connect.NewEndpointServiceClient(httpClient, base),
-	}, nil
+	}
 }
 
-// secureTransport speaks to a gitd on the network, trusting caFile's authority besides the
-// system's when given.
-func secureTransport(caFile string) (*http.Transport, error) {
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.ForceAttemptHTTP2 = true
-	if caFile == "" {
-		return transport, nil
+// socketOf is the socket to call: the one given, else $GITD_SOCKET, else the default.
+func socketOf(given string) string {
+	if given != "" {
+		return given
 	}
-	pem, err := os.ReadFile(caFile)
-	if err != nil {
-		return nil, err
+	if from := os.Getenv(SocketVariable); from != "" {
+		return from
 	}
-	pool, err := x509.SystemCertPool()
-	if err != nil {
-		pool = x509.NewCertPool()
-	}
-	if !pool.AppendCertsFromPEM(pem) {
-		return nil, fmt.Errorf("%s holds no certificate", caFile)
-	}
-	transport.TLSClientConfig = &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}
-	return transport, nil
-}
-
-// keyed brings the caller's key on every request.
-type keyed struct {
-	key  string
-	next http.RoundTripper
-}
-
-func (transport keyed) RoundTrip(request *http.Request) (*http.Response, error) {
-	request = request.Clone(request.Context())
-	request.Header.Set("Authorization", "Bearer "+transport.key)
-	return transport.next.RoundTrip(request)
+	return config.DefaultSocket
 }
 
 // Progress is told what git is doing while a long operation runs.
@@ -243,12 +159,6 @@ func (client *Client) Describe(ctx context.Context, path string) (*gitdv1.Descri
 	return answer.Msg, nil
 }
 
-// List is every workspace gitd made, with what Describe says of each and the branches
-// published from it.
-func (client *Client) List(ctx context.Context) (*gitdv1.ListResponse, error) {
-	return unary(ctx, client.Workspaces.List, &gitdv1.ListRequest{})
-}
-
 // Remove deletes a workspace.
 func (client *Client) Remove(ctx context.Context, path string) error {
 	_, err := client.Workspaces.Remove(ctx, connect.NewRequest(&gitdv1.RemoveRequest{Path: path}))
@@ -291,15 +201,6 @@ func (client *Client) Retire(ctx context.Context, unusedForSeconds int64) (*gitd
 	return answer.Msg, nil
 }
 
-// Audit reads the audit log: every publish, done or refused, newest first.
-func (client *Client) Audit(ctx context.Context, request *gitdv1.AuditRequest) (*gitdv1.AuditResponse, error) {
-	answer, err := client.Server.Audit(ctx, connect.NewRequest(request))
-	if err != nil {
-		return nil, err
-	}
-	return answer.Msg, nil
-}
-
 // Reason is why gitd refused a call, as the contract names it, and what git said, read
 // from the error's typed detail; empty when the error is not one of gitd's refusals.
 func Reason(err error) (reason, said string) {
@@ -319,63 +220,23 @@ func Reason(err error) (reason, said string) {
 	return "", refused.Message()
 }
 
-// Changes says what was changed in a workspace since gitd last put it on a commit.
-func (client *Client) Changes(ctx context.Context, request *gitdv1.ChangesRequest) (*gitdv1.ChangesResponse, error) {
-	return unary(ctx, client.Workspaces.Changes, request)
-}
-
 // Diff writes the unified diff of a workspace's changes.
 func (client *Client) Diff(ctx context.Context, request *gitdv1.DiffRequest) (*gitdv1.DiffResponse, error) {
 	return unary(ctx, client.Workspaces.Diff, request)
 }
 
-// Compare says how two works differ.
-func (client *Client) Compare(ctx context.Context, request *gitdv1.CompareRequest) (*gitdv1.CompareResponse, error) {
-	return unary(ctx, client.Workspaces.Compare, request)
+// SetSettings keeps the publishing settings of a prefix.
+func (client *Client) SetSettings(ctx context.Context, settings *gitdv1.PublishSettings) (*gitdv1.SetSettingsResponse, error) {
+	return unary(ctx, client.Publishing.SetSettings, &gitdv1.SetSettingsRequest{Settings: settings})
 }
 
-// Seal makes an overlay workspace's own layer a warm layer of its repository.
-func (client *Client) Seal(ctx context.Context, request *gitdv1.SealRequest) (*gitdv1.SealResponse, error) {
-	return unary(ctx, client.Workspaces.Seal, request)
-}
-
-// ListWarm lists the warm layers of a repository.
-func (client *Client) ListWarm(ctx context.Context, request *gitdv1.ListWarmRequest) (*gitdv1.ListWarmResponse, error) {
-	return unary(ctx, client.Workspaces.ListWarm, request)
-}
-
-// Conflicts says which pairs of works do not merge cleanly.
-func (client *Client) Conflicts(ctx context.Context, request *gitdv1.ConflictsRequest) (*gitdv1.ConflictsResponse, error) {
-	return unary(ctx, client.Workspaces.Conflicts, request)
-}
-
-// Watch hands each event of the workspaces at paths, or of every one, to told, until ctx
-// ends or gitd ends the watch.
-func (client *Client) Watch(ctx context.Context, paths []string, told func(*gitdv1.WatchResponse)) error {
-	stream, err := client.Workspaces.Watch(ctx, connect.NewRequest(&gitdv1.WatchRequest{Paths: paths}))
+// unary calls one method and answers its message.
+func unary[Request, Response any](
+	ctx context.Context, call func(context.Context, *connect.Request[Request]) (*connect.Response[Response], error), request *Request,
+) (*Response, error) {
+	answer, err := call(ctx, connect.NewRequest(request))
 	if err != nil {
-		return err
+		return nil, err
 	}
-	for stream.Receive() {
-		told(stream.Msg())
-	}
-	if err := stream.Err(); err != nil && ctx.Err() == nil {
-		return err
-	}
-	return nil
-}
-
-// IssueToken issues a token of gitd's endpoint for a sandbox.
-func (client *Client) IssueToken(ctx context.Context, request *gitdv1.IssueTokenRequest) (*gitdv1.IssueTokenResponse, error) {
-	return unary(ctx, client.Endpoint.IssueToken, request)
-}
-
-// RevokeToken ends a token of gitd's endpoint.
-func (client *Client) RevokeToken(ctx context.Context, request *gitdv1.RevokeTokenRequest) (*gitdv1.RevokeTokenResponse, error) {
-	return unary(ctx, client.Endpoint.RevokeToken, request)
-}
-
-// ListTokens lists the endpoint's tokens alive.
-func (client *Client) ListTokens(ctx context.Context) (*gitdv1.ListTokensResponse, error) {
-	return unary(ctx, client.Endpoint.ListTokens, &gitdv1.ListTokensRequest{})
+	return answer.Msg, nil
 }

@@ -7,16 +7,18 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dooservice/gitd/internal/connections"
 	"github.com/dooservice/gitd/internal/credentials"
 	"github.com/dooservice/gitd/internal/git"
 	"github.com/dooservice/gitd/internal/repo"
 )
 
+// acme is the credentials a publish to github.com/acme brings.
+var acme = []credentials.Credential{{Prefix: "https://github.com/acme", Token: "ghp_given"}}
+
 func TestAPullRequestIsOpenedWithTheCredentialThatReachesTheRepository(t *testing.T) {
 	asked := map[string]map[string]any{}
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		if request.Header.Get("Authorization") != "Bearer ghp_kept" {
+		if request.Header.Get("Authorization") != "Bearer ghp_given" {
 			writer.WriteHeader(http.StatusUnauthorized)
 			return
 		}
@@ -36,14 +38,14 @@ func TestAPullRequestIsOpenedWithTheCredentialThatReachesTheRepository(t *testin
 		}
 	}))
 	defer server.Close()
-	keys, err := credentials.NewKeys(t.TempDir(), nil, nil, []credentials.Credential{credentials.KeptToken("https://github.com/acme", "ghp_kept", "")})
+	keys, err := credentials.NewKeys(t.TempDir(), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	opener := New(keys, connections.GitHub{UserAgent: "gitd/test", APIBase: server.URL})
+	opener := New(keys, NewAPI(server.URL, "gitd/test"))
 	web, _ := repo.Of("https://github.com/acme/web")
 	opened, err := opener.Open(context.Background(), Request{
-		Repository: web, Branch: "agents/fix", Title: "Fix login", Body: "body", Draft: true,
+		Repository: web, Branch: "agents/fix", Given: acme, Title: "Fix login", Body: "body", Draft: true,
 		Labels: []string{"agent"}, Reviewers: []string{"josue"},
 	})
 	if err != nil {
@@ -58,12 +60,14 @@ func TestAPullRequestIsOpenedWithTheCredentialThatReachesTheRepository(t *testin
 }
 
 func TestAPullRequestElsewhereThanGitHubIsUnsupported(t *testing.T) {
-	keys, err := credentials.NewKeys(t.TempDir(), nil, nil, []credentials.Credential{credentials.KeptToken("https://gitlab.com/acme", "glpat", "")})
+	keys, err := credentials.NewKeys(t.TempDir(), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	tools, _ := repo.Of("https://gitlab.com/acme/tools")
-	_, err = New(keys, connections.GitHub{}).Open(context.Background(), Request{Repository: tools, Branch: "agents/x"})
+	_, err = New(keys, NewAPI(GitHubAPI, "gitd/test")).Open(context.Background(), Request{
+		Repository: tools, Branch: "agents/x", Given: []credentials.Credential{{Prefix: "https://gitlab.com/acme", Token: "glpat"}},
+	})
 	if failure, ok := git.AsFailure(err); !ok || failure.Reason != git.Unsupported {
 		t.Errorf("err = %v", err)
 	}
@@ -93,15 +97,15 @@ func TestAnUpdateEditsThePullRequestOpenFromTheBranchAndOpensOneOtherwise(t *tes
 		}
 	}))
 	defer server.Close()
-	keys, err := credentials.NewKeys(t.TempDir(), nil, nil, []credentials.Credential{credentials.KeptToken("https://github.com/acme", "ghp_kept", "")})
+	keys, err := credentials.NewKeys(t.TempDir(), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	opener := New(keys, connections.GitHub{UserAgent: "gitd/test", APIBase: server.URL})
+	opener := New(keys, NewAPI(server.URL, "gitd/test"))
 	web, _ := repo.Of("https://github.com/acme/web")
 	ctx := context.Background()
 	updated, err := opener.Open(ctx, Request{
-		Repository: web, Branch: "agents/fix", Title: "Fix login", Body: "body 2", Labels: []string{"agent"}, Update: true,
+		Repository: web, Branch: "agents/fix", Given: acme, Title: "Fix login", Body: "body 2", Labels: []string{"agent"}, Update: true,
 	})
 	if err != nil || !updated.GetUpdated() || updated.GetNumber() != 7 {
 		t.Fatalf("updated = %v, %v", updated, err)
@@ -109,11 +113,11 @@ func TestAnUpdateEditsThePullRequestOpenFromTheBranchAndOpensOneOtherwise(t *tes
 	if edited["title"] != "Fix login" || edited["body"] != "body 2" || len(asked) != 2 {
 		t.Errorf("edited = %v after %v; want only the title and body written", edited, asked)
 	}
-	opened, err := opener.Open(ctx, Request{Repository: web, Branch: "agents/new", Title: "New", Update: true})
+	opened, err := opener.Open(ctx, Request{Repository: web, Branch: "agents/new", Given: acme, Title: "New", Update: true})
 	if err != nil || opened.GetUpdated() || opened.GetNumber() != 8 {
 		t.Errorf("opened = %v, %v; want a new one where none was open", opened, err)
 	}
-	if err := opener.Edit(ctx, Request{Repository: web, Title: "Fix", Body: "body 3"}, 7); err != nil || edited["body"] != "body 3" {
+	if err := opener.Edit(ctx, Request{Repository: web, Given: acme, Title: "Fix", Body: "body 3"}, 7); err != nil || edited["body"] != "body 3" {
 		t.Errorf("Edit = %v, edited %v", err, edited)
 	}
 }

@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -36,19 +35,6 @@ func makers(t *testing.T) []maker {
 	}
 	makers := []maker{copied}
 
-	if os.Geteuid() == 0 {
-		var overlay *strategy.OverlayMaker
-		makers = append(makers, maker{
-			name: "overlay",
-			where: func(t *testing.T) string {
-				dir := t.TempDir()
-				overlay = &strategy.OverlayMaker{Layers: filepath.Join(dir, "layers"), Mounter: strategy.Kernel{}}
-				return dir
-			},
-			make:   func(ctx context.Context, template, dest string) error { return overlay.Make(ctx, template, dest) },
-			unmake: func(ctx context.Context, dest string) error { return overlay.Unmake(ctx, dest) },
-		})
-	}
 	if xfs := os.Getenv("GITD_CONFORMANCE_XFS"); xfs != "" {
 		makers = append(makers, maker{
 			name: "reflink",
@@ -127,10 +113,7 @@ func agentWork(t *testing.T, ws, main, feature string) {
 	must(t, os.Remove(filepath.Join(ws, "src", "old.go")))
 	must(t, os.Chmod(filepath.Join(ws, "run.sh"), 0o644))
 	changed := " M README.md\n M run.sh\n D src/old.go\n?? src/new.go"
-	if runtime.GOOS == "windows" {
-		changed = " M README.md\n D src/old.go\n?? src/new.go"
-	}
-	expect(t, status(t, ws), changed, "after a delete and a mode change, which Windows does not keep")
+	expect(t, status(t, ws), changed, "after a delete and a mode change")
 
 	git(t, ws, "stash", "push", "-q", "--include-untracked")
 	expect(t, status(t, ws), "", "after stash")

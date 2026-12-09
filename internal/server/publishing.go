@@ -2,21 +2,19 @@ package server
 
 import (
 	"context"
+	"errors"
+	"log/slog"
 
 	"connectrpc.com/connect"
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
+	"github.com/dooservice/gitd/internal/audit"
+	"github.com/dooservice/gitd/internal/publishing"
 )
 
 // publishingHandlers answers PublishingService.
 type publishingHandlers struct {
 	server *Server
-}
-
-func (handlers *publishingHandlers) GetSettings(
-	context.Context, *connect.Request[gitdv1.GetSettingsRequest],
-) (*connect.Response[gitdv1.GetSettingsResponse], error) {
-	return connect.NewResponse(&gitdv1.GetSettingsResponse{Settings: handlers.server.Publishing.All()}), nil
 }
 
 func (handlers *publishingHandlers) SetSettings(
@@ -26,45 +24,31 @@ func (handlers *publishingHandlers) SetSettings(
 	if err != nil {
 		return nil, refuseChange(err)
 	}
-	handlers.server.recordChange(gitdv1.ConfigurationChange_ACTION_SETTINGS_SET, set.GetUrlPrefix(), set.GetUrlPrefix())
+	handlers.server.recordChange(set.GetUrlPrefix())
 	return connect.NewResponse(&gitdv1.SetSettingsResponse{Settings: set}), nil
 }
 
-func (handlers *publishingHandlers) RemoveSettings(
-	_ context.Context, request *connect.Request[gitdv1.RemoveSettingsRequest],
-) (*connect.Response[gitdv1.RemoveSettingsResponse], error) {
-	prefix := request.Msg.GetUrlPrefix()
-	if err := handlers.server.Publishing.Remove(prefix); err != nil {
-		return nil, refuseChange(err)
+// refuseChange turns why a change to the settings was refused into what the caller reads.
+func refuseChange(err error) error {
+	switch {
+	case errors.Is(err, publishing.ErrInvalid):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, publishing.ErrFromFile):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	default:
+		return connect.NewError(connect.CodeInternal, err)
 	}
-	handlers.server.recordChange(gitdv1.ConfigurationChange_ACTION_SETTINGS_REMOVED, prefix, prefix)
-	return connect.NewResponse(&gitdv1.RemoveSettingsResponse{}), nil
 }
 
-func (handlers *publishingHandlers) ListPresets(
-	context.Context, *connect.Request[gitdv1.ListPresetsRequest],
-) (*connect.Response[gitdv1.ListPresetsResponse], error) {
-	return connect.NewResponse(&gitdv1.ListPresetsResponse{Presets: handlers.server.Publishing.Presets()}), nil
-}
-
-func (handlers *publishingHandlers) SetPreset(
-	_ context.Context, request *connect.Request[gitdv1.SetPresetRequest],
-) (*connect.Response[gitdv1.SetPresetResponse], error) {
-	set, err := handlers.server.Publishing.SetPreset(request.Msg.GetPreset())
-	if err != nil {
-		return nil, refuseChange(err)
+// recordChange keeps in the audit log that the settings of prefix were set. The change is
+// made by the time it is recorded, so an entry that cannot be written is logged as an
+// error, not answered as one.
+func (server *Server) recordChange(prefix string) {
+	if server.AuditLog == nil {
+		return
 	}
-	handlers.server.recordChange(gitdv1.ConfigurationChange_ACTION_PRESET_SET, set.GetName(), "")
-	return connect.NewResponse(&gitdv1.SetPresetResponse{Preset: set}), nil
-}
-
-func (handlers *publishingHandlers) RemovePreset(
-	_ context.Context, request *connect.Request[gitdv1.RemovePresetRequest],
-) (*connect.Response[gitdv1.RemovePresetResponse], error) {
-	name := request.Msg.GetName()
-	if err := handlers.server.Publishing.RemovePreset(name); err != nil {
-		return nil, refuseChange(err)
+	entry := &audit.Entry{Change: &audit.Change{Action: audit.SettingsSet, Subject: prefix, URLPrefix: prefix}}
+	if err := server.AuditLog.Record(entry); err != nil {
+		slog.Error("a change is missing from the audit log", "action", audit.SettingsSet, "subject", prefix, "error", err)
 	}
-	handlers.server.recordChange(gitdv1.ConfigurationChange_ACTION_PRESET_REMOVED, name, "")
-	return connect.NewResponse(&gitdv1.RemovePresetResponse{}), nil
 }

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
+	"github.com/dooservice/gitd/internal/config"
 	"github.com/dooservice/gitd/internal/repo"
 )
 
@@ -54,17 +55,17 @@ func TestARepositoryNoSettingOpensHasNoRules(t *testing.T) {
 	}
 }
 
-func TestAPresetIsEditableAndRecommendedCanBeReplaced(t *testing.T) {
-	directory := t.TempDir()
-	store, err := Open(directory, File{})
+func TestAFilePresetAppliesAndRecommendedCanBeReplaced(t *testing.T) {
+	three := int32(3)
+	fromFile, err := FromFile(config.Publish{Presets: []config.PublishPreset{
+		{Name: RecommendedName, ProtectedPaths: []string{"deploy/**"}, MaxChangedFiles: &three},
+		{Name: "strict", KeptPaths: []string{"migrations/**"}},
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	three := int32(3)
-	if _, err := store.SetPreset(&gitdv1.Preset{Name: RecommendedName, ProtectedPaths: []string{"deploy/**"}, MaxChangedFiles: &three}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := store.SetPreset(&gitdv1.Preset{Name: "strict", KeptPaths: []string{"migrations/**"}}); err != nil {
+	store, err := Open(t.TempDir(), fromFile)
+	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := store.Set(&gitdv1.PublishSettings{Preset: RecommendedName}); err != nil {
@@ -79,23 +80,7 @@ func TestAPresetIsEditableAndRecommendedCanBeReplaced(t *testing.T) {
 		!slices.Equal(effective.Groups[1].Kept, []string{"migrations/**"}) {
 		t.Errorf("effective = %+v", effective)
 	}
-	again, err := Open(directory, File{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if presets := again.Presets(); len(presets) != 2 || presets[0].GetOrigin() != gitdv1.Preset_ORIGIN_API {
-		t.Errorf("presets after a restart = %v", presets)
-	}
-	if err := again.RemovePreset("strict"); !errors.Is(err, ErrInUse) {
-		t.Errorf("removing a preset in use: %v", err)
-	}
-	if err := again.RemovePreset(RecommendedName); err != nil {
-		t.Fatalf("removing the replacement of recommended: %v", err)
-	}
-	if presets := again.Presets(); presets[0].GetOrigin() != gitdv1.Preset_ORIGIN_BUILT_IN || presets[0].GetMaxChangedFiles() != 200 {
-		t.Errorf("gitd's own recommended did not apply again: %v", presets)
-	}
-	if _, err := again.Set(&gitdv1.PublishSettings{UrlPrefix: "https://github.com/x", Preset: "missing"}); !errors.Is(err, ErrInvalid) {
+	if _, err := store.Set(&gitdv1.PublishSettings{UrlPrefix: "https://github.com/x", Preset: "missing"}); !errors.Is(err, ErrInvalid) {
 		t.Errorf("settings taking a missing preset: %v", err)
 	}
 }

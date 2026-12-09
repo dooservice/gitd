@@ -64,7 +64,7 @@ func TestAPublishThatBreaksARuleIsRefusedBeforeAnythingIsPushed(t *testing.T) {
 			t.Errorf("%s: %v; want %v saying %q", attempt.name, err, attempt.reason, attempt.refusal)
 		}
 	}
-	if len(recorded.kept) != len(cases) || recorded.kept[0].GetRefusal().GetReason() != git.PolicyRefused {
+	if len(recorded.kept) != len(cases) || recorded.kept[0].Refusal.GetReason() != git.PolicyRefused {
 		t.Errorf("recorded = %v", recorded.kept)
 	}
 }

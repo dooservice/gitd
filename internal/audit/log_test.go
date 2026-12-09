@@ -1,12 +1,12 @@
 package audit
 
 import (
+	"bufio"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"google.golang.org/protobuf/types/known/timestamppb"
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
 )
@@ -27,16 +27,52 @@ func newLog(t *testing.T, rotateBytes int64, keep time.Duration) (*Log, *clock) 
 	return auditLog, moving
 }
 
-func published(url, branch string) *gitdv1.AuditEntry {
-	return &gitdv1.AuditEntry{
+func published(url, branch string) *Entry {
+	return &Entry{
 		Workspace:  "/var/lib/gitd/workspaces/agent-1",
-		Url:        url,
+		URL:        url,
 		Branch:     branch,
 		Repository: &gitdv1.PublishedRepository{Url: url, Commit: "abc123", Subjects: []string{"Fix the login"}},
 	}
 }
 
-func TestEveryEntryIsReadBackNewestFirst(t *testing.T) {
+// written is an entry as it was written.
+type written struct {
+	Time       time.Time `json:"time"`
+	URL        string    `json:"url"`
+	Branch     string    `json:"branch"`
+	Repository struct {
+		Commit string `json:"commit"`
+	} `json:"repository"`
+}
+
+// readBack is every entry of the log, oldest first, across rotations; a line that is not
+// one is skipped.
+func readBack(t *testing.T, auditLog *Log) []written {
+	t.Helper()
+	rotated, err := auditLog.rotated()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var entries []written
+	for _, path := range append(rotated, auditLog.current()) {
+		file, err := os.Open(path)
+		if err != nil {
+			continue
+		}
+		lines := bufio.NewScanner(file)
+		for lines.Scan() {
+			var entry written
+			if json.Unmarshal(lines.Bytes(), &entry) == nil {
+				entries = append(entries, entry)
+			}
+		}
+		_ = file.Close()
+	}
+	return entries
+}
+
+func TestEveryEntryIsWrittenStampedInOrder(t *testing.T) {
 	auditLog, moving := newLog(t, 1<<20, time.Hour)
 	for _, branch := range []string{"agents/one", "agents/two", "agents/three"} {
 		if err := auditLog.Record(published("https://github.com/acme/web", branch)); err != nil {
@@ -44,41 +80,19 @@ func TestEveryEntryIsReadBackNewestFirst(t *testing.T) {
 		}
 		moving.now = moving.now.Add(time.Minute)
 	}
-	entries, err := auditLog.Read(Filter{Limit: 10})
-	if err != nil {
-		t.Fatal(err)
+	entries := readBack(t, auditLog)
+	if len(entries) != 3 || entries[0].Branch != "agents/one" || entries[2].Branch != "agents/three" {
+		t.Fatalf("read %v, want the three in order", entries)
 	}
-	if len(entries) != 3 || entries[0].GetBranch() != "agents/three" || entries[2].GetBranch() != "agents/one" {
-		t.Fatalf("read %v, want the three newest first", entries)
-	}
-	if got := entries[2].GetTime().AsTime(); !got.Equal(time.Date(2026, 10, 17, 9, 0, 0, 0, time.UTC)) {
+	if got := entries[0].Time; !got.Equal(time.Date(2026, 10, 17, 9, 0, 0, 0, time.UTC)) {
 		t.Fatalf("the first entry is stamped %v", got)
 	}
-}
-
-func TestAReadKeepsOnlyWhatTheFilterAsksFor(t *testing.T) {
-	auditLog, moving := newLog(t, 1<<20, time.Hour)
-	for _, url := range []string{"https://github.com/acme/web", "https://github.com/acme/api", "https://github.com/acme/web"} {
-		if err := auditLog.Record(published(url, "agents/x")); err != nil {
-			t.Fatal(err)
-		}
-		moving.now = moving.now.Add(time.Hour)
-	}
-	byURL, _ := auditLog.Read(Filter{URL: "https://github.com/acme/web", Limit: 10})
-	if len(byURL) != 2 {
-		t.Fatalf("by url: %d entries, want 2", len(byURL))
-	}
-	recent, _ := auditLog.Read(Filter{Since: time.Date(2026, 10, 17, 10, 0, 0, 0, time.UTC), Limit: 10})
-	if len(recent) != 2 {
-		t.Fatalf("since 10:00: %d entries, want 2", len(recent))
-	}
-	limited, _ := auditLog.Read(Filter{Limit: 1})
-	if len(limited) != 1 || limited[0].GetUrl() != "https://github.com/acme/web" {
-		t.Fatalf("limited: %v, want the newest only", limited)
+	if entries[0].URL != "https://github.com/acme/web" || entries[0].Repository.Commit != "abc123" {
+		t.Fatalf("the first entry is %+v", entries[0])
 	}
 }
 
-func TestTheFileIsRotatedAtItsSizeAndReadAcrossRotations(t *testing.T) {
+func TestTheFileIsRotatedAtItsSizeAndNothingIsLost(t *testing.T) {
 	auditLog, moving := newLog(t, 300, 24*time.Hour)
 	for index := range 6 {
 		entry := published("https://github.com/acme/web", "agents/x")
@@ -97,9 +111,9 @@ func TestTheFileIsRotatedAtItsSizeAndReadAcrossRotations(t *testing.T) {
 			t.Fatalf("%s is %d bytes, past the rotation size", filepath.Base(path), info.Size())
 		}
 	}
-	entries, _ := auditLog.Read(Filter{Limit: 10})
-	if len(entries) != 6 || entries[0].GetBranch() != "agents/f" || entries[5].GetBranch() != "agents/a" {
-		t.Fatalf("read %d entries across rotations, newest %q", len(entries), entries[0].GetBranch())
+	entries := readBack(t, auditLog)
+	if len(entries) != 6 || entries[0].Branch != "agents/a" || entries[5].Branch != "agents/f" {
+		t.Fatalf("read %d entries across rotations", len(entries))
 	}
 }
 
@@ -123,7 +137,7 @@ func TestRotatedFilesOlderThanKeepAreDeleted(t *testing.T) {
 	}
 }
 
-func TestAHalfWrittenLineIsSkippedAndTheNextEntryKept(t *testing.T) {
+func TestAHalfWrittenLineStaysOnItsOwnAndTheNextEntryIsKept(t *testing.T) {
 	auditLog, _ := newLog(t, 1<<20, time.Hour)
 	if err := auditLog.Record(published("https://github.com/acme/web", "agents/x")); err != nil {
 		t.Fatal(err)
@@ -134,9 +148,8 @@ func TestAHalfWrittenLineIsSkippedAndTheNextEntryKept(t *testing.T) {
 	if err := auditLog.Record(published("https://github.com/acme/web", "agents/y")); err != nil {
 		t.Fatal(err)
 	}
-	entries, err := auditLog.Read(Filter{Limit: 10})
-	if err != nil || len(entries) != 2 || entries[0].GetBranch() != "agents/y" {
-		t.Fatalf("read %d entries (%v), want the two whole ones", len(entries), err)
+	if entries := readBack(t, auditLog); len(entries) != 2 || entries[1].Branch != "agents/y" {
+		t.Fatalf("read %v, want the two whole ones", entries)
 	}
 }
 
@@ -144,12 +157,11 @@ func TestAnEntryKeepsTheTimeItCameWith(t *testing.T) {
 	auditLog, _ := newLog(t, 1<<20, time.Hour)
 	when := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	entry := published("https://github.com/acme/web", "agents/x")
-	entry.Time = timestamppb.New(when)
+	entry.Time = when
 	if err := auditLog.Record(entry); err != nil {
 		t.Fatal(err)
 	}
-	entries, _ := auditLog.Read(Filter{Limit: 1})
-	if !entries[0].GetTime().AsTime().Equal(when) {
-		t.Fatalf("time %v, want %v", entries[0].GetTime().AsTime(), when)
+	if entries := readBack(t, auditLog); !entries[0].Time.Equal(when) {
+		t.Fatalf("time %v, want %v", entries[0].Time, when)
 	}
 }

@@ -8,8 +8,7 @@ import (
 	"github.com/dooservice/gitd/internal/repo"
 )
 
-// gitCandidates are the paths that may have changed in a workspace without a layer of its
-// own, as git lists them there: what differs from its HEAD, committed or untracked, and
+// gitCandidates are the paths that may have changed in a workspace, as git lists them there: what differs from its HEAD, committed or untracked, and
 // what its commits changed since the commit gitd last put it on — or since its HEAD, when
 // gitd noted none. Git runs in the workspace only after the checks of its .git every call
 // that runs git there makes.

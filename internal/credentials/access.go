@@ -1,7 +1,6 @@
 package credentials
 
 import (
-	"context"
 	_ "embed"
 	"encoding/base64"
 	"errors"
@@ -34,26 +33,12 @@ type Access struct {
 type Keys struct {
 	knownHosts string
 	hosts      repo.Hosts
-	stored     []Credential
-	sources    []Source
-}
-
-// Source is credentials gitd keeps that may change while it runs, such as the connections
-// made through the API: asked for again at every operation.
-type Source interface {
-	Credentials() []Credential
-}
-
-// AlsoKeep adds credentials gitd keeps besides those of the configuration file.
-func (keys *Keys) AlsoKeep(source Source) {
-	keys.sources = append(keys.sources, source)
 }
 
 // NewKeys writes the host keys under dir, where every ssh gitd starts reads them: the
 // built-in ones followed by those of each file in extra. hosts say how the hosts not
-// reached the usual way are, lowercased as config.Load leaves them, and stored are the
-// credentials the configuration keeps (Stored).
-func NewKeys(dir string, extra []string, hosts repo.Hosts, stored []Credential) (*Keys, error) {
+// reached the usual way are, lowercased as config.Load leaves them.
+func NewKeys(dir string, extra []string, hosts repo.Hosts) (*Keys, error) {
 	keys := append([]byte(nil), builtInKnownHosts...)
 	for _, file := range extra {
 		read, err := os.ReadFile(file)
@@ -72,7 +57,7 @@ func NewKeys(dir string, extra []string, hosts repo.Hosts, stored []Credential) 
 	if err := os.WriteFile(path, keys, 0o644); err != nil {
 		return nil, err
 	}
-	return &Keys{knownHosts: path, hosts: hosts, stored: stored}, nil
+	return &Keys{knownHosts: path, hosts: hosts}, nil
 }
 
 // Address is where a repository is read over HTTPS, on its host's port: what a copy of it
@@ -81,79 +66,39 @@ func (keys *Keys) Address(repository repo.Repo) string {
 	return keys.hosts.HTTPS(repository)
 }
 
-// Access is how a repository is reached for a purpose: with the most specific credential
-// that opens it, of those the request gives and those gitd keeps, or with nothing when none
-// does. A request's wins over a kept one of the same prefix, so a caller can always say
-// which. One credential and one attempt: nothing here guesses by trying them in turn.
-//
-// A credential made for each operation — a GitHub App's — is made here, for that one
-// repository and purpose. One that cannot reach the repository reads it as nothing would,
-// so a public repository still reads, and refuses anything else.
-func (keys *Keys) Access(ctx context.Context, repository repo.Repo, given []Credential, purpose Purpose) (Access, error) {
+// Access is how a repository is reached: with the most specific credential of the request
+// that opens it, or with nothing when none does. One credential and one attempt: nothing
+// here guesses by trying them in turn.
+func (keys *Keys) Access(repository repo.Repo, given []Credential) Access {
 	chosen := keys.choose(repository, given)
 	if chosen == nil {
-		return Access{URL: keys.Address(repository), Via: "nothing"}, nil
+		return Access{URL: keys.Address(repository), Via: "nothing"}
 	}
-	if chosen.Minter != nil {
-		token, err := chosen.Minter.Token(ctx, repository, purpose)
-		switch {
-		case errors.Is(err, ErrUnreachable) && purpose == Read:
-			return Access{URL: keys.Address(repository), Via: "nothing, as " + chosen.Label + " cannot reach it"}, nil
-		case err != nil:
-			return Access{}, fmt.Errorf("%s, for %s: %w", chosen.Label, purpose, err)
-		}
-		made := *chosen
-		made.Token = token
-		access := keys.access(repository, made)
-		access.Via = chosen.kept() + chosen.Label + " for " + purpose.String()
-		return access, nil
-	}
-	return keys.access(repository, *chosen), nil
+	return keys.access(repository, *chosen)
 }
 
-// choose is the most specific credential that opens a repository, the request's before
-// those gitd keeps, or none.
+// choose is the most specific credential of the request that opens a repository, or none.
 func (keys *Keys) choose(repository repo.Repo, given []Credential) *Credential {
-	candidates := append(append([]Credential(nil), given...), keys.stored...)
-	for _, source := range keys.sources {
-		candidates = append(candidates, source.Credentials()...)
-	}
 	var chosen *Credential
-	for index, credential := range candidates {
+	for index, credential := range given {
 		if !credential.carries() || !credential.opens(repository) {
 			continue
 		}
 		if chosen == nil || len(credential.Prefix) > len(chosen.Prefix) {
-			chosen = &candidates[index]
+			chosen = &given[index]
 		}
 	}
 	return chosen
 }
 
-// APIToken is the token a host's API takes for a repository and a purpose, from the same
-// credential Access would choose: a token, or one made for this repository and purpose.
-// Minted says it was made by a GitHub App or a sign-in, which only GitHub issues. A key, or
-// no credential, has no token for an API.
-func (keys *Keys) APIToken(ctx context.Context, repository repo.Repo, given []Credential, purpose Purpose) (APIToken, error) {
+// APIToken is the token a host's API takes for a repository, from the same credential
+// Access would choose. A key, or no credential, has no token for an API.
+func (keys *Keys) APIToken(repository repo.Repo, given []Credential) (string, error) {
 	chosen := keys.choose(repository, given)
-	switch {
-	case chosen == nil || chosen.Token == "" && chosen.Minter == nil:
-		return APIToken{}, errors.New("no token opens it: a host's API takes a token, not a key")
-	case chosen.Minter != nil:
-		token, err := chosen.Minter.Token(ctx, repository, purpose)
-		if err != nil {
-			return APIToken{}, fmt.Errorf("%s, for %s: %w", chosen.Label, purpose, err)
-		}
-		return APIToken{Token: token, Minted: true}, nil
-	default:
-		return APIToken{Token: chosen.Token}, nil
+	if chosen == nil || chosen.Token == "" {
+		return "", errors.New("no token opens it: a host's API takes a token, not a key")
 	}
-}
-
-// APIToken is a token for a host's API, and whether a GitHub App or a sign-in made it.
-type APIToken struct {
-	Token  string
-	Minted bool
+	return chosen.Token, nil
 }
 
 func (keys *Keys) access(repository repo.Repo, credential Credential) Access {
@@ -172,7 +117,7 @@ func (keys *Keys) access(repository repo.Repo, credential Credential) Access {
 				"GIT_CONFIG_VALUE_0=Authorization: Basic " + basic,
 			},
 			Offered: true,
-			Via:     credential.kept() + "token for " + credential.Prefix,
+			Via:     "token for " + credential.Prefix,
 		}
 	}
 	ssh := []string{
@@ -187,7 +132,7 @@ func (keys *Keys) access(repository repo.Repo, credential Credential) Access {
 		URL:     keys.hosts.SSH(repository),
 		Env:     []string{"GIT_SSH_COMMAND=" + strings.Join(ssh, " ")},
 		Offered: true,
-		Via:     credential.kept() + "key " + credential.Key,
+		Via:     "key " + credential.Key,
 	}
 }
 

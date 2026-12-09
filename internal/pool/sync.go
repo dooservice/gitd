@@ -49,10 +49,7 @@ func (pools *Pools) Sync(
 	if existed {
 		lock.ClearStale(dir, pools.staleLock)
 	}
-	access, err := pools.keys.Access(ctx, repository, given, credentials.Read)
-	if err != nil {
-		return accessFailed(repository, err)
-	}
+	access := pools.keys.Access(repository, given)
 	pools.defaults.forget(repository)
 	if existed {
 		err = pools.fetch(ctx, dir, access, want, false, report)

@@ -7,10 +7,8 @@ import (
 	"strings"
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
-	"github.com/dooservice/gitd/internal/connections"
 	"github.com/dooservice/gitd/internal/credentials"
 	"github.com/dooservice/gitd/internal/git"
-	"github.com/dooservice/gitd/internal/githubapp"
 	"github.com/dooservice/gitd/internal/repo"
 )
 
@@ -30,15 +28,16 @@ type Request struct {
 	Update     bool
 }
 
-// Opener opens pull requests on GitHub with the credential that reaches each repository.
+// Opener opens pull requests on GitHub with the token of the publish that reaches each
+// repository.
 type Opener struct {
-	keys   *credentials.Keys
-	github connections.GitHub
+	keys *credentials.Keys
+	api  *API
 }
 
-// New returns an opener reaching repositories with keys, and GitHub as github says.
-func New(keys *credentials.Keys, github connections.GitHub) *Opener {
-	return &Opener{keys: keys, github: github}
+// New returns an opener choosing tokens with keys and opening pull requests through api.
+func New(keys *credentials.Keys, api *API) *Opener {
+	return &Opener{keys: keys, api: api}
 }
 
 // Open opens a pull request and then asks for its reviewers and labels; a review or a
@@ -47,7 +46,7 @@ func New(keys *credentials.Keys, github connections.GitHub) *Opener {
 // the branch, when one is, and leaves its base, draft, reviewers and labels as they are. A
 // host gitd does not know as GitHub's is refused as unsupported.
 func (opener *Opener) Open(ctx context.Context, request Request) (*gitdv1.OpenedPullRequest, error) {
-	api, target, err := opener.reach(ctx, request)
+	api, target, err := opener.reach(request)
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +57,7 @@ func (opener *Opener) Open(ctx context.Context, request Request) (*gitdv1.Opened
 			return nil, refusedBy(repository, err)
 		}
 		if found {
-			if err := api.Edit(ctx, target, open.Number, githubapp.Edit{Title: request.Title, Body: request.Body}); err != nil {
+			if err := api.Edit(ctx, target, open.Number, Edit{Title: request.Title, Body: request.Body}); err != nil {
 				return nil, refusedBy(repository, err)
 			}
 			return &gitdv1.OpenedPullRequest{Url: open.URL, Number: open.Number, Updated: true}, nil
@@ -70,7 +69,7 @@ func (opener *Opener) Open(ctx context.Context, request Request) (*gitdv1.Opened
 			return nil, refusedBy(repository, err)
 		}
 	}
-	opened, err := api.Open(ctx, target, githubapp.PullRequest{
+	opened, err := api.Open(ctx, target, PullRequest{
 		Title: request.Title, Body: request.Body, Head: request.Branch, Base: base, Draft: request.Draft,
 	})
 	if err != nil {
@@ -91,11 +90,11 @@ func (opener *Opener) Open(ctx context.Context, request Request) (*gitdv1.Opened
 
 // Edit writes request's title and body over those of the pull request number.
 func (opener *Opener) Edit(ctx context.Context, request Request, number int64) error {
-	api, target, err := opener.reach(ctx, request)
+	api, target, err := opener.reach(request)
 	if err != nil {
 		return err
 	}
-	if err := api.Edit(ctx, target, number, githubapp.Edit{Title: request.Title, Body: request.Body}); err != nil {
+	if err := api.Edit(ctx, target, number, Edit{Title: request.Title, Body: request.Body}); err != nil {
 		return refusedBy(request.Repository, err)
 	}
 	return nil
@@ -104,27 +103,27 @@ func (opener *Opener) Edit(ctx context.Context, request Request, number int64) e
 // reach is the API of a request's repository and the repository there, with the token
 // that reaches it, or why there is none: a host gitd does not know as GitHub's is refused
 // as unsupported.
-func (opener *Opener) reach(ctx context.Context, request Request) (*githubapp.API, githubapp.Repository, error) {
+func (opener *Opener) reach(request Request) (*API, Repository, error) {
 	repository := request.Repository
 	owner, name, found := strings.Cut(repository.Path, "/")
 	if !found || strings.Contains(name, "/") {
-		return nil, githubapp.Repository{}, failure(git.Unsupported, repository,
+		return nil, Repository{}, failure(git.Unsupported, repository,
 			"pull requests are opened on GitHub, and %s is not a GitHub repository", repository.HTTPS())
 	}
-	token, err := opener.keys.APIToken(ctx, repository, request.Given, credentials.PullRequests)
+	token, err := opener.keys.APIToken(repository, request.Given)
 	if err != nil {
-		return nil, githubapp.Repository{}, failure(git.AuthRefused, repository, "%v", err)
+		return nil, Repository{}, failure(git.AuthRefused, repository, "%v", err)
 	}
-	if !token.Minted && repository.Host != "github.com" {
-		return nil, githubapp.Repository{}, failure(git.Unsupported, repository,
+	if repository.Host != "github.com" {
+		return nil, Repository{}, failure(git.Unsupported, repository,
 			"pull requests are opened on GitHub, and gitd does not know %s as a GitHub host", repository.Host)
 	}
-	return opener.github.API(repository.Host), githubapp.Repository{Owner: owner, Name: name, Token: token.Token}, nil
+	return opener.api, Repository{Owner: owner, Name: name, Token: token}, nil
 }
 
 // refusedBy is what GitHub's refusal means for the caller.
 func refusedBy(repository repo.Repo, err error) error {
-	var answered *githubapp.APIError
+	var answered *APIError
 	if errors.As(err, &answered) && (answered.Status == 401 || answered.Status == 403) {
 		return failure(git.AuthRefused, repository, "%v", err)
 	}

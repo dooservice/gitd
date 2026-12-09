@@ -11,48 +11,21 @@
 package credentials
 
 import (
-	"context"
-	"errors"
-	"fmt"
 	"net/url"
-	"os"
 	"strings"
 
 	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
-	"github.com/dooservice/gitd/internal/config"
 	"github.com/dooservice/gitd/internal/repo"
 )
 
 // Credential opens the repositories whose canonical address starts with Prefix, with a
 // token or with the path of a key, whichever it carries. User goes with the token, and
 // empty is the one its host expects (see tokenUser).
-//
-// A credential made for each operation has a Minter instead of a Token, and a Label that
-// names it in the logs.
 type Credential struct {
 	Prefix string
 	Token  string
 	User   string
 	Key    string
-	Minter Minter
-	Label  string
-	stored bool
-}
-
-// Minter makes a token for one repository and one purpose, as a GitHub App does. One that
-// cannot reach a repository answers an error that wraps ErrUnreachable.
-type Minter interface {
-	Token(ctx context.Context, repository repo.Repo, purpose Purpose) (string, error)
-}
-
-// ErrUnreachable is a repository a minted credential cannot reach, such as one a GitHub
-// App is not installed on.
-var ErrUnreachable = errors.New("this credential cannot reach the repository")
-
-// KeptMinter is a credential gitd keeps that makes a token for each operation on the
-// repositories under prefix, named label in the logs.
-func KeptMinter(prefix string, minter Minter, label string) Credential {
-	return Credential{Prefix: CanonicalPrefix(prefix), Minter: minter, Label: label, stored: true}
 }
 
 // FromProto reads the credentials of a request, each prefix in canonical form.
@@ -67,49 +40,6 @@ func FromProto(given []*gitdv1.Credential) []Credential {
 		})
 	}
 	return read
-}
-
-// Stored reads the credentials the configuration keeps, each secret from where it says:
-// a token from its file or its environment variable, a key by its path, which ssh reads.
-// A secret that cannot be read stops the start, rather than leaving its repositories to
-// fail one by one.
-func Stored(settings []config.Credential) ([]Credential, error) {
-	stored := make([]Credential, 0, len(settings))
-	for _, setting := range settings {
-		if setting.GitHubApp != nil {
-			continue // a GitHub App's tokens are made by the connections package
-		}
-		credential := Credential{Prefix: CanonicalPrefix(setting.Prefix), User: setting.TokenUser, Key: setting.SSHKey, stored: true}
-		if setting.SSHKey == "" && !credential.NamesHost() {
-			return nil, fmt.Errorf("the token for %q: give a prefix that names its host, e.g. https://github.com/your-org; "+
-				"without one it would be sent to any host a repository or its submodules name", setting.Prefix)
-		}
-		switch {
-		case setting.TokenFile != "":
-			read, err := os.ReadFile(setting.TokenFile)
-			if err != nil {
-				return nil, fmt.Errorf("the token for %q: %w", setting.Prefix, err)
-			}
-			credential.Token = strings.TrimSpace(string(read))
-		case setting.TokenEnv != "":
-			credential.Token = strings.TrimSpace(os.Getenv(setting.TokenEnv))
-			if credential.Token == "" {
-				return nil, fmt.Errorf("the token for %q: $%s is empty", setting.Prefix, setting.TokenEnv)
-			}
-		default:
-			if _, err := os.Stat(setting.SSHKey); err != nil {
-				return nil, fmt.Errorf("the key for %q: %w", setting.Prefix, err)
-			}
-		}
-		stored = append(stored, credential)
-	}
-	return stored, nil
-}
-
-// KeptToken is a token gitd keeps for the repositories under prefix, sent as user (empty
-// for the one its host expects).
-func KeptToken(prefix, token, user string) Credential {
-	return Credential{Prefix: CanonicalPrefix(prefix), Token: token, User: user, stored: true}
 }
 
 // CanonicalPrefix writes a prefix the way a canonical address starts, without a port, so
@@ -151,7 +81,7 @@ func tokenUser(host string) string {
 // names no host carries nothing: it would go to any host a repository's submodules name.
 // A key needs no such prefix, as ssh checks every host against the keys it knows.
 func (credential Credential) carries() bool {
-	return (credential.Token != "" || credential.Minter != nil) && credential.NamesHost() || credential.Key != ""
+	return credential.Token != "" && credential.NamesHost() || credential.Key != ""
 }
 
 // NamesHost says whether the prefix names a host, as https://host[/path] does: a token
@@ -159,12 +89,4 @@ func (credential Credential) carries() bool {
 func (credential Credential) NamesHost() bool {
 	host, _, _ := strings.Cut(strings.TrimPrefix(credential.Prefix, "https://"), "/")
 	return strings.HasPrefix(credential.Prefix, "https://") && host != ""
-}
-
-// kept says, in the logs, that a credential is one gitd keeps rather than the request's.
-func (credential Credential) kept() string {
-	if credential.stored {
-		return "kept "
-	}
-	return ""
 }

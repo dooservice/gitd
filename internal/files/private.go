@@ -7,9 +7,8 @@ import (
 )
 
 // WritePrivate writes data to path so that a crash leaves the old file or the new one,
-// never half of either: written aside, synced, moved into place, and the directory synced
-// where the system can. The file is readable by gitd's user only (on Windows, by its owner,
-// SYSTEM and Administrators).
+// never half of either: written aside, synced, moved into place, and the directory synced.
+// The file is readable by gitd's user only.
 func WritePrivate(path string, data []byte) error {
 	directory := filepath.Dir(path)
 	aside, err := os.CreateTemp(directory, ".writing-*")

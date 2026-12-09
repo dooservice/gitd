@@ -7,28 +7,18 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
-
-	gitdv1 "github.com/dooservice/gitd/gen/go/gitd/v1"
-	"github.com/dooservice/gitd/internal/git"
 )
 
-// largestCopied is the largest file whose lines are counted; a larger one counts as binary.
+// largestCopied is the largest file copied aside whole; a larger one is copied as one byte
+// that makes it binary.
 const largestCopied = 16 << 20
-
-// lineCount is how many lines a changed file adds and removes, or that it is binary.
-type lineCount struct {
-	added, removed int32
-	binary         bool
-}
 
 // aside is a private directory where the changed files are copied — the base commit's
 // under a/, the workspace's under b/ — for git to compare with --no-index: git never reads
 // in the workspace itself, and a link there is copied as what it points at, never followed.
 type aside struct {
 	directory string
-	large     map[string]bool
 }
 
 // copyAside copies the given files of a change set aside.
@@ -55,7 +45,7 @@ func (workspaces *Workspaces) copyAside(ctx context.Context, set changeSet, file
 				return nil, err
 			}
 		}
-		if file.kind != gitdv1.ChangedFile_KIND_DELETED {
+		if !file.deleted {
 			if err := copied.fromWorkspace(root, "b", file.path); err != nil {
 				copied.remove()
 				return nil, err
@@ -79,7 +69,7 @@ func newAside() (*aside, error) {
 			return nil, err
 		}
 	}
-	return &aside{directory: directory, large: map[string]bool{}}, nil
+	return &aside{directory: directory}, nil
 }
 
 // fromWorkspace copies a workspace's file under side (a/ or b/): a link as the path it
@@ -101,7 +91,6 @@ func (copied *aside) fromWorkspace(root *os.Root, side, path string) error {
 		return copied.write(side, path, strings.NewReader(target))
 	}
 	if info.Size() > largestCopied {
-		copied.large[path] = true
 		return copied.write(side, path, strings.NewReader("\x00"))
 	}
 	file, err := root.Open(native)
@@ -138,46 +127,4 @@ func (copied *aside) side(side, path string) string {
 
 func (copied *aside) remove() {
 	_ = os.RemoveAll(copied.directory)
-}
-
-// countLines counts each changed file's lines with git, in one call over the files copied
-// aside.
-func (workspaces *Workspaces) countLines(ctx context.Context, set changeSet) (map[string]lineCount, error) {
-	if len(set.files) == 0 {
-		return map[string]lineCount{}, nil
-	}
-	copied, err := workspaces.copyAside(ctx, set, set.files)
-	if err != nil {
-		return nil, err
-	}
-	defer copied.remove()
-	return workspaces.numstat(ctx, copied)
-}
-
-// numstat counts the lines of every file copied aside, with git, in one call.
-func (workspaces *Workspaces) numstat(ctx context.Context, copied *aside) (map[string]lineCount, error) {
-	counted := map[string]lineCount{}
-	out, err := workspaces.runner.Run(ctx, git.Cmd{Dir: copied.directory, Differences: true, Args: []string{
-		"diff", "--no-index", "--no-renames", "--no-ext-diff", "--no-textconv", "--numstat", "-z", "--", "a", "b",
-	}})
-	if err != nil {
-		return nil, err
-	}
-	fields := strings.Split(out, "\x00")
-	for index := 0; index+2 < len(fields); index += 3 {
-		numbers, source, target := fields[index], fields[index+1], fields[index+2]
-		path := strings.TrimPrefix(target, "b/")
-		if target == "/dev/null" {
-			path = strings.TrimPrefix(source, "a/")
-		}
-		added, removed, _ := strings.Cut(strings.TrimSuffix(numbers, "\t"), "\t")
-		if added == "-" || copied.large[path] {
-			counted[path] = lineCount{binary: true}
-			continue
-		}
-		addedLines, _ := strconv.Atoi(added)
-		removedLines, _ := strconv.Atoi(removed)
-		counted[path] = lineCount{added: int32(addedLines), removed: int32(removedLines)}
-	}
-	return counted, nil
 }

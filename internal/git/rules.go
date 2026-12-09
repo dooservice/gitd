@@ -1,9 +1,6 @@
 package git
 
-import (
-	"os"
-	"runtime"
-)
+import "os"
 
 // subcommands are everything gitd runs git for, and nothing else can be run.
 func subcommands() map[string]bool {
@@ -30,21 +27,17 @@ func subcommands() map[string]bool {
 		"commit-graph":     true,
 		"fsck":             true,
 		"version":          true,
-		// What an agent changed and how two works differ, read without running anything of
-		// theirs: diff (with --no-index on files gitd copied aside), check-ignore and cat-file
-		// in templates and pools, merge-tree in pools.
-		"diff":         true,
-		"check-ignore": true,
-		"cat-file":     true,
-		"merge-tree":   true,
+		// What an agent changed, read without running anything of theirs: diff (with
+		// --no-index on files gitd copied aside), and cat-file in pools.
+		"diff":     true,
+		"cat-file": true,
 	}
 }
 
 // hardened is set on the command line, where the repository being read cannot turn any
 // of it back on: no hooks, no fsmonitor, no credential helper, no prompt, no transport but
 // HTTPS and SSH, and no HTTP redirect, so a token sent to a repository's host goes there
-// only: a moved repository fails with where it went, rather than being followed. On Windows
-// paths longer than 260 characters are allowed, as deep trees such as node_modules need.
+// only: a moved repository fails with where it went, rather than being followed.
 func hardened(local bool) []string {
 	file := "protocol.file.allow=never"
 	if local {
@@ -62,15 +55,8 @@ func hardened(local bool) []string {
 		"-c", "protocol.https.allow=always",
 		"-c", file,
 	}
-	if runtime.GOOS == "windows" {
-		flags = append(flags, "-c", "core.longpaths=true")
-	}
 	return flags
 }
-
-// windowsVariables are what a program on Windows cannot run without: networking and
-// cryptography need SYSTEMROOT, and ssh finds its known hosts from USERPROFILE.
-var windowsVariables = []string{"SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "PROGRAMDATA"}
 
 // closedEnvironment is the only environment git sees: the little it needs from gitd's own,
 // and global and system configuration switched off.
@@ -87,9 +73,6 @@ func closedEnvironment() []string {
 		"LC_ALL=en_US.UTF-8",
 	}
 	kept := []string{"HOME", "PATH", "LD_LIBRARY_PATH", "TZ"}
-	if runtime.GOOS == "windows" {
-		kept = append(kept, windowsVariables...)
-	}
 	for _, name := range kept {
 		if value, ok := os.LookupEnv(name); ok {
 			environment = append(environment, name+"="+value)

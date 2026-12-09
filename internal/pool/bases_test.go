@@ -18,7 +18,7 @@ func TestTheCommitAWorkspaceWasPutOnIsKeptAndReplaced(t *testing.T) {
 	pools := filepath.Join(root, "pools")
 	gitIn(t, root, "init", "-q", "--bare", repository.Dir(pools))
 	locks, _ := lock.NewLocks(filepath.Join(root, "locks"), time.Minute)
-	keys, _ := credentials.NewKeys(filepath.Join(root, "state"), nil, nil, nil)
+	keys, _ := credentials.NewKeys(filepath.Join(root, "state"), nil, nil)
 	kept := New(pools, git.NewRunner("git"), keys, locks, nil, 0)
 	ctx := context.Background()
 	path := "/var/lib/gitd/workspaces/agent one"

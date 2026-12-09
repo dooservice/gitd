@@ -21,14 +21,14 @@ func (workspaces *Workspaces) BuildTemplate(ctx context.Context, key template.Ke
 	}); err != nil {
 		return err
 	}
-	if err := workspaces.runner.SetConfig(ctx, building, append([]string{
+	if err := workspaces.runner.SetConfig(ctx, building, []string{
 		"remote.origin.url", workspaces.pools.Address(key.Repository),
 		"gitd.url", key.Repository.HTTPS(),
 		"gitd.pool", workspaces.pools.Path(key.Repository),
 		"gitd.history", "tips",
 		"core.checkStat", "minimal",
 		"core.trustctime", "false",
-	}, platformSettings()...)...); err != nil {
+	}...); err != nil {
 		return err
 	}
 	work := job{path: building, repository: key.Repository, revision: atCommit(key.Commit), submodules: key.Submodules}

@@ -85,11 +85,7 @@ func (keeper *Keeper) retireAfter(dir string, unusedFor time.Duration) bool {
 // a pool's objects directory. A submodule named `vendor/web` lives at
 // `.git/modules/vendor/web`, so the modules are walked rather than globbed.
 func borrows(path, objects string) bool {
-	// A workspace's own, or a bare sandbox repository's.
-	alternates := []string{
-		filepath.Join(path, ".git", "objects", "info", "alternates"),
-		filepath.Join(path, "objects", "info", "alternates"),
-	}
+	alternates := []string{filepath.Join(path, ".git", "objects", "info", "alternates")}
 	_ = filepath.WalkDir(filepath.Join(path, ".git", "modules"), func(file string, entry fs.DirEntry, err error) error {
 		if err == nil && !entry.IsDir() && strings.HasSuffix(file, filepath.Join("objects", "info", "alternates")) {
 			alternates = append(alternates, file)
@@ -102,24 +98,10 @@ func borrows(path, objects string) bool {
 			return false
 		}
 		for _, line := range strings.Fields(string(data)) {
-			if line == objects || carried(file, line, objects) {
+			if line == objects {
 				return true
 			}
 		}
 		return false
 	})
-}
-
-// carried says whether a relative alternates line — a workspace carrying its pool inside
-// itself, as a pod's does — reaches the pool's objects, mounted where it says.
-func carried(alternates, line, objects string) bool {
-	if filepath.IsAbs(line) {
-		return false
-	}
-	mounted, err := os.Stat(filepath.Join(filepath.Dir(filepath.Dir(alternates)), line))
-	if err != nil {
-		return false
-	}
-	pool, err := os.Stat(objects)
-	return err == nil && os.SameFile(mounted, pool)
 }

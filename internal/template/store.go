@@ -142,7 +142,7 @@ func (store *Store) All() []Key {
 		if err != nil || !entry.IsDir() || path == store.Dir {
 			return nil
 		}
-		if pool.IsTemp(entry.Name()) || path == filepath.Join(store.Dir, WarmDir) {
+		if pool.IsTemp(entry.Name()) {
 			return filepath.SkipDir
 		}
 		key, ok := store.keyOf(path)
@@ -153,11 +153,6 @@ func (store *Store) All() []Key {
 		return filepath.SkipDir
 	})
 	return keys
-}
-
-// KeyOf reads a template's key back from its directory, when the directory is one.
-func (store *Store) KeyOf(dir string) (Key, bool) {
-	return store.keyOf(dir)
 }
 
 // keyOf reads a template's key back from its directory, when the directory is one.
@@ -198,18 +193,14 @@ func exists(path string) bool {
 
 // Sweep removes what a gitd that died left half built under the templates directory: the
 // temporary directories templates are built in, and the users files left half written. It
-// does not look inside a template, which has nothing of the sort and many files, nor among
-// the warm layers, which SweepWarm sweeps.
+// does not look inside a template, which has nothing of the sort and many files.
 func (store *Store) Sweep() int {
 	removed := 0
 	_ = filepath.WalkDir(store.Dir, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || path == store.Dir {
 			return nil
 		}
-		if path == filepath.Join(store.Dir, WarmDir) {
-			return filepath.SkipDir
-		}
-		if pool.IsTemp(entry.Name()) || (filepath.Dir(path) == store.Dir && strings.HasPrefix(entry.Name(), ".probe-")) {
+		if pool.IsTemp(entry.Name()) {
 			if os.RemoveAll(path) == nil {
 				slog.Warn("half-built template removed", "path", path)
 				removed++
