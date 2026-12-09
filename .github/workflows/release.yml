@@ -38,6 +38,6 @@ jobs:
           [ -s notes.md ] || { echo "CHANGELOG.md has no section for ${GITHUB_REF_NAME}"; exit 1; }
       - uses: softprops/action-gh-release@v3
         with:
-          name: "gitd ${{ github.ref_name }}"
+          name: "${{ github.ref_name }}"
           body_path: notes.md
           files: dist/*
