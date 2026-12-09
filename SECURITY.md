@@ -1,11 +1,8 @@
 # Security policy
 
-gitd holds the credentials that read and push private repositories, so that the agents
-and sandboxes working in its workspaces never do. Keeping them out of reach is its whole
-point, and we treat every report seriously.
-
-What gitd protects, from whom, how, and what it leaves to the deployment is in
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+gitd handles the credentials that read and push Dooservice customers' private repositories:
+each one lives in its memory for one request and is never written down. We treat every
+report seriously.
 
 ## Reporting a vulnerability
 
@@ -24,9 +21,9 @@ before disclosing.
 
 ## Scope
 
-In scope: this service, its socket API, its command line and MCP tools, and how it handles
-credentials (kept or sent), URLs and repository contents — in particular anything that lets
-a workspace, an agent or an MCP client obtain a credential, write outside gitd's roots, or
-publish where it should not. Out of scope: vulnerabilities in git itself; report those to the git project.
+In scope: this service, its socket API, its command line and how it handles credentials,
+URLs and repository contents — in particular anything that lets a workspace obtain a
+credential, make gitd write outside its roots, or publish where it should not. Out of
+scope: vulnerabilities in git itself; report those to the git project.
 
 Only the latest release gets fixes.

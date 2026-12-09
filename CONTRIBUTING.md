@@ -11,7 +11,8 @@
 - **Bugs and ideas**: write to <support@dooservice.sh> with the version, what you did, what
   you expected and what happened.
 - **Vulnerabilities**: see [SECURITY.md](SECURITY.md).
-- **Design**: read [docs/DESIGN.md](docs/DESIGN.md) before proposing a change.
+- **Scope**: gitd is the git daemon of Dooservice's servers. It does what they need and
+  nothing else.
 
 ## Making a change
 

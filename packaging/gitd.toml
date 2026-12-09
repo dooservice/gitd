@@ -1,9 +1,10 @@
-# Every key shows its default; a missing file is the defaults.
+# Every key shows its default; a missing file is the defaults. A Dooservice server writes
+# only socket, state and roots.
 
 # The Unix socket gitd answers on. Only the user that runs gitd should reach it.
 # `-socket` on the command line wins over it.
 socket = "/run/gitd/gitd.sock"
-# Pools, lock files and the host keys ssh is handed.
+# Pools, templates, lock files, the audit log and the host keys ssh is handed.
 state = "/var/lib/gitd"
 # The only directories a workspace may be made in.
 roots = ["/var/lib/gitd/workspaces"]
@@ -11,90 +12,54 @@ git = "git"
 # Where Prometheus metrics are served (e.g. "127.0.0.1:9419"); empty serves none.
 metrics = ""
 # SSH host keys trusted besides the built-in ones (github.com, gitlab.com, bitbucket.org,
-# codeberg.org): one file per self-hosted GitLab, Gitea, Forgejo… in known_hosts format,
-# e.g. the output of `ssh-keyscan git.example.com`, checked against what its admin publishes.
+# codeberg.org): one file per self-hosted GitLab, Gitea, Forgejo… in known_hosts format.
 known_hosts = []
 
 # Hosts reached on other ports than HTTPS on 443 and SSH on 22, or over SSH as another user
-# than `git`, e.g. a Gitea on :3000 and :2222 (its SSH key goes in a known_hosts file as
-# `[git.example.com]:2222 ssh-ed25519 …`). Every form of address of its repositories, with
-# or without a port, names the same repository.
+# than `git`. Every form of address of its repositories, with or without a port, names the
+# same repository.
 # [hosts."git.example.com"]
 # https_port = 3000
 # ssh_port = 2222
 # ssh_user = "git"
 
-# The key that encrypts the secrets of connections made through the API (tokens, GitHub
-# App keys, sign-ins), kept under <state>/connections: 32 bytes, raw, hex or base64, best a
-# systemd credential. Without one, those files are readable by gitd's user only.
-# secrets_key_file = "/run/credentials/gitd.service/secrets"
-
-# Credentials gitd keeps, so that whoever asks for a workspace or a branch never holds one.
-# Platforms usually add them through the API instead (`gitd connect github`, or
-# ConnectionService in the SDKs); those declared here are shown there and never changed.
-# Each names where its secret is, never the secret: a token file (best a systemd credential,
-# `LoadCredential=` in gitd.service, which lives in memory at $CREDENTIALS_DIRECTORY), an
-# environment variable, an SSH key, or a GitHub App's key. The most specific prefix that
-# opens a repository is used; a credential a request brings wins over a kept one of the
-# same prefix.
-# [[credentials]]
-# prefix = "https://github.com/your-org"
-# token_file = "/run/credentials/gitd.service/github"
-#
-# [[credentials]]
-# prefix = "https://gitlab.com/your-group"
-# token_env = "GITLAB_TOKEN"
-# token_user = "oauth2"          # default: the one the host expects
-#
-# [[credentials]]
-# prefix = ""                    # any repository, e.g. a deploy key for everything public
-# ssh_key = "/etc/gitd/keys/id_ed25519"
-#
-# [[credentials]]                # a GitHub App: a token of an hour for one repository each time
-# prefix = "https://github.com/your-org"
-# github_app = { app_id = 123456, private_key_file = "/run/credentials/gitd.service/github-app.pem" }
-
-# The GitHub App people sign in through with `gitd connect github`: by default the one gitd
-# was built with (gitd's releases and image carry gitd-app); set both to use your own, as a
-# GitHub Enterprise Server needs. A client ID is not a secret.
-[github]
-# login_client_id = "Iv23…"
-# login_app = "your-app"
+[workspaces]
+# How workspaces are made: "reflink" clones the template block by block where the
+# filesystem allows it (XFS, btrfs), "copy" writes every file, "auto" picks reflink when it
+# works and copy otherwise.
+strategy = "auto"
 
 [publish]
 # Every published branch must start with this; empty allows any new branch. Publishing never
-# pushes over a branch that exists, so a prefix keeps agents off every branch people use.
-branch_prefix = ""               # e.g. "agents/"
+# pushes over a branch that exists.
+branch_prefix = ""
 
-# Presets: named sets of rules settings take by name. gitd has its own, "recommended"
-# (protects the CI, CODEOWNERS and .gitmodules; keeps tests; 200 files); one of that name
-# replaces it. Platforms usually set them through the API (`gitd publishing preset set`).
+# Named sets of rules settings take by name. gitd has its own, "recommended" (protects the
+# CI, CODEOWNERS and .gitmodules; keeps tests; 200 files); one of that name replaces it.
 # [[publish.presets]]
 # name = "strict"
 # protected_paths = [".github/**", "deploy/**"]
 # kept_paths = ["migrations/**"]
 # max_changed_files = 50
 
-# The rules publishing follows for the repositories under a prefix ("" for every one).
-# Platforms usually set them through the API (`gitd publishing set`, or PublishingService);
-# those declared here are shown there and never changed. Every setting whose prefix opens
-# a repository applies: paths add up and the smallest file limit wins, so a narrower setting
-# never loosens a broader one. Checked on the commits to push, before anything is pushed.
+# The rules publishing follows for the repositories under a prefix ("" for every one),
+# besides those set through PublishingService. Every setting whose prefix opens a repository
+# applies: paths add up and the smallest file limit wins.
 # [[publish.settings]]
 # prefix = "https://github.com/your-org"
-# preset = "recommended"                   # a preset, by name, whose rules these take
-# protected_paths = ["deploy/**"]          # may not be changed, as git's glob pathspecs
-# kept_paths = ["migrations/**"]           # may change, not be deleted or renamed away
-# allowed_paths = [".gitmodules"]          # left free of these settings' own rules
+# preset = "recommended"
+# protected_paths = ["deploy/**"]
+# kept_paths = ["migrations/**"]
+# allowed_paths = [".gitmodules"]
 # max_changed_files = 100
-# branch_prefix = "agents/"                # must start with every broader one
+# branch_prefix = "agents/"
 # pull_requests = { open = "always", draft = true, labels = ["agent"], request_review_from_requester = true }
 
-# Every publish, done or refused, and every change to connections and publishing settings,
-# one JSON line each in <state>/audit/publishes.jsonl.
+# Every publish, done or refused, and every change to publishing settings, one JSON line
+# each in <state>/audit/publishes.jsonl.
 [audit]
-rotate_bytes = 16777216          # the file is rotated at this size (16 MiB)
-keep = "8760h"                   # a rotated file is deleted after this long (a year)
+rotate_bytes = 16777216
+keep = "8760h"
 
 [limits]
 fetches = 4
@@ -109,31 +74,3 @@ retire_after = "720h"
 stale_lock = "1h"
 # How many directories below a root the deepest workspace sits.
 sweep_depth = 4
-
-# gitd's address on the network, off unless listen is set: sandboxes that cannot mount its
-# directories — microVMs, remote sandboxes, CI runners elsewhere — clone and push there with
-# tokens of gitd's own (`gitd token issue`), and a platform on another machine calls the API
-# there with a key. Serve it over TLS, or on a private network only.
-# [endpoint]
-# listen = "0.0.0.0:9420"
-# url = "https://gitd.internal:9420"            # what sandboxes are told to clone from
-# tls_cert_file = "/etc/gitd/tls/cert.pem"      # read again when it changes
-# tls_key_file = "/etc/gitd/tls/key.pem"
-# max_push_bytes = 1073741824                   # the most one push may send (1 GiB)
-
-# Without tenants, the key a caller on the network brings; the network address answers the
-# API only with one. The socket needs none.
-# api_key_file = "/run/credentials/gitd.service/api-key"
-
-# Many customers on one gitd, each isolated from the others: its own key, roots,
-# credentials and limits, and its own pools, templates, workspaces, tokens and audit log
-# under <state>/tenants/<name>. With tenants, every call names its tenant by its key, on the
-# socket too. gitd-mount then needs each tenant's templates, layers and roots.
-# [[tenants]]
-# name = "acme"
-# api_key_file = "/run/credentials/gitd.service/acme"
-# roots = ["/var/lib/gitd/tenants-roots/acme"]
-# limits = { workspaces = 200, disk = "50GB", fetches = 2 }
-#   [[tenants.credentials]]
-#   prefix = "https://github.com/acme"
-#   token_file = "/run/credentials/gitd.service/acme-github"

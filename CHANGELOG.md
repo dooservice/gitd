@@ -1,24 +1,442 @@
 # Changelog
 
-Every gitd release has its notes in [docs/releases](docs/releases), one file per version,
-written with the release and published as its GitHub release. Versions follow
-[Semantic Versioning](https://semver.org/).
+Every release of gitd, newest first. Versions follow
+[Semantic Versioning](https://semver.org/); each section is also the release's notes on GitHub.
 
-- [0.15.1](docs/releases/0.15.1.md) — 2026-11-06
-- [0.15.0](docs/releases/0.15.0.md) — 2026-11-06
-- [0.14.0](docs/releases/0.14.0.md) — 2026-11-06
-- [0.13.0](docs/releases/0.13.0.md) — 2026-11-06
-- [0.12.1](docs/releases/0.12.1.md) — 2026-11-06
-- [0.12.0](docs/releases/0.12.0.md) — 2026-11-06
-- [0.11.0](docs/releases/0.11.0.md) — 2026-10-31
-- [0.10.0](docs/releases/0.10.0.md) — 2026-10-18
-- [0.9.0](docs/releases/0.9.0.md) — 2026-10-18
-- [0.8.0](docs/releases/0.8.0.md) — 2026-10-17
-- 0.7.0 — 2026-10-17
-- 0.6.0 — 2026-10-17
-- 0.5.0 — 2026-10-17
-- 0.4.1 — 2026-10-13
-- 0.4.0 — 2026-10-09
-- 0.3.0 — 2026-10-09
-- 0.2.0 — 2026-10-09
-- 0.1.0 — 2026-10-09
+## [1.0.0] — 2026-12-09
+
+The first stable release: the git daemon of Dooservice servers.
+
+### Upgrading
+
+A Dooservice server takes it with its agent.
+
+## [0.15.1] — 2026-11-06
+
+gitd 0.15.1: merging without the whole history, a faster list, and a fix.
+
+### Fixed
+
+- Publishing again to a branch the same workspace published, without `--update`, moved the
+  branch forward but asked GitHub for a second pull request, which it refused: the pull
+  request now is the one already open, updated. A publish with no branch asked for the pull
+  request of an empty branch: it now is of the branch published. 0.15.0 is affected; with
+  `--update` and a branch named, it was not.
+
+### Merging without the whole history
+
+- `gitd update PATH --merge main` brings main's history only back to when the workspace was
+  made: the commit both branches most likely share, which the workspace holds already. The
+  whole history is brought only when git finds no shared commit in that much.
+
+### A faster list
+
+- `gitd list` describes the workspaces side by side, with one git process less for each.
+
+### Upgrading
+
+Nothing to do. The contract is unchanged. Clients: `pip install gitd-client==0.15.1`,
+`npm install gitd-client@0.15.1`, `cargo add gitd-client@0.15.1`,
+`go get github.com/dooservice/gitd/client@v0.15.1`.
+
+## [0.15.0] — 2026-11-06
+
+gitd 0.15.0: gitd on a developer's machine.
+
+What using gitd to work on gitd itself showed was missing, made part of it.
+
+### One command to run it
+
+- `gitd up` runs gitd for you: a configuration of your own where your system keeps them,
+  gitd as your user service — systemd's user instance on Linux, launchd on macOS, the
+  service on Windows — and the command line finding its socket without `GITD_SOCKET`.
+  `gitd down` stops it, and keeps the configuration, pools and workspaces.
+- When the GitHub CLI is signed in, gitd reads its token each time it starts, as
+  `$GH_TOKEN`; it is never written to a file. Without it, `gitd up` says to run
+  `gitd connect github`.
+- Where gitd copies files because it cannot mount an overlay, `gitd up` says how to have
+  workspaces made copy-on-write: the exact steps for gitd-mount, or the one line for reflink
+  where the disk can clone without root. `gitd info` hints at it too.
+
+### Working on a branch of your own
+
+- `gitd prepare URL PATH --new-branch agents/fix` starts the workspace on a branch of its
+  own; `gitd publish PATH`, with no branch, publishes the branch it is on.
+- `gitd update PATH --merge main` takes main in: gitd brings it into the pool with the
+  credential it keeps, and the workspace merges it with a merge commit. Nothing is forced, so
+  the branch published before still moves forward. Conflicts stay marked in the files, to
+  resolve and commit, and the call answers `REASON_CONFLICT`; a branch the repository has
+  not answers `NOT_FOUND`.
+- Publishing again to a branch the same workspace published moves it forward without
+  `--update`: gitd records each publish outside the workspace, so nothing written in it can
+  make gitd move a branch someone else published.
+- `gitd list` lists the workspaces gitd made: repository, commit, branch, whether changed,
+  and the branches published from each.
+
+### For agents and platforms
+
+- The contract grew: `PrepareRequest.new_branch`, `UpdateRequest.merge`, an empty
+  `PublishRequest.branch`, `WorkspaceService.List`, and `REASON_CONFLICT`.
+- MCP: `prepare_workspace` takes `new_branch`, `publish_branch` takes no branch, and two new
+  tools, `merge_branch` and `list_workspaces`.
+- The Python, TypeScript, Go and Rust clients have all of it.
+
+### Upgrading
+
+Nothing to do: the contract only grew, and `gitd serve` with no flags reads the same files as
+before. Clients: `pip install gitd-client==0.15.0`, `npm install gitd-client@0.15.0`,
+`cargo add gitd-client@0.15.0`, `go get github.com/dooservice/gitd/client@v0.15.0`.
+
+Next, 0.15.1: merging without the whole history, and a faster list.
+
+## [0.14.0] — 2026-11-06
+
+gitd 0.14.0: a client for Rust, and one name for every client.
+
+### The Rust client
+
+- `gitd-client` on crates.io, imported as `gitd`: Rust 2024, built with Cargo, from Rust
+  1.85. `cargo add gitd-client`. See its [README](../../sdk/rust/README.md).
+- The contract is generated by buf for prost and tonic and kept in the repository, so
+  building it needs no `protoc`.
+- It calls gitd on its socket, on Linux, macOS and Windows, where tokio has no Unix
+  sockets and the client dials gitd's AF_UNIX socket itself; or on the network over TLS,
+  with the key naming the caller's tenant. It reads the socket, the address and the key
+  from the environment as the command line does.
+- The calls the Python and TypeScript clients make, and the contract's own clients for the
+  rest. A refusal carries gitd's reason, read as the other clients read it.
+- CI builds it, lints it, tests it and calls a gitd from it, over the socket and over TLS,
+  on Linux, macOS and Windows.
+
+### One name for every client
+
+The Python client is published as `gitd-client`, as the TypeScript and Rust ones are; it is
+still imported as `gitd`. Up to 0.13.0 it was `gitd` on PyPI. The Go client is
+`github.com/dooservice/gitd/client`.
+
+### Upgrading
+
+Nothing to do for gitd: the contract is unchanged. Python: `pip install gitd-client==0.14.0`
+in place of `gitd`. Others: `npm install gitd-client@0.14.0`, `cargo add gitd-client@0.14.0`,
+`go get github.com/dooservice/gitd/client@v0.14.0`.
+
+## [0.13.0] — 2026-11-06
+
+gitd 0.13.0: a client for Go.
+
+### The Go client
+
+- `github.com/dooservice/gitd/client`: the client gitd's own command line and MCP server
+  are built on, now public. `go get github.com/dooservice/gitd/client@v0.13.0`.
+- `client.Open(client.Options{})` finds the socket as the Python client does: the one
+  given, then `$GITD_SOCKET`, then the system's default. A gitd on the network is called
+  at its address, with the key naming the caller's tenant and an authority to trust.
+- Every call of the contract, with the contract's own messages; `client.Reason(err)` reads
+  why gitd refused one. See its [README](../../client/README.md).
+- It runs on Linux, macOS and Windows, as gitd does.
+
+### Releases
+
+- Each release is also tagged `v<version>` on the same commit, which is how Go finds a
+  module's versions; the module proxy is asked for it as the release is made.
+
+### Upgrading
+
+Nothing to do. The contract is unchanged. A program that imported
+`github.com/dooservice/gitd/internal/client` could not, as Go keeps `internal` to gitd
+itself. Clients: `pip install gitd==0.13.0`, `npm install gitd-client@0.13.0`.
+
+## [0.12.1] — 2026-11-06
+
+gitd 0.12.1: fewer git processes for each workspace.
+
+### Faster workspaces from a template, on every system
+
+A workspace made from a template now starts 5 git processes instead of 9 when no branch is
+asked for, and 6 instead of 8 when one is:
+
+- A pool's default branch is remembered until the pool is fetched again, instead of being
+  read by git for every workspace.
+- The default branch is not checked again as a name: git set it as the pool's HEAD. A
+  branch someone asks for still is.
+- A workspace's branch and its `origin` are set in one `update-ref` transaction.
+- How a workspace was made is answered from what gitd just did, not read back.
+
+Measured on GitHub's runners, ten workspaces of OCA/web: on macOS 0.10 s a workspace
+instead of 0.17 s; on a Windows Dev Drive about 0.76 s of gitd's own time instead of about
+1.1 s, with git processes costing 42 ms there.
+
+### Documentation
+
+- Windows in the roadmap, the design's deployment and the threat model: the service, the
+  group `gitd` and what each part of the state lets it do.
+
+### Upgrading
+
+Nothing to do. The contract is unchanged. Clients: `pip install gitd==0.12.1`,
+`npm install gitd-client@0.12.1`.
+
+## [0.12.0] — 2026-11-06
+
+gitd 0.12.0: Windows.
+
+### gitd on Windows
+
+- `gitd-windows-amd64.exe` and `gitd-windows-arm64.exe`, for Windows 10 and 11 and Windows
+  Server. It needs Git for Windows. See the [guide](../guides/windows.md).
+- On a Dev Drive, or any other ReFS volume, workspaces are cloned from their template by
+  blocks: the files share the template's blocks until written, as ReFS's reference counts
+  show in CI. Elsewhere gitd copies the files, and `gitd info` says why it cannot clone.
+- Windows clones file by file, where macOS clones a whole tree in one call. On CI's
+  Windows Server 2025, a workspace of OCA/web took 0.5 to 0.9 s, about as long as a
+  `git clone --depth 1` but with no download. Making it faster is the next release's work.
+- `gitd service install|start|stop|status|uninstall` runs gitd as a Windows service,
+  started with Windows and restarted when it fails. The local group `gitd` may reach the
+  socket, read the pools and templates, and change the workspaces. The configuration,
+  which holds credentials, stays SYSTEM's and the Administrators'.
+- By default gitd keeps its socket and configuration in `C:\ProgramData\gitd`, and its
+  state in `C:\ProgramData\gitd\state`.
+- Files kept for gitd itself, such as connections and publishing settings, are readable
+  by their owner, SYSTEM and Administrators only.
+- git runs with long paths allowed, and workspaces and templates allow them too. Files keep
+  the repository's line endings.
+
+### Fixes found on the way, on every system
+
+- A submodule's `.git` file and `core.worktree` are written with forward slashes, as git
+  writes them.
+- `gitd compare` takes a workspace by any absolute path, `C:\` included.
+- When neither an overlay nor cloning can make workspaces, gitd says why for both.
+
+### Upgrading
+
+Nothing changes on Linux or macOS. The contract is unchanged. Clients:
+`pip install gitd==0.12.0`, `npm install gitd-client@0.12.0`.
+
+## [0.11.0] — 2026-10-31
+
+gitd 0.11.0: a publish that updates its branch, and pull requests for submodules.
+
+### Publishing again to the same branch
+
+- `PublishRequest.update` (`--update`, `update=True`, `{ update: true }`, and
+  `publish_branch`'s `update`): the branch may exist from an earlier publish. It moves only
+  as a fast-forward, never forced, and the pull request open from it gets the new title and
+  body instead of a second one being opened; `OpenedPullRequest.updated` says so.
+- An update that brings nothing new beyond what gitd published to the branch pushes nothing
+  and goes on to the pull requests. A publish whose pull request failed after the push, as
+  when GitHub's API answered an error, is retried by publishing again, and no longer answers
+  `NOTHING_NEW`. The rules still run and the audit log still records it.
+- A pull request's body now counts the whole branch, the commits of earlier publishes
+  included.
+
+### Pull requests for submodules
+
+- `PullRequestOptions.submodules` (`--submodules`): each submodule the branch changes gets
+  its own pull request in its own repository, from the branch of the same name, with the same
+  title, into the branch `.gitmodules` names for it, else its repository's default branch.
+- They are opened first. The superproject's pull request lists them, to be merged first and
+  each with a merge commit: it points at their new commits, which a squash or a rebase would
+  replace. Each is then edited to link back to the superproject's.
+- `PublishResponse.submodule_pull_requests` answers each one, or why it could not be opened:
+  a submodule on a host other than GitHub, or one that cannot be reached, does not stop the
+  others. The audit log keeps them too.
+
+### Fixes
+
+- A publish without update to a branch that already exists on the host is refused, as the
+  contract always said: the push is now leased on the branch not existing. Before, git would
+  move an existing branch when the push happened to be a fast-forward.
+
+### Upgrading
+
+The contract only grew (`buf breaking` against 0.10.0): two request fields, the response's
+and the audit entry's `submodule_pull_requests`, `OpenedPullRequest.updated`, and the reason
+`BRANCH_EXISTS`, which a publish to an existing branch now answers instead of `GIT_FAILED`.
+Clients: `pip install gitd==0.11.0`, `npm install gitd-client@0.11.0`.
+
+## [0.10.0] — 2026-10-18
+
+gitd 0.10.0: workspaces as Kubernetes volumes, and gitd on macOS.
+
+### Kubernetes: a CSI driver
+
+- A pod asks for a workspace like any volume — an ephemeral inline volume of the driver
+  `gitd.dev`, with its `repository` and `branch` — and gets a copy-on-write checkout from the
+  gitd on its node, with no credential in the pod.
+- `gitd-csi`, the CSI node plugin, asks gitd for a workspace that carries its pool inside
+  it, mounts the pool's objects read-only there, and binds the workspace onto the pod's
+  volume; when the pod goes, it unmounts both and gitd removes the workspace.
+- `charts/gitd`: the Helm chart running gitd (unprivileged, credentials from a Secret only
+  it mounts), the plugin and kubelet's registrar on every node.
+- On kind in CI, on every push: a pod commits in its workspace with no credential, and gitd
+  publishes the commit to GitHub with the gitd-e2e App.
+- `PrepareRequest.pool_inside`, released in 0.9.0, is what the plugin uses: a workspace that
+  names its pool from inside itself, accepted only while the pool is truly mounted there.
+
+### macOS
+
+- `gitd-darwin-amd64` and `gitd-darwin-arm64`. With no overlay on macOS, gitd clones each
+  template whole with APFS's `clonefile(2)`. Ten workspaces of OCA/web on a GitHub macOS
+  runner: 0.159 s and 0.7 MB each (by the volume's free space), against 1.75 s and 38.1 MB
+  for a `git clone --depth 1`; all ten clean to git.
+
+### Guides
+
+- `docs/guides`: Docker, Kubernetes, Claude Code and Codex (with bubblewrap), remote
+  sandboxes (E2B, Modal) and macOS, each pointing at what CI runs of it.
+
+### Fixes
+
+- A root reached through a symbolic link refused every workspace under it — every root
+  under `/tmp` or `/var` on macOS. Found by the macOS job.
+
+### Upgrading
+
+The contract did not change since 0.9.0. CI now refuses any change `buf breaking` finds
+against the last release. Clients: `pip install gitd==0.10.0`,
+`npm install gitd-client@0.10.0`.
+
+## [0.9.0] — 2026-10-18
+
+gitd 0.9.0: any sandbox with a network, and many tenants on one gitd.
+
+### The endpoint: sandboxes that mount nothing
+
+- A Firecracker microVM, a remote sandbox (E2B, Modal, Daytona, Runloop) or a CI runner
+  elsewhere clones from gitd over HTTP with a **token of gitd's own**: one repository for
+  reading, one sandbox repository for writing, an hour unless told, a day at most, never the
+  git host's credential. `gitd token issue`, `EndpointService`, the MCP tool
+  `open_endpoint_access`, both clients.
+- Pushes land in the token's **sandbox repository**, never the pool; `gitd publish --sandbox`
+  publishes the branch under the same prefix, rules, pull request and audit log as a
+  workspace. End to end against GitHub on every push: a container on its own network clones
+  and pushes, and gitd opens its pull request from the App's bot.
+- Served by git's own `git http-backend`, over TLS when given a certificate (reread when
+  renewed). Partial clones from pools with the whole history.
+
+### Tenants
+
+- `[[tenants]]`: each customer of a platform its own key, roots, credentials and limits
+  (workspaces, disk, fetches, sandbox repositories), and its own pools, templates,
+  workspaces, tokens and audit log under `<state>/tenants/<name>`. Nothing is shared.
+- Every call names its tenant by its key, on the socket and the network; an endpoint token
+  belongs to one tenant. Tests try every reach into another tenant's and find it refused.
+- Without tenants, nothing changes: the socket answers as in 0.8.
+
+### The API on the network
+
+- The network address serves the API too, to a key only: `--url`, `--key-file`,
+  `--ca-file` on the command line, `Gitd(url=…, key=…)` in Python, `new Gitd({ url, key })`
+  in TypeScript. CI calls a gitd over TLS from all three.
+
+### Kubernetes, ahead of 0.10
+
+- `PrepareRequest.pool_inside`: a workspace that names its pool from inside itself, so it
+  works wherever it is mounted, accepted only while the pool is truly mounted there.
+
+### Security
+
+0.9.0 was reviewed by an AI agent, not yet by a person; a person's review is still due.
+The review found, and these were fixed before the release: a writable token could read
+other sandboxes' unpublished commits through the pool's refs, and a tenant could fill the
+shared disk through sandbox repositories. The threat model says what the endpoint and
+tenants protect, and what they leave to the deployment.
+
+### Upgrading
+
+The contract only grew (`buf breaking` against 0.8.0). Clients: `pip install gitd==0.9.0`,
+`npm install gitd-client@0.9.0`. With tenants, gitd-mount needs each tenant's templates,
+layers and roots, one line each.
+
+## [0.8.0] — 2026-10-17
+
+gitd 0.8.0: what platforms ask for before they hand repositories to agents — GitHub
+connected without a file, publishing rules and pull requests from a bot, what each agent
+changed, workspaces with their dependencies ready, and OpenHands working on it with no
+token in its sandbox.
+
+### GitHub, without editing a file
+
+- **Connections through the API** (`ConnectionService`): the organisation's own GitHub App,
+  created from a manifest in one click; signing in with gitd's public App by device flow; a
+  platform's App; or a token. Kept under gitd's state, readable only by its user, encrypted
+  with `secrets_key_file` when set, applied without a restart. `gitd connect github`,
+  `gitd connect github-app`, `gitd connections`.
+- **Tokens per repository and purpose**: an App's installation token reads, writes or
+  opens pull requests on one repository, for an hour, kept in memory only.
+
+### Publishing rules and pull requests
+
+- **Publishing settings per prefix** (`PublishingService`): protected and kept paths, at
+  most N files, a branch prefix, presets as data (`recommended` protects the CI, `CODEOWNERS`
+  and `.gitmodules`, keeps tests). Checked in the pool commit by commit before any push,
+  merges counted for what they bring; `POLICY_REFUSED` otherwise. `gitd publishing`.
+- **Pull requests opened from the App's bot** after the push: a draft and labelled as the
+  settings say, the person who asked for the work asked to review, its body saying what gitd
+  checked. End to end against GitHub on every push.
+- **Provenance**: a publish says which agent, model, session and task did the work, kept in
+  the audit log and written in the pull request, never in a commit.
+
+### What agents changed
+
+- `Changes`, `Diff`, `Compare` (two workspaces or branches), `Conflicts` (pair by pair,
+  `git merge-tree` in the pool) and `Watch` (events as they happen). On an overlay workspace
+  the changes are read from the agent's own layer, with no git in the workspace: one file
+  changed in kubernetes read in 0.012 s, against 0.130 s for `git status`.
+- MCP: `list_changes` and `show_diff`, for an agent to review its own work.
+
+### Dependencies ready: warm layers
+
+- `gitd seal PATH NAME` turns a workspace where the platform installed dependencies into a
+  warm layer; `gitd prepare --warm NAME` stacks it between the template and the new
+  workspace's own layer. Ten workspaces of socket.io in 0.17 s each with its 561 MB of
+  `node_modules`, 1.9 MB in all plus the layer once, against 28 s and 561 MB each with
+  `npm ci`; npm reads the same tree in both. gitd never runs the install, never carries the
+  sealed workspace's `.git`, and refuses to seal while a sandbox still mounts it.
+
+### OpenHands
+
+- `examples/openhands`: OpenHands' own agent works in a workspace gitd made, in a sandbox
+  with no credential and no network, and gitd publishes its commit as a pull request from a
+  GitHub App's bot. The same agent taken over by a prompt injection finds no token, cannot
+  push, and its commit adding a workflow is refused before anything is pushed. Both run in
+  CI on every push.
+
+### Upgrading
+
+The contract only grew (`buf breaking` against 0.7.0). Clients: `pip install gitd==0.8.0`,
+`npm install gitd-client@0.8.0`. Overlay workspaces on a warm layer need the gitd-mount of
+this release, which takes two lower layers; an older one refuses them.
+
+## [0.7.0] — 2026-10-17
+
+First release.
+
+## [0.6.0] — 2026-10-17
+
+First release.
+
+## [0.5.0] — 2026-10-17
+
+First release.
+
+## [0.4.1] — 2026-10-13
+
+First release.
+
+## [0.4.0] — 2026-10-09
+
+First release.
+
+## [0.3.0] — 2026-10-09
+
+First release.
+
+## [0.2.0] — 2026-10-09
+
+First release.
+
+## [0.1.0] — 2026-10-09
+
+First release.
