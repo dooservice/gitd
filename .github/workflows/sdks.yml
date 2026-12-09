@@ -27,7 +27,7 @@ jobs:
       - name: The package's version is the release's
         run: grep -qx "version = \"${GITHUB_REF_NAME}\"" pyproject.toml
       - run: pip install build && python -m build
-      - uses: pypa/gh-action-pypi-publish@v1.14.2
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
           packages-dir: sdk/python/dist
 
