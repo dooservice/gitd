@@ -57,7 +57,7 @@ jobs:
           echo "NOTES=$notes" >> "$GITHUB_ENV"
       - uses: softprops/action-gh-release@v3
         with:
-          name: "${{ github.ref_name }}"
+          name: "gitd ${{ github.ref_name }}"
           body_path: ${{ env.NOTES }}
           files: dist/*
 
