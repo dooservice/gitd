@@ -29,6 +29,7 @@ func TestAWorkspaceWithOnlyTheKeysGitdAllowsIsTrusted(t *testing.T) {
 	workspaces, path := guarded(t)
 	run(t, path, "config", "remote.origin.url", "https://github.com/acme/web")
 	run(t, path, "config", "branch.feature/x.y.remote", "origin")
+	run(t, path, "config", "branch.feature/x.y.vscode-merge-base", "origin/main")
 	run(t, path, "config", "alias.st", "status")
 	if err := workspaces.guard(context.Background(), path); err != nil {
 		t.Fatalf("guard: %v", err)

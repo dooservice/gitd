@@ -39,12 +39,13 @@ var allowedKeyGroups = []keyGroup{
 		},
 	},
 	{
-		why: "remotes, branches and submodules, as git remote, git branch and git submodule write them; their URLs are read only by git fetch and push, which gitd limits to HTTPS, SSH and its own pools",
+		why: "remotes, branches and submodules, as git remote, git branch, git submodule and VS Code write them; their URLs are read only by git fetch and push, which gitd limits to HTTPS, SSH and its own pools",
 		keys: []string{
 			"remote.<subsection>.url", "remote.<subsection>.pushurl", "remote.<subsection>.fetch",
 			"remote.<subsection>.push", "remote.<subsection>.tagopt", "remote.<subsection>.prune",
 			"branch.<subsection>.remote", "branch.<subsection>.merge", "branch.<subsection>.rebase",
 			"branch.<subsection>.pushremote", "branch.<subsection>.description",
+			"branch.<subsection>.vscode-merge-base",
 			"submodule.<subsection>.url", "submodule.<subsection>.active", "submodule.<subsection>.branch",
 		},
 	},
