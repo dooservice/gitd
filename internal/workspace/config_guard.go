@@ -84,9 +84,11 @@ func (workspaces *Workspaces) checkConfig(ctx context.Context, workspace, file s
 		}
 	}
 	if len(refused) > 0 {
-		return git.Fail(git.ConfigRefused,
+		failure := git.Fail(git.ConfigRefused,
 			"%s sets %s, which gitd does not run git under: unset them (git config --unset) and try again",
 			file, strings.Join(refused, ", "))
+		failure.Keys = refused
+		return failure
 	}
 	return nil
 }

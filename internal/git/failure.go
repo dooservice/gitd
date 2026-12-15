@@ -31,12 +31,14 @@ const (
 )
 
 // Failure is an operation that did not go through: why, what git said about it, and the
-// repository it was about. ExitCode is git's, or -1 when git never said.
+// repository it was about. ExitCode is git's, or -1 when git never said. Keys are the
+// configuration keys a ConfigRefused names.
 type Failure struct {
 	Reason     Reason
 	GitSaid    string
 	Repository string
 	ExitCode   int
+	Keys       []string
 }
 
 func (failure *Failure) Error() string {

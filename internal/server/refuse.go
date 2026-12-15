@@ -12,7 +12,7 @@ import (
 )
 
 // refuse turns an error into what the caller reads: a code, and what git said, both as a
-// typed detail and as metadata. The metadata is what a client without protobuf reads: it
+// typed detail and as metadata, with the refused configuration keys in Gitd-Keys. The metadata is what a client without protobuf reads: it
 // travels as headers, or in the end of a stream.
 func (server *Server) refuse(err error) error {
 	failure, ok := git.AsFailure(err)
@@ -33,6 +33,9 @@ func (server *Server) refuse(err error) error {
 	refused.Meta().Set("Gitd-Reason", failure.Reason.String())
 	refused.Meta().Set("Gitd-Repository", failure.Repository)
 	refused.Meta().Set("Gitd-Said", oneLine(failure.GitSaid))
+	if len(failure.Keys) > 0 {
+		refused.Meta().Set("Gitd-Keys", strings.Join(failure.Keys, ","))
+	}
 	return refused
 }
 
